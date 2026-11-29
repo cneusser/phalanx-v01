@@ -309,6 +309,37 @@ export default function Admin() {
     catch (e) { setBerichtMsg('Der Bericht konnte nicht erstellt werden: ' + e.message); }
   };
 
+  // ── Nachfassen (v0.517) ───────────────────────────────────────────────────
+  //
+  // Anlass, wörtlich: „Die Kontakte sollten angeschrieben werden." Der Entwurf
+  // kommt vom Server und passt zur Stufe; versendet wird über dieselbe Strecke
+  // wie jede andere Nachricht im CRM, damit Einwilligung, Thread und Historie
+  // nur an einer Stelle geregelt sind.
+  const [entwurf, setEntwurf] = useState(null);
+  const [entwurfBusy, setEntwurfBusy] = useState(false);
+
+  const entwurfHolen = async (p) => {
+    setBerichtMsg('');
+    if (!p.contact_id) return setBerichtMsg('Zu diesem Vorgang gibt es keinen Kontakt im Bestand.');
+    try {
+      setEntwurf(await api.get(`/admin/berichte/was-haengt/entwurf?project_id=${p.project_id}&contact_id=${p.contact_id}`));
+    } catch (e) { setBerichtMsg('Der Entwurf liess sich nicht erstellen: ' + e.message); }
+  };
+
+  const entwurfSenden = async () => {
+    if (!entwurf || !entwurf.erlaubt) return;
+    setEntwurfBusy(true);
+    try {
+      await api.post(`/crm/contacts/${entwurf.contact_id}/send-message`, {
+        subject: entwurf.betreff, body: entwurf.text, project_id: entwurf.project_id,
+      });
+      setBerichtMsg(`Nachricht an ${entwurf.name || entwurf.email} versendet.`);
+      setEntwurf(null);
+      await ladeHaengt();
+    } catch (e) { setBerichtMsg('Fehler: ' + e.message); }
+    finally { setEntwurfBusy(false); }
+  };
+
   // v0.516: Je Fundstelle im Namensbericht die Ersetzung und, sobald erledigt,
   // was damit geschehen ist. Beides nur für diese Sitzung: Nach dem nächsten
   // Lauf des Berichts steht die Wahrheit wieder in den Daten.
@@ -2887,6 +2918,46 @@ export default function Admin() {
               eine Antwort, eine Unterschrift, ein Blick in den Datenraum. Wer abgesagt hat und wer noch auf die
               Freigabe des Inhabers wartet, steht nicht in der Liste.
             </p>
+            {/* Der Entwurf (v0.517). Er steht offen da, nicht in einem Fenster
+                über der Liste: Wer nachfasst, will beim Schreiben sehen, worauf
+                er sich bezieht. */}
+            {entwurf && (
+              <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '0.9rem 1rem', marginBottom: '0.9rem' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#92400e', marginBottom: 4 }}>
+                  Nachfassen bei {entwurf.name || entwurf.email}
+                </div>
+                <div style={{ fontSize: '0.74rem', color: '#92400e', marginBottom: 8 }}>
+                  Stufe {entwurf.stufe_name}. {entwurf.hinweis}
+                </div>
+                {!entwurf.erlaubt ? (
+                  <div style={{ fontSize: '0.8rem', color: '#991b1b' }}>
+                    {entwurf.grund} Es wird nichts versendet.
+                  </div>
+                ) : (
+                  <>
+                    <input value={entwurf.betreff} onChange={(e) => setEntwurf((s) => ({ ...s, betreff: e.target.value }))}
+                      style={{ width: '100%', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.6rem', fontSize: '0.8rem', marginBottom: 6 }} />
+                    <textarea value={entwurf.text} onChange={(e) => setEntwurf((s) => ({ ...s, text: e.target.value }))}
+                      rows={9}
+                      style={{ width: '100%', border: '1px solid #ddd', borderRadius: 7, padding: '0.45rem 0.6rem', fontSize: '0.8rem', lineHeight: 1.6, resize: 'vertical', marginBottom: 6 }} />
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <button onClick={entwurfSenden} disabled={entwurfBusy}
+                        style={{ background: entwurfBusy ? '#cbd5e1' : '#065f46', color: '#fff', border: 'none', borderRadius: 7, padding: '0.35rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: entwurfBusy ? 'default' : 'pointer' }}>
+                        {entwurfBusy ? 'Senden…' : 'Senden'}
+                      </button>
+                      <button onClick={() => setEntwurf(null)}
+                        style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                        Verwerfen
+                      </button>
+                      <span style={{ fontSize: '0.72rem', color: '#92400e' }}>
+                        Anrede und Unterschrift setzt die Plattform. Geht an {entwurf.email}.
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
             {!haengt && <div style={{ fontSize: '0.82rem', color: '#999' }}>Noch nicht geprüft.</div>}
             {haengt && (
               <>
@@ -2913,10 +2984,16 @@ export default function Admin() {
                         <span>
                           <strong>{p.name}</strong>
                           {p.contact_id ? (
-                            <button onClick={() => { setActiveTab('crm'); setDrawerContact(p.contact_id); }}
-                              style={{ background: 'none', border: 'none', color: '#1e3a5f', fontSize: '0.72rem', textDecoration: 'underline', cursor: 'pointer', padding: '0 0 0 6px' }}>
-                              Akte
-                            </button>
+                            <>
+                              <button onClick={() => entwurfHolen(p)}
+                                style={{ background: 'none', border: 'none', color: '#991b1b', fontSize: '0.72rem', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', padding: '0 0 0 6px' }}>
+                                Nachfassen
+                              </button>
+                              <button onClick={() => { setActiveTab('crm'); setDrawerContact(p.contact_id); }}
+                                style={{ background: 'none', border: 'none', color: '#1e3a5f', fontSize: '0.72rem', textDecoration: 'underline', cursor: 'pointer', padding: '0 0 0 6px' }}>
+                                Akte
+                              </button>
+                            </>
                           ) : null}
                           <br />
                           <span style={{ color: '#777' }}>zuletzt: {p.letztes_ereignis}</span>

@@ -2965,6 +2965,52 @@ router.post('/berichte/zugang-ohne-nachweis/anfordern', ...isAdmin, darfMandateP
  * Gemeldet wird, nicht gehandelt. Was mit einem Fall geschieht, entscheidet
  * ein Mensch, und zwar derselbe, der ihn angeschrieben hat.
  */
+/**
+ * Ein Entwurf zum Nachfassen (v0.517).
+ *
+ * Anlass, wörtlich: „Wie bekomme ich jetzt eine Aktion dahinter? Die Kontakte
+ * sollten angeschrieben werden."
+ *
+ * Geliefert wird ein Vorschlag, nicht eine Nachricht. Versendet wird über die
+ * bestehende Strecke im CRM, bei der ein Mensch auf Senden drückt und bei der
+ * Einwilligung, Thread und Historie bereits geregelt sind. Zwei Wege zum
+ * Versand wären zwei Orte, an denen eines davon vergessen wird.
+ */
+router.get('/berichte/was-haengt/entwurf', ...isAdmin, wrap(async (req, res) => {
+  const { entwurf, darfAngeschriebenWerden } = require('../utils/nachfassen');
+  const { wasHaengt } = require('../utils/bewegung');
+  const pid = parseInt(req.query.project_id, 10);
+  const kid = parseInt(req.query.contact_id, 10);
+  if (!pid || !kid) return res.status(400).json({ error: 'Mandat oder Kontakt fehlt.' });
+
+  const kontakt = await db.get(
+    `SELECT id, first_name, last_name, email, contact_status, consent_status
+       FROM crm_contacts WHERE id = ? AND anonymized_at IS NULL`, [kid]);
+  const erlaubt = darfAngeschriebenWerden(kontakt);
+
+  const partei = await db.get(
+    `SELECT dp.funnel_stage, p.codename FROM crm_deal_parties dp
+       JOIN projects p ON p.id = dp.project_id
+      WHERE dp.project_id = ? AND dp.contact_id = ?`, [pid, kid]);
+  if (!partei) return res.status(404).json({ error: 'Diesen Vorgang gibt es nicht.' });
+
+  // Dauer und letztes Ereignis kommen aus derselben Quelle wie der Bericht,
+  // damit im Entwurf nicht etwas anderes steht als in der Zeile daneben.
+  const bericht = await wasHaengt(db, { tage: 0, projectId: pid });
+  const zeile = ((bericht.mandate[0] || {}).personen || []).find((x) => Number(x.contact_id) === kid) || {};
+
+  res.json({ success: true, data: {
+    ...entwurf({ codename: partei.codename, stufe: partei.funnel_stage,
+      tage: zeile.tage_ohne_bewegung, ereignis: zeile.letztes_ereignis }),
+    contact_id: kid, project_id: pid,
+    name: kontakt ? `${kontakt.first_name || ''} ${kontakt.last_name || ''}`.trim() : null,
+    email: kontakt ? kontakt.email : null,
+    erlaubt: erlaubt.erlaubt, grund: erlaubt.grund || null,
+  } });
+}));
+
+// Diese Zeile steht bewusst NACH dem Entwurf: Der wahlfreie Platzhalter fängt
+// sonst „/entwurf" ab und sucht ein Mandat mit dieser Nummer.
 router.get('/berichte/was-haengt{/:projectId}', ...isAdmin, wrap(async (req, res) => {
   const { wasHaengt } = require('../utils/bewegung');
   const nur = req.params.projectId ? parseInt(req.params.projectId, 10) : null;
