@@ -3033,6 +3033,191 @@ router.get('/berichte/zugang-ohne-nachweis{/:projectId}', ...isAdmin, wrap(async
   res.json({ success: true, data: { mandate, gesamt: zeilen.length } });
 }));
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Einen Klarnamen unkenntlich machen (v0.516)
+//
+// Anlass, wörtlich: „Ich möchte z. B. bei Faraday unbedingt die Daten
+// schwärzen bzw. unkenntlich machen."
+//
+// Der riskanteste Schreibvorgang der Plattform: fremder, gewachsener Text wird
+// mitten im Satz verändert, in Feldern, die ein Interessent zu sehen bekommt.
+// Drei Sicherungen, in dieser Reihenfolge:
+//
+//   1. Nur Ziele aus der festen Liste in schwaerzen.js. Erfundene Tabellen
+//      oder Spalten scheitern hier und nicht erst in der Datenbank.
+//   2. Unmittelbar vor dem Schreiben wird geprüft, ob an der gemerkten Stelle
+//      noch genau dieser Name steht. Wenn nicht, muss er genau einmal im Feld
+//      vorkommen, sonst wird abgelehnt.
+//   3. Der vollständige Originaltext geht ins Protokoll. Jede Schwärzung lässt
+//      sich zurücknehmen.
+// ─────────────────────────────────────────────────────────────────────────────
+router.post('/berichte/klarnamen/schwaerzen', ...isAdmin, darfMandatePflegen, wrap(async (req, res) => {
+  const sch = require('../utils/schwaerzen');
+  const { project_id, tabelle, quelle_id, spalte, pfad, treffer, position, ersatz, art } = req.body || {};
+
+  const pid = parseInt(project_id, 10);
+  const zid = parseInt(quelle_id, 10);
+  if (!pid || !zid) return res.status(400).json({ error: 'Mandat oder Fundstelle fehlt.' });
+  if (!treffer || !String(treffer).trim()) return res.status(400).json({ error: 'Es fehlt die Angabe, was ersetzt werden soll.' });
+
+  const neu = String(ersatz == null ? '' : ersatz).trim();
+  if (!neu) {
+    return res.status(400).json({
+      error: 'Die Ersetzung darf nicht leer sein. Ein Name ersatzlos aus einem Satz entfernt '
+        + 'hinterlässt eine Lücke, die beim Lesen auffälliger ist als der Name.',
+    });
+  }
+  if (neu.length > 200) return res.status(400).json({ error: 'Die Ersetzung ist zu lang.' });
+
+  const geprueft = sch.zielPruefen({ tabelle, spalte });
+  if (!geprueft.ok) return res.status(400).json({ error: geprueft.grund });
+  const ziel = geprueft.ziel;
+
+  const zeile = await db.get(`SELECT * FROM ${tabelle} WHERE ${ziel.schluessel} = ?`, [zid]);
+  if (!zeile) return res.status(404).json({ error: 'Die Fundstelle gibt es nicht mehr.' });
+
+  // Mandantentrennung und Mandatsbezug: Eine Fundstelle darf nur über das
+  // Mandat geändert werden, zu dem sie gehört. Sonst liesse sich über eine
+  // fremde Kennung in ein anderes Mandat schreiben.
+  const gehoert = tabelle === 'projects' ? zeile.id === pid : Number(zeile.project_id) === pid;
+  if (!gehoert) return res.status(400).json({ error: 'Die Fundstelle gehört nicht zu diesem Mandat.' });
+
+  // Text holen, bei JSON den passenden Teil.
+  let daten = null;
+  let text;
+  if (ziel.json) {
+    let gelesen;
+    try { gelesen = sch.jsonLesen(zeile[spalte], spalte, pfad); }
+    catch (e) { return res.status(400).json({ error: `Das Feld lässt sich nicht lesen: ${e.message}` }); }
+    if (gelesen.fehler) return res.status(409).json({ error: gelesen.fehler });
+    daten = gelesen.daten; text = gelesen.text;
+  } else {
+    text = String(zeile[spalte] == null ? '' : zeile[spalte]);
+  }
+
+  const stelle = sch.stelleFinden(text, treffer, Number.isInteger(position) ? position : parseInt(position, 10));
+  if (!stelle.ok) return res.status(409).json({ code: 'STELLE_UNKLAR', error: stelle.grund });
+
+  const ersetzt = sch.ersetzen(text, stelle.position, String(treffer).length, neu);
+  const zuSchreiben = ziel.json ? sch.jsonSchreiben(daten, spalte, pfad, ersetzt) : ersetzt;
+
+  await db.run(`UPDATE ${tabelle} SET ${spalte} = ? WHERE ${ziel.schluessel} = ?`, [zuSchreiben, zid]);
+  const id = await db.insert(
+    `INSERT INTO schwaerzungen (tenant_id, project_id, quelle_tabelle, quelle_id, spalte, pfad,
+                                position, treffer, ersetzt_durch, original, art, status, wer)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'geschwaerzt', ?) RETURNING id`,
+    [pid, tabelle, zid, spalte, pfad || null, stelle.position, String(treffer), neu, text, art || null, req.user.id]);
+
+  // Der Name selbst gehört nicht ins Protokoll der Oberfläche: Er wäre sonst
+  // genau dort wieder lesbar, wo er gerade entfernt wurde. Festgehalten wird,
+  // welche Stelle verändert wurde.
+  db.auditLog(req.user.id, 'KLARNAME_GESCHWAERZT', 'project', pid,
+    `Fundstelle ${tabelle}.${spalte}${pfad ? `[${pfad}]` : ''} (Zeile ${zid}) unkenntlich gemacht, Art ${art || 'unbekannt'}`,
+    req.ip);
+
+  res.json({ success: true, data: { id, position: stelle.position, ersetzt_durch: neu } });
+}));
+
+/**
+ * Diese Nennung ist gewollt (v0.516).
+ *
+ * Manche Namen gehören in die Unterlagen, etwa der des Beraters. Ohne diesen
+ * Knopf meldet der Bericht sie jede Woche erneut, und ein Bericht, der immer
+ * dasselbe sagt, wird weggeklickt statt gelesen. Genau dann übersieht man den
+ * einen Namen, der wirklich nicht dastehen darf.
+ */
+router.post('/berichte/klarnamen/gewollt', ...isAdmin, darfMandatePflegen, wrap(async (req, res) => {
+  const { project_id, tabelle, quelle_id, spalte, pfad, treffer, art, begruendung } = req.body || {};
+  const pid = parseInt(project_id, 10);
+  const zid = parseInt(quelle_id, 10);
+  if (!pid || !zid || !treffer) return res.status(400).json({ error: 'Angaben zur Fundstelle fehlen.' });
+
+  const geprueft = require('../utils/schwaerzen').zielPruefen({ tabelle, spalte });
+  if (!geprueft.ok) return res.status(400).json({ error: geprueft.grund });
+
+  const id = await db.insert(
+    `INSERT INTO schwaerzungen (tenant_id, project_id, quelle_tabelle, quelle_id, spalte, pfad,
+                                treffer, art, status, begruendung, wer)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, 'gewollt', ?, ?) RETURNING id`,
+    [pid, tabelle, zid, spalte, pfad || null, String(treffer), art || null,
+      (begruendung || '').trim() || null, req.user.id]);
+
+  db.auditLog(req.user.id, 'KLARNAME_GEWOLLT', 'project', pid,
+    `Nennung in ${tabelle}.${spalte} (Zeile ${zid}) als gewollt gekennzeichnet`, req.ip);
+  res.json({ success: true, data: { id } });
+}));
+
+/**
+ * Eine Schwärzung zurücknehmen (v0.516).
+ *
+ * Nicht über den gespeicherten Originaltext des ganzen Feldes: Wurde seither
+ * an anderer Stelle gearbeitet, würde das diese Arbeit stillschweigend
+ * überschreiben. Zurückgetauscht wird nur der Ersatz gegen den Namen, an
+ * genau der Stelle, an der er steht.
+ */
+router.post('/berichte/klarnamen/zuruecknehmen/:id', ...isAdmin, darfMandatePflegen, wrap(async (req, res) => {
+  const sch = require('../utils/schwaerzen');
+  const e = await db.get('SELECT * FROM schwaerzungen WHERE id = ?', [parseInt(req.params.id, 10)]);
+  if (!e) return res.status(404).json({ error: 'Diesen Eintrag gibt es nicht.' });
+  if (e.zurueckgenommen_am) return res.status(400).json({ error: 'Das ist bereits zurückgenommen.' });
+
+  if (e.status === 'gewollt') {
+    await db.run('UPDATE schwaerzungen SET zurueckgenommen_am = now(), zurueckgenommen_von = ? WHERE id = ?',
+      [req.user.id, e.id]);
+    return res.json({ success: true, data: { id: e.id, art: 'gewollt' } });
+  }
+
+  const geprueft = sch.zielPruefen({ tabelle: e.quelle_tabelle, spalte: e.spalte });
+  if (!geprueft.ok) return res.status(400).json({ error: geprueft.grund });
+  const ziel = geprueft.ziel;
+
+  const zeile = await db.get(`SELECT * FROM ${e.quelle_tabelle} WHERE ${ziel.schluessel} = ?`, [e.quelle_id]);
+  if (!zeile) return res.status(404).json({ error: 'Die Fundstelle gibt es nicht mehr.' });
+
+  let daten = null;
+  let text;
+  if (ziel.json) {
+    const gelesen = sch.jsonLesen(zeile[e.spalte], e.spalte, e.pfad);
+    if (gelesen.fehler) return res.status(409).json({ error: gelesen.fehler });
+    daten = gelesen.daten; text = gelesen.text;
+  } else {
+    text = String(zeile[e.spalte] == null ? '' : zeile[e.spalte]);
+  }
+
+  const stelle = sch.stelleFinden(text, e.ersetzt_durch, e.position);
+  if (!stelle.ok) {
+    return res.status(409).json({
+      code: 'STELLE_UNKLAR',
+      error: `Die Rücknahme ist nicht sicher möglich: ${stelle.grund} Der ursprüngliche Text steht `
+        + 'im Protokoll und lässt sich von Hand einsetzen.',
+    });
+  }
+
+  const zurueck = sch.ersetzen(text, stelle.position, String(e.ersetzt_durch).length, e.treffer);
+  const zuSchreiben = ziel.json ? sch.jsonSchreiben(daten, e.spalte, e.pfad, zurueck) : zurueck;
+  await db.run(`UPDATE ${e.quelle_tabelle} SET ${e.spalte} = ? WHERE ${ziel.schluessel} = ?`,
+    [zuSchreiben, e.quelle_id]);
+  await db.run('UPDATE schwaerzungen SET zurueckgenommen_am = now(), zurueckgenommen_von = ? WHERE id = ?',
+    [req.user.id, e.id]);
+
+  db.auditLog(req.user.id, 'KLARNAME_ZURUECKGENOMMEN', 'project', e.project_id,
+    `Schwärzung in ${e.quelle_tabelle}.${e.spalte} (Zeile ${e.quelle_id}) zurückgenommen`, req.ip);
+  res.json({ success: true, data: { id: e.id } });
+}));
+
+/** Das Protokoll je Mandat: was geschwärzt wurde und was als gewollt gilt. */
+router.get('/berichte/klarnamen/protokoll{/:projectId}', ...isAdmin, wrap(async (req, res) => {
+  const nur = req.params.projectId ? parseInt(req.params.projectId, 10) : null;
+  const zeilen = await db.all(
+    `SELECT s.*, p.codename, concat_ws(' ', u.first_name, u.last_name) AS wer_name
+       FROM schwaerzungen s
+       JOIN projects p ON p.id = s.project_id
+       LEFT JOIN users u ON u.id = s.wer
+      ${nur ? 'WHERE s.project_id = ?' : ''}
+      ORDER BY s.wann DESC LIMIT 500`, nur ? [nur] : []).catch(() => []);
+  res.json({ success: true, data: { eintraege: zeilen || [] } });
+}));
+
 // Express 5: Ein wahlfreier Parameter heisst jetzt '{/:projectId}' und nicht
 // mehr ':projectId?'. Gemeint ist dasselbe: mit und ohne Mandat.
 router.get('/berichte/klarnamen{/:projectId}', ...isAdmin, wrap(async (req, res) => {
@@ -3048,16 +3233,25 @@ router.get('/berichte/klarnamen{/:projectId}', ...isAdmin, wrap(async (req, res)
     catch (e) { probleme.push(`${was}: ${e.message}`); return null; }
   };
 
+  // v0.516: Der Bericht muss sagen, WO ein Fund steht, sonst lässt er sich
+  // nicht schwärzen. „Detailangaben / full_description" reicht zum Lesen, aber
+  // nicht zum Ersetzen: dafür braucht es Tabelle, Zeile, Spalte und bei den
+  // JSON-Feldern des Exposés den Pfad.
+  const { vorschlagFuer } = require('../utils/schwaerzen');
+  const { normal } = require('../utils/klarnamen');
+
   const projekte = await lies(
-    `SELECT id, codename, short_description, highlights
-       FROM projects ${nur ? 'WHERE id = ?' : ''} ORDER BY codename`,
+    `SELECT * FROM projects ${nur ? 'WHERE id = ?' : ''} ORDER BY codename`,
     nur ? [nur] : [], 'Mandate') || [];
 
   const raus = [];
   for (const p of projekte) {
-    // Namen, die das System zu diesem Mandat ohnehin kennt.
+    // Namen, die das System zu diesem Mandat ohnehin kennt, mit ihrer Rolle.
+    // Die Rolle entscheidet über den Vorschlag: Beim Verkäufer heisst es „der
+    // Inhaber", bei uns „die Beratung", sonst „ein Mitglied der
+    // Geschäftsleitung".
     const beteiligte = await lies(
-      `SELECT DISTINCT c.first_name, c.last_name
+      `SELECT DISTINCT c.first_name, c.last_name, dp.party_role
          FROM crm_deal_parties dp
          JOIN crm_contacts c ON c.id = dp.contact_id
         WHERE dp.project_id = ? AND c.anonymized_at IS NULL`, [p.id], 'Beteiligte');
@@ -3065,48 +3259,75 @@ router.get('/berichte/klarnamen{/:projectId}', ...isAdmin, wrap(async (req, res)
       `SELECT DISTINCT u.first_name, u.last_name
          FROM project_members m JOIN users u ON u.id = m.user_id
         WHERE m.project_id = ?`, [p.id], 'Projektmitglieder');
-    const bekannt = [...(beteiligte || []), ...(mitglieder || [])]
-      .map((r) => `${r.first_name || ''} ${r.last_name || ''}`.trim())
-      .filter(Boolean);
 
-    const felder = [
-      { bereich: 'Mandat', feld: 'Kurzbeschreibung', text: p.short_description },
-      { bereich: 'Mandat', feld: 'Highlights', text: p.highlights },
-    ];
+    const rollen = new Map();
+    const merke = (vor, nach, rolle) => {
+      const ganz = `${vor || ''} ${nach || ''}`.trim();
+      if (!ganz) return ganz;
+      for (const teil of [ganz, vor, nach]) {
+        const s = normal(teil);
+        if (s && !rollen.has(s)) rollen.set(s, rolle);
+      }
+      return ganz;
+    };
+    const bekannt = [
+      ...(beteiligte || []).map((r) => merke(r.first_name, r.last_name, r.party_role)),
+      ...(mitglieder || []).map((r) => merke(r.first_name, r.last_name, 'beratung')),
+    ].filter(Boolean);
+
+    // Jedes Feld trägt jetzt seine Herkunft mit. Die englischen Spalten sind
+    // neu dabei: Sie waren bisher gar nicht geprüft, und ein Name in
+    // „full_description_en" ist für einen englischsprachigen Interessenten
+    // genauso sichtbar wie jeder andere.
+    const felder = [];
+    const nimm = (bereich, feld, text, quelle) => {
+      if (text && String(text).trim()) felder.push({ bereich, feld, text: String(text), quelle });
+    };
+    for (const [spalte, beschriftung] of [
+      ['short_description', 'Kurzbeschreibung'], ['short_description_en', 'Kurzbeschreibung (englisch)'],
+      ['highlights', 'Highlights'], ['highlights_en', 'Highlights (englisch)']]) {
+      nimm('Mandat', beschriftung, p[spalte], { tabelle: 'projects', id: p.id, spalte });
+    }
 
     const d = await db.get('SELECT * FROM project_details WHERE project_id = ?', [p.id])
       .catch((e) => { probleme.push(`Detailangaben: ${e.message}`); return null; });
-    for (const f of ['full_description', 'team_description', 'growth_strategy', 'key_risks',
+    for (const f of ['full_description', 'full_description_en', 'team_description',
+      'growth_strategy', 'growth_strategy_en', 'key_risks', 'key_risks_en',
       'problem_solution', 'use_of_funds', 'milestones', 'traction_highlights']) {
-      if (d && d[f]) felder.push({ bereich: 'Detailangaben', feld: f, text: d[f] });
+      if (d) nimm('Detailangaben', f, d[f], { tabelle: 'project_details', id: p.id, spalte: f });
     }
 
-    const ex = await db.get('SELECT keyfacts_json, sections_json FROM exposes WHERE project_id = ?', [p.id])
+    const ex = await db.get('SELECT id, keyfacts_json, sections_json FROM exposes WHERE project_id = ?', [p.id])
       .catch((e) => { probleme.push(`Exposé: ${e.message}`); return null; });
     if (ex) {
       try {
         for (const [schluessel, wert] of Object.entries(JSON.parse(ex.keyfacts_json || '{}'))) {
-          if (wert) felder.push({ bereich: 'Exposé', feld: `Eckdaten: ${schluessel}`, text: String(wert) });
+          nimm('Exposé', `Eckdaten: ${schluessel}`, wert,
+            { tabelle: 'exposes', id: ex.id, spalte: 'keyfacts_json', pfad: schluessel });
         }
       } catch { probleme.push(`Exposé ${p.codename}: Eckdaten sind kein gültiges JSON`); }
       try {
-        for (const sec of JSON.parse(ex.sections_json || '[]')) {
-          if (sec && sec.body) felder.push({ bereich: 'Exposé', feld: sec.title || sec.key, text: String(sec.body) });
-        }
+        const abschnitte = JSON.parse(ex.sections_json || '[]');
+        abschnitte.forEach((sec, i) => {
+          if (sec && sec.body) {
+            nimm('Exposé', sec.title || sec.key || `Abschnitt ${i + 1}`, sec.body,
+              { tabelle: 'exposes', id: ex.id, spalte: 'sections_json', pfad: String(i) });
+          }
+        });
       } catch { probleme.push(`Exposé ${p.codename}: Abschnitte sind kein gültiges JSON`); }
     }
 
     // Dateinamen im Datenraum. „Arbeitsvertrag Bergmann.pdf" verrät einen
     // Namen, bevor jemand die Datei überhaupt geöffnet hat.
     for (const i of await lies(
-      'SELECT name FROM safe_items WHERE project_id = ? AND deleted_at IS NULL', [p.id], 'Datenraum') || []) {
-      felder.push({ bereich: 'Datenraum', feld: 'Dateiname', text: i.name });
+      'SELECT id, name FROM safe_items WHERE project_id = ? AND deleted_at IS NULL', [p.id], 'Datenraum') || []) {
+      nimm('Datenraum', 'Dateiname', i.name, { tabelle: 'safe_items', id: i.id, spalte: 'name' });
     }
 
     for (const q of await lies(
-      'SELECT question, answer FROM qa_threads WHERE project_id = ?', [p.id], 'Q&A') || []) {
-      if (q.question) felder.push({ bereich: 'Q&A', feld: 'Frage', text: q.question });
-      if (q.answer) felder.push({ bereich: 'Q&A', feld: 'Antwort', text: q.answer });
+      'SELECT id, question, answer FROM qa_threads WHERE project_id = ?', [p.id], 'Q&A') || []) {
+      nimm('Q&A', 'Frage', q.question, { tabelle: 'qa_threads', id: q.id, spalte: 'question' });
+      nimm('Q&A', 'Antwort', q.answer, { tabelle: 'qa_threads', id: q.id, spalte: 'answer' });
     }
 
     // v0.503: Auch die Pruefung selbst kann scheitern. Vorher riss sie dann
@@ -3119,6 +3340,53 @@ router.get('/berichte/klarnamen{/:projectId}', ...isAdmin, wrap(async (req, res)
     } catch (e) {
       probleme.push(`Pruefung ${p.codename}: ${e.message}`);
     }
+
+    // Was einmal als gewollt gekennzeichnet wurde, verschwindet aus dem
+    // Bericht. Der Name des Beraters gehört in das Exposé, und eine Meldung,
+    // die jede Woche dasselbe sagt, wird irgendwann weggeklickt statt gelesen.
+    const gewollt = await lies(
+      `SELECT quelle_tabelle, quelle_id, spalte, COALESCE(pfad, '') AS pfad, lower(treffer) AS treffer
+         FROM schwaerzungen
+        WHERE project_id = ? AND status = 'gewollt' AND zurueckgenommen_am IS NULL`,
+      [p.id], 'Gewollte Nennungen') || [];
+    // ── Ein Name, eine Fundstelle (v0.516) ───────────────────────────────
+    //
+    // Der Abgleich sucht den vollen Namen und zusätzlich jeden Bestandteil ab
+    // fünf Zeichen. „Bernd Bergmann" ergab deshalb drei Meldungen an derselben
+    // Stelle. Für die Zählung heisst das, dass die 19 Fundstellen bei FARADAY
+    // in Wahrheit weniger Namen sind, und für die Arbeit, dass man dieselbe
+    // Stelle dreimal anfassen müsste.
+    //
+    // Behalten wird die längste Meldung. Wer „Bernd Bergmann" ersetzt, hat
+    // „Bergmann" mit erledigt, nie umgekehrt.
+    const ueberdeckt = (a, b) => a.quelle && b.quelle
+      && a.quelle.tabelle === b.quelle.tabelle && Number(a.quelle.id) === Number(b.quelle.id)
+      && a.quelle.spalte === b.quelle.spalte && String(a.quelle.pfad || '') === String(b.quelle.pfad || '')
+      && b.position <= a.position
+      && (b.position + String(b.treffer).length) >= (a.position + String(a.treffer).length)
+      && String(b.treffer).length > String(a.treffer).length;
+    funde = funde.filter((f) => !funde.some((g) => ueberdeckt(f, g)));
+
+    const passt = (wert, treffer) => {
+      const a = String(wert).toLowerCase();
+      const b = String(treffer).toLowerCase();
+      if (a === b) return true;
+      // Ist „Bernd Bergmann" als gewollt gekennzeichnet, gilt das im selben
+      // Feld auch für „Bergmann" allein. Nur Wortgrenzen, damit „Bernd" nicht
+      // „Bernhard" mitnimmt.
+      const teile = (s) => s.split(/\s+/);
+      return teile(a).includes(b) || teile(b).includes(a);
+    };
+    const istGewollt = (q, treffer) => gewollt.some((g) => g.quelle_tabelle === q.tabelle
+      && Number(g.quelle_id) === Number(q.id) && g.spalte === q.spalte
+      && g.pfad === String(q.pfad || '') && passt(g.treffer, treffer));
+
+    funde = funde
+      .filter((f) => !istGewollt(f.quelle || {}, f.treffer))
+      .map((f) => ({ ...f, vorschlag: vorschlagFuer({
+        art: f.art, spalte: (f.quelle || {}).spalte, rolle: rollen.get(normal(f.treffer)) || null,
+      }) }));
+
     raus.push({
       project_id: p.id, codename: p.codename,
       geprueft: felder.length, bekannte_namen: bekannt.length,

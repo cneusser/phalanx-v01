@@ -135,6 +135,7 @@ function pruefeText(text, bekannt = []) {
       if (gesehen.has(schluessel)) continue;
       gesehen.add(schluessel);
       funde.push({ art: 'bekannt', treffer: m[0], hinweis: 'Name aus dem Kontaktbestand dieses Mandats',
+        position: m.index,
         umgebung: umgebung(inhalt, m.index, m[0].length) });
     }
   }
@@ -150,7 +151,16 @@ function pruefeText(text, bekannt = []) {
       const schluessel = `${art}:${wort.toLowerCase()}:${m.index}`;
       if (gesehen.has(schluessel)) continue;
       gesehen.add(schluessel);
-      funde.push({ art, treffer: wort, hinweis, umgebung: umgebung(inhalt, m.index, m[0].length) });
+      // ── Die Stelle, nicht der Fund (v0.516) ──────────────────────────────
+      //
+      // Damit sich ein Fund ersetzen lässt, muss klar sein, wo genau er steht.
+      // Bei den Mustern ist das nicht m.index: „Herrn Bergmann" beginnt beim
+      // H, ersetzt werden soll aber nur „Bergmann". Die Anrede stehen zu
+      // lassen und den Namen zu tauschen ist auch sprachlich das Richtige.
+      const versatz = m[0].indexOf(wort);
+      funde.push({ art, treffer: wort, hinweis,
+        position: m.index + (versatz >= 0 ? versatz : 0),
+        umgebung: umgebung(inhalt, m.index, m[0].length) });
     }
   }
   return funde;
@@ -159,14 +169,18 @@ function pruefeText(text, bekannt = []) {
 /**
  * Ein ganzes Mandat prüfen.
  *
- * @param felder  [{ bereich, feld, text }]  was ein Interessent zu sehen bekommt
+ * @param felder  [{ bereich, feld, text, quelle }]  was ein Interessent sieht
  * @param bekannt Namen aus dem Kontaktbestand
+ *
+ * v0.516: `quelle` wird durchgereicht, falls das Feld eine mitbringt. Erst
+ * damit lässt sich ein Fund später wiederfinden und ersetzen; ohne sie ist der
+ * Bericht nur zum Lesen.
  */
 function pruefeMandat(felder, bekannt = []) {
   const raus = [];
   for (const f of felder || []) {
     for (const fund of pruefeText(f.text, bekannt)) {
-      raus.push({ bereich: f.bereich, feld: f.feld, ...fund });
+      raus.push({ bereich: f.bereich, feld: f.feld, ...(f.quelle ? { quelle: f.quelle } : {}), ...fund });
     }
   }
   return raus;

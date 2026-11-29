@@ -309,6 +309,13 @@ export default function Admin() {
     catch (e) { setBerichtMsg('Der Bericht konnte nicht erstellt werden: ' + e.message); }
   };
 
+  // v0.516: Je Fundstelle im Namensbericht die Ersetzung und, sobald erledigt,
+  // was damit geschehen ist. Beides nur für diese Sitzung: Nach dem nächsten
+  // Lauf des Berichts steht die Wahrheit wieder in den Daten.
+  const [ersatz, setErsatz] = useState({});
+  const [erledigt, setErledigt] = useState({});
+  const [schwaerzungen, setSchwaerzungen] = useState(null);
+
   // v0.509: Wo fehlen Angaben, und wen kann man danach fragen?
   const [luecken, setLuecken] = useState(null);
   const [lueckenSuche, setLueckenSuche] = useState('');
@@ -1192,9 +1199,70 @@ export default function Admin() {
 
   async function ladeNamen(mandatId) {
     setBerichtLaeuft(true); setBerichtMsg('');
+    // v0.516: Ein neuer Lauf räumt die Vermerke der Sitzung weg. Sonst stünde
+    // „Ersetzt durch …" an einer Stelle, die inzwischen wieder etwas anderes
+    // zeigt.
+    setErsatz({}); setErledigt({});
     try { setNamen(await api.get(`/admin/berichte/klarnamen${mandatId ? '/' + mandatId : ''}`)); }
     catch (e) { setBerichtMsg('Namensprüfung fehlgeschlagen: ' + e.message); }
     finally { setBerichtLaeuft(false); }
+    ladeSchwaerzungen();
+  }
+
+  async function ladeSchwaerzungen() {
+    try { setSchwaerzungen(await api.get('/admin/berichte/klarnamen/protokoll')); }
+    catch { /* das Protokoll ist Beiwerk, es darf den Bericht nicht aufhalten */ }
+  }
+
+  async function schwaerzungZurueck(e) {
+    if (!window.confirm('Diese Schwärzung zurücknehmen? Der ursprüngliche Name steht danach wieder im Text.')) return;
+    try {
+      await api.post(`/admin/berichte/klarnamen/zuruecknehmen/${e.id}`, {});
+      setBerichtMsg('Zurückgenommen.');
+      await ladeSchwaerzungen();
+    } catch (err) { setBerichtMsg('Fehler: ' + err.message); }
+  }
+
+  // ── Aus dem Namensbericht heraus handeln (v0.516) ─────────────────────────
+  //
+  // Der Bericht meldet seit v0.427 und konnte nie etwas dagegen tun. Jede
+  // Fundstelle bekommt jetzt ein Feld mit einem Vorschlag und zwei Knöpfe.
+  //
+  // Der Schlüssel muss die Stelle eindeutig treffen, sonst gilt eine erledigte
+  // Fundstelle plötzlich für eine andere. Er besteht deshalb aus Mandat,
+  // Tabelle, Zeile, Spalte, Pfad und Position.
+  function fundSchluessel(pid, f) {
+    const q = f.quelle || {};
+    return [pid, q.tabelle, q.id, q.spalte, q.pfad || '', f.position, f.treffer].join('|');
+  }
+
+  async function schwaerzen(pid, f, k) {
+    const neu = (ersatz[k] === undefined ? (f.vorschlag || '') : ersatz[k]).trim();
+    if (!neu) return setBerichtMsg('Bitte eine Ersetzung eintragen.');
+    if (!window.confirm(`„${f.treffer}" durch „${neu}" ersetzen?\n\n`
+      + `Geändert wird ${f.bereich} / ${f.feld}. Die Änderung ist sofort für Interessenten sichtbar `
+      + 'und lässt sich im Protokoll zurücknehmen.')) return;
+    const q = f.quelle || {};
+    try {
+      await api.post('/admin/berichte/klarnamen/schwaerzen', {
+        project_id: pid, tabelle: q.tabelle, quelle_id: q.id, spalte: q.spalte, pfad: q.pfad || null,
+        treffer: f.treffer, position: f.position, ersatz: neu, art: f.art,
+      });
+      setErledigt((s) => ({ ...s, [k]: `Ersetzt durch „${neu}".` }));
+    } catch (e) { setBerichtMsg('Fehler: ' + e.message); }
+  }
+
+  async function alsGewollt(pid, f, k) {
+    const grund = window.prompt(`„${f.treffer}" darf dastehen. Warum? (freiwillig)`, '');
+    if (grund === null) return;
+    const q = f.quelle || {};
+    try {
+      await api.post('/admin/berichte/klarnamen/gewollt', {
+        project_id: pid, tabelle: q.tabelle, quelle_id: q.id, spalte: q.spalte, pfad: q.pfad || null,
+        treffer: f.treffer, art: f.art, begruendung: grund,
+      });
+      setErledigt((s) => ({ ...s, [k]: 'Als gewollt gekennzeichnet, erscheint nicht mehr im Bericht.' }));
+    } catch (e) { setBerichtMsg('Fehler: ' + e.message); }
   }
 
   async function ladeFehler() {
@@ -3073,7 +3141,10 @@ export default function Admin() {
               </button>
             </div>
             <div style={{ fontSize: '0.75rem', color: C.muted, marginBottom: '0.9rem' }}>
-              Es wird nur gemeldet, nie geändert. Manches ist gewollt, etwa der Name des Beraters.
+              Geprüft werden auch die englischen Fassungen. Geändert wird nur, was Sie bestätigen.
+              Der Vorschlag ersetzt den Namen durch die Rolle; die Beugung im Satz prüfen Sie bitte selbst,
+              etwa „dem Inhaber" statt „der Inhaber". Jede Schwärzung lässt sich zurücknehmen.
+              „Gewollt" nimmt eine Nennung dauerhaft aus dem Bericht, etwa den Namen des Beraters.
             </div>
 
             {!namen && <div style={{ fontSize: '0.85rem', color: C.muted }}>Noch nicht geprüft.</div>}
@@ -3098,14 +3169,65 @@ export default function Admin() {
                     {m.geprueft} Felder geprüft, {m.bekannte_namen} bekannte Namen im Abgleich
                   </span>
                 </div>
-                {m.funde.map((f, i) => (
-                  <div key={i} style={{ fontSize: '0.79rem', marginTop: '0.45rem', paddingLeft: '0.7rem', borderLeft: '2px solid #fca5a5' }}>
-                    <div><strong>{f.treffer}</strong> <span style={{ color: C.muted }}>· {f.bereich} / {f.feld} · {f.hinweis}</span></div>
-                    <div style={{ color: '#555', fontStyle: 'italic' }}>{f.umgebung}</div>
+                {m.funde.map((f, i) => {
+                  const k = fundSchluessel(m.project_id, f);
+                  return (
+                    <div key={k} style={{ fontSize: '0.79rem', marginTop: '0.45rem', paddingLeft: '0.7rem', borderLeft: '2px solid #fca5a5' }}>
+                      <div><strong>{f.treffer}</strong> <span style={{ color: C.muted }}>· {f.bereich} / {f.feld} · {f.hinweis}</span></div>
+                      <div style={{ color: '#555', fontStyle: 'italic' }}>{f.umgebung}</div>
+                      {erledigt[k]
+                        ? <div style={{ color: '#065f46', fontSize: '0.74rem', marginTop: 4 }}>{erledigt[k]}</div>
+                        : f.quelle && (
+                          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 5 }}>
+                            <input
+                              value={ersatz[k] === undefined ? (f.vorschlag || '') : ersatz[k]}
+                              onChange={(e) => setErsatz((s) => ({ ...s, [k]: e.target.value }))}
+                              placeholder="Ersetzen durch"
+                              style={{ border: '1px solid #ddd', borderRadius: 6, padding: '0.25rem 0.5rem', fontSize: '0.75rem', width: 240 }} />
+                            <button onClick={() => schwaerzen(m.project_id, f, k)}
+                              style={{ background: '#991b1b', color: '#fff', border: 'none', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                              Schwärzen
+                            </button>
+                            <button onClick={() => alsGewollt(m.project_id, f, k)}
+                              style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                              Gewollt
+                            </button>
+                          </div>
+                        )}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+
+            {/* Das Protokoll (v0.516). Ohne Rücknahme wäre das Schwärzen ein
+                Einbahnweg, und ein Einbahnweg mitten in fremdem Text ist nichts,
+                das man einem Menschen unter Zeitdruck anbieten sollte. */}
+            {schwaerzungen && (schwaerzungen.eintraege || []).length > 0 && (
+              <div style={{ borderTop: `1px solid ${C.border}`, marginTop: '0.9rem', paddingTop: '0.7rem' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: C.navy, marginBottom: 5 }}>
+                  Protokoll der Schwärzungen
+                </div>
+                {schwaerzungen.eintraege.slice(0, 25).map((e) => (
+                  <div key={e.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', fontSize: '0.75rem', color: '#444', padding: '0.3rem 0', borderBottom: '1px solid #f1f1f1' }}>
+                    <span style={{ color: C.muted, minWidth: 92 }}>{new Date(e.wann).toLocaleDateString('de-DE')}</span>
+                    <span style={{ flex: 1 }}>
+                      <strong>{e.codename}</strong> · {e.spalte}
+                      {e.status === 'gewollt'
+                        ? <> · als gewollt gekennzeichnet{e.begruendung ? `: ${e.begruendung}` : ''}</>
+                        : <> · ersetzt durch „{e.ersetzt_durch}"</>}
+                      {e.zurueckgenommen_am && <span style={{ color: '#065f46' }}> · zurückgenommen</span>}
+                    </span>
+                    {!e.zurueckgenommen_am && (
+                      <button onClick={() => schwaerzungZurueck(e)}
+                        style={{ background: 'none', border: 'none', color: '#1e3a5f', fontSize: '0.73rem', textDecoration: 'underline', cursor: 'pointer' }}>
+                        Zurücknehmen
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
-            ))}
+            )}
           </div>
 
           {/* ── Abstürze der Oberfläche ─────────────────────────────────── */}
