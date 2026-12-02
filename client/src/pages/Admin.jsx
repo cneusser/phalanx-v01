@@ -309,6 +309,28 @@ export default function Admin() {
     catch (e) { setBerichtMsg('Der Bericht konnte nicht erstellt werden: ' + e.message); }
   };
 
+  // ── Einsichtsbericht (v0.518) ─────────────────────────────────────────────
+  //
+  // Die Frage, die der Datenraum bisher nicht beantwortet hat: Wer hat Zugang
+  // bekommen und nie hineingesehen. Bei FARADAY sind das von 39 Unterzeichnern
+  // eine Zahl, die bis jetzt niemand kannte.
+  const [einsicht, setEinsicht] = useState(null);
+  const [bereiche, setBereiche] = useState({});
+
+  const ladeEinsicht = async () => {
+    try { setEinsicht(await api.get('/admin/berichte/einsicht')); }
+    catch (e) { setBerichtMsg('Der Einsichtsbericht liess sich nicht erstellen: ' + e.message); }
+  };
+
+  const ladeBereiche = async (p) => {
+    const k = `${p.project_id}:${p.user_id}`;
+    if (bereiche[k]) return setBereiche((s) => ({ ...s, [k]: null }));
+    try {
+      const r = await api.get(`/admin/berichte/einsicht/${p.project_id}/${p.user_id}/bereiche`);
+      setBereiche((s) => ({ ...s, [k]: r.bereiche || [] }));
+    } catch (e) { setBerichtMsg('Fehler: ' + e.message); }
+  };
+
   // ── Nachfassen (v0.517) ───────────────────────────────────────────────────
   //
   // Anlass, wörtlich: „Die Kontakte sollten angeschrieben werden." Der Entwurf
@@ -2893,6 +2915,86 @@ export default function Admin() {
               {berichtMsg}
             </div>
           )}
+
+          {/* ── Einsichtsbericht (v0.518) ──────────────────────────────────
+              Der Bericht steht noch vor „Was hängt", weil er die Frage davor
+              beantwortet: Lohnt das Nachfassen überhaupt, oder hat die Person
+              nie hineingesehen. */}
+          <div style={CARD}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: '0.3rem' }}>
+              <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.95rem' }}>Wer hat hineingesehen</div>
+              <button onClick={ladeEinsicht}
+                style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                Prüfen
+              </button>
+            </div>
+            <p style={{ fontSize: '0.8rem', color: '#777', marginBottom: '0.9rem', lineHeight: 1.6 }}>
+              Gezählt wird nicht, wer etwas getan hat, sondern wer Zugang hat. Wer nie hineingesehen hat,
+              bekommt deshalb eine Zeile mit einer Null statt gar keine. Dass jemand nicht hineingesehen
+              hat, kann viele Gründe haben, von Urlaub bis zur Prüfung durch einen Berater.
+            </p>
+            {!einsicht && <div style={{ fontSize: '0.82rem', color: '#999' }}>Noch nicht geprüft.</div>}
+            {einsicht && (
+              <>
+                <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+                  {[['haben Zugang', einsicht.mit_zugang], ['nie geöffnet', einsicht.nie_geoeffnet],
+                    ['Anteil in Prozent', einsicht.anteil_nie],
+                    ['begonnen und liegengelassen', einsicht.eingeschlafen]].map(([l, n]) => (
+                    <div key={l}>
+                      <div style={{ fontSize: '1.4rem', fontWeight: 700, color: C.navy }}>{n}</div>
+                      <div style={{ fontSize: '0.72rem', color: '#777' }}>{l}</div>
+                    </div>
+                  ))}
+                </div>
+                {(einsicht.mandate || []).map((m) => (
+                  <div key={m.project_id} style={{ marginBottom: '1rem' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: C.navy, marginBottom: 5 }}>
+                      {m.codename} · {m.mit_zugang} mit Zugang, davon {m.nie_geoeffnet} nie geöffnet
+                      <span style={{ fontWeight: 400, color: '#777' }}> · {m.bestand} Unterlagen im Datenraum</span>
+                    </div>
+                    {m.personen.map((p) => {
+                      const k = `${p.project_id}:${p.user_id}`;
+                      return (
+                        <div key={k} style={{ fontSize: '0.76rem', color: '#444', padding: '0.35rem 0', borderBottom: '1px solid #f1f1f1', lineHeight: 1.5 }}>
+                          <div style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>
+                            <span style={{ minWidth: 92, fontWeight: 700, color: p.nie_geoeffnet ? '#991b1b' : '#065f46' }}>
+                              {p.nie_geoeffnet ? 'nie geöffnet' : `${p.dokumente} Unterlagen`}
+                            </span>
+                            <span style={{ flex: 1 }}>
+                              <strong>{p.name}</strong>{p.firma ? ` · ${p.firma}` : ''}
+                              {!p.nie_geoeffnet && (
+                                <button onClick={() => ladeBereiche(p)}
+                                  style={{ background: 'none', border: 'none', color: '#1e3a5f', fontSize: '0.72rem', textDecoration: 'underline', cursor: 'pointer', padding: '0 0 0 6px' }}>
+                                  Bereiche
+                                </button>
+                              )}
+                              <br />
+                              <span style={{ color: '#777' }}>
+                                Zugang seit {p.tage_mit_zugang} Tagen
+                                {p.nie_geoeffnet
+                                  ? ', seither kein Zugriff'
+                                  : `, zuletzt vor ${p.tage_seit_einsicht} Tagen · ${p.ansichten} Ansichten, ${p.downloads} Downloads`}
+                                {p.anteil_bestand !== null && !p.nie_geoeffnet ? ` · ${p.anteil_bestand} Prozent des Bestands berührt` : ''}
+                              </span>
+                            </span>
+                          </div>
+                          {bereiche[k] && bereiche[k].length > 0 && (
+                            <div style={{ paddingLeft: 102, paddingTop: 4 }}>
+                              {bereiche[k].map((b) => (
+                                <span key={b.bereich} style={{ fontSize: '0.72rem', background: '#f4f6f7', border: '1px solid #e2e8f0', borderRadius: 20, padding: '2px 9px', marginRight: 5, display: 'inline-block', marginBottom: 3 }}>
+                                  {b.bereich} · {b.ansichten + b.downloads}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
 
           {/* ── Was hängt (v0.514) ────────────────────────────────────────
               Der Bericht steht bewusst oben. Bei FARADAY warten 201 Kontakte

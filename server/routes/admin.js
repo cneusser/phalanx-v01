@@ -2966,6 +2966,32 @@ router.post('/berichte/zugang-ohne-nachweis/anfordern', ...isAdmin, darfMandateP
  * ein Mensch, und zwar derselbe, der ihn angeschrieben hat.
  */
 /**
+ * Der Einsichtsbericht (v0.518).
+ *
+ * Der Datenraum protokolliert jeden Blick, und in sieben Tagen waren es 244
+ * Zugriffe. Ausgewertet war davon bisher nur, wer etwas getan hat. Die teurere
+ * Hälfte der Wahrheit fehlte: wer Zugang bekam und ihn nie benutzt hat.
+ *
+ * Bei FARADAY haben 39 Personen unterschrieben. Wie viele davon je hineingesehen
+ * haben, wusste niemand, und die Antwort darauf ändert, wie der nächste Prozess
+ * aufgesetzt wird.
+ */
+router.get('/berichte/einsicht{/:projectId}', ...isAdmin, wrap(async (req, res) => {
+  const { einsicht } = require('../utils/einsicht');
+  const nur = req.params.projectId ? parseInt(req.params.projectId, 10) : null;
+  res.json({ success: true, data: await einsicht(db, { projectId: nur }) });
+}));
+
+/** Welche Bereiche des Datenraums eine Person angesehen hat (v0.518). */
+router.get('/berichte/einsicht/:projectId/:userId/bereiche', ...isAdmin, wrap(async (req, res) => {
+  const { bereicheFuer } = require('../utils/einsicht');
+  const pid = parseInt(req.params.projectId, 10);
+  const uid = parseInt(req.params.userId, 10);
+  if (!pid || !uid) return res.status(400).json({ error: 'Mandat oder Person fehlt.' });
+  res.json({ success: true, data: { bereiche: await bereicheFuer(db, pid, uid) } });
+}));
+
+/**
  * Ein Entwurf zum Nachfassen (v0.517).
  *
  * Anlass, wörtlich: „Wie bekomme ich jetzt eine Aktion dahinter? Die Kontakte

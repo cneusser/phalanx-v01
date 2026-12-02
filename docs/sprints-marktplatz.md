@@ -1,5 +1,37 @@
 # Sprintplan Marktplatz
 
+## Wo wir stehen (02.12.2026)
+
+Die Fassungsnummern im Plan unten stimmen nicht mehr mit dem überein, was tatsächlich
+ausgeliefert wurde, und das soll auch nicht nachträglich geradegebogen werden: Was
+dazwischenkam, kam aus der Benutzung, und das ist der bessere Taktgeber als ein Plan
+vom 28. November.
+
+| Sprint | Geplant als | Geliefert als | Stand |
+|---|---|---|---|
+| 1 Fundament | v0.513 | v0.513 | fertig |
+| 2 Bewegung messen | v0.514 | v0.514 | fertig |
+| 7 Nachfassen | v0.519 | v0.517 | fertig, vorgezogen |
+| 4 Einsichtsbericht | v0.516 | v0.518 | fertig |
+| 3 Longlist | v0.515 | offen | als nächstes |
+| 5 Mandantenbericht | v0.517 | offen | braucht 3 |
+| 6 Ansprache in der Plattform | v0.518 | offen | braucht 3 |
+| 8 bis 15 | v0.520 bis v0.527 | offen | unverändert |
+
+Ausserhalb des Plans kamen dazu, beide aus der Benutzung heraus:
+
+- **v0.515** Eine abgelaufene Sitzung meldete „Ungültiges Token" und liess ein
+  Dashboard voller veralteter Zahlen stehen.
+- **v0.516** Der Klarnamen-Bericht konnte seit v0.427 melden und nichts tun. Jetzt
+  lässt sich je Fundstelle schwärzen, mit Rollenvorschlag und Rücknahme. Dabei fiel
+  auf, dass die englischen Spalten nie geprüft wurden.
+
+Sprint 7 wurde vor 6 gezogen, weil der Bericht aus Sprint 2 sonst eine Sackgasse
+geblieben wäre. Das Nachfassen versendet deshalb vorerst über die bestehende
+Mailstrecke; die Ansprache in der Plattform aus Sprint 6 ersetzt sie später.
+
+---
+
 Stand 28.11.2026. Grundlage ist `docs/strategie-marktplatz.md`. Zwei Abweichungen davon:
 
 Der Datenraum und der Prozessagent sind vorgezogen, weil die Daten dafür bereits
