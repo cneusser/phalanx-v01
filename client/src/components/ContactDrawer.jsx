@@ -129,6 +129,43 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
   }, [contactId, show]);
   useEffect(() => { load(); }, [load]);
 
+  // ── Personenprüfung (v0.522) ─────────────────────────────────────────────
+  //
+  // Anlass, wörtlich: „Frau Rutka, scheint bei der Nürnberg Messe zu arbeiten.
+  // Das darf eigentlich nicht passieren."
+  //
+  // Die Prüfung läuft nie von selbst. Über Menschen wird nur recherchiert,
+  // wenn ein Mensch es anstösst, und das Ergebnis ist Material, kein Urteil.
+  const [pruefungen, setPruefungen] = useState(null);
+  const [pruefungLaeuft, setPruefungLaeuft] = useState(false);
+
+  const ladePruefungen = useCallback(async () => {
+    try { setPruefungen(await api.get(`/crm/contacts/${contactId}/pruefungen`)); }
+    catch { /* Beiwerk, es darf die Akte nicht aufhalten */ }
+  }, [contactId]);
+  useEffect(() => { ladePruefungen(); }, [ladePruefungen]);
+
+  async function pruefungStarten() {
+    setPruefungLaeuft(true);
+    show('Die Suche läuft. Das dauert etwas, weil wirklich gesucht wird.');
+    try {
+      const r = await api.post(`/crm/contacts/${contactId}/pruefungen`, {});
+      show(r.hinweise && r.hinweise.length ? r.hinweise.join(' ') : 'Prüfung abgeschlossen.');
+      await ladePruefungen();
+    } catch (e) { show('Die Prüfung ist gescheitert: ' + e.message); }
+    finally { setPruefungLaeuft(false); }
+  }
+
+  async function pruefungBewerten(p, bewertung) {
+    const vermerk = window.prompt(
+      `„${bewertung}" festhalten. Ihre Begründung (sie zählt mehr als das Suchergebnis):`, p.vermerk || '');
+    if (vermerk === null) return;
+    try {
+      await api.put(`/crm/pruefungen/${p.id}`, { bewertung, vermerk });
+      await ladePruefungen();
+    } catch (e) { show('Fehler: ' + e.message); }
+  }
+
   // v0.514: Die Reaktionsquote dieser Person, über alle Mandate. Eine Zahl,
   // keine Note. Wer selten antwortet, kann der richtige Käufer sein, und wer
   // schnell antwortet, der falsche.
@@ -721,6 +758,76 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                 <div style={{ fontSize: '0.72rem', color: '#047857', marginTop: 6, lineHeight: 1.5 }}>
                   Antworten gehen direkt an Ihre Adresse. Die Nachricht erscheint sofort unter „Aktivitäten".
                 </div>
+              </div>
+            )}
+
+            {/* ── Personenprüfung (v0.522) ──────────────────────────────────
+                Steht bewusst oben, vor den Mandaten: Die Frage „darf der das
+                sehen" kommt vor der Frage „woran arbeitet der mit". */}
+            {pruefungen && (
+              <div style={{ margin: '0 1.3rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 10, padding: '0.7rem 0.9rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <div style={{ ...LBL, margin: 0 }}>Wer ist das?</div>
+                  {pruefungen.dienst_eingerichtet ? (
+                    <button onClick={pruefungStarten} disabled={pruefungLaeuft} style={btn(pruefungLaeuft)}>
+                      {pruefungLaeuft ? 'Sucht…' : 'Im Netz prüfen'}
+                    </button>
+                  ) : (
+                    <span style={{ fontSize: '0.72rem', color: '#92400e' }}>Websuche nicht eingerichtet</span>
+                  )}
+                </div>
+
+                {(pruefungen.pruefungen || []).length === 0 ? (
+                  <div style={{ fontSize: '0.75rem', color: C.muted, marginTop: 5, lineHeight: 1.55 }}>
+                    Noch nicht geprüft. Die Suche sammelt öffentlich auffindbare berufliche Angaben und
+                    nennt zu jeder eine Fundstelle. Was sich nicht belegen lässt, bleibt weg.
+                  </div>
+                ) : (() => {
+                  const p = pruefungen.pruefungen[0];
+                  let e = null;
+                  try { e = p.ergebnis_json ? JSON.parse(p.ergebnis_json) : null; } catch { e = null; }
+                  const FARBE = { unbedenklich: '#065f46', bedenken: '#92400e', abgelehnt: '#991b1b', offen: C.muted };
+                  return (
+                    <div style={{ marginTop: 6, fontSize: '0.76rem', color: '#444', lineHeight: 1.6 }}>
+                      <div style={{ color: C.muted, fontSize: '0.72rem' }}>
+                        Geprüft am {new Date(p.wann).toLocaleDateString('de-DE')}
+                        {p.wer_name ? ` von ${p.wer_name}` : ''}
+                        {p.codename ? ` · Mandat ${p.codename}` : ''}
+                        {' · '}
+                        <strong style={{ color: FARBE[p.bewertung] || C.muted }}>{p.bewertung}</strong>
+                      </div>
+                      {p.fehler && <div style={{ color: '#991b1b' }}>Die Suche scheiterte: {p.fehler}</div>}
+                      {e && (
+                        <>
+                          <div>
+                            {e.arbeitgeber ? <><strong>{e.arbeitgeber}</strong>{e.funktion ? `, ${e.funktion}` : ''}</> : 'Kein Arbeitgeber belegt.'}
+                            {e.branche ? ` · ${e.branche}` : ''}
+                            {e.rolle && e.rolle !== 'unternehmen' && e.rolle !== 'unbekannt'
+                              ? <span style={{ color: '#92400e' }}> · eingeordnet als {e.rolle}</span> : null}
+                          </div>
+                          <div style={{ color: C.muted, fontSize: '0.72rem' }}>
+                            Sicherheit: {e.sicherheit} · {(e.fundstellen || []).length} Fundstelle(n)
+                          </div>
+                          {(e.beobachtungen || []).map((b, i) => (
+                            <div key={i} style={{ color: '#555' }}>· {b}</div>
+                          ))}
+                          {(e.fundstellen || []).map((f, i) => (
+                            <div key={i}>
+                              <a href={f.url} target="_blank" rel="noopener noreferrer"
+                                style={{ fontSize: '0.72rem', color: '#1e3a5f' }}>{f.titel || f.url}</a>
+                            </div>
+                          ))}
+                        </>
+                      )}
+                      {p.vermerk && <div style={{ marginTop: 4, color: C.navy }}>Vermerk: {p.vermerk}</div>}
+                      <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+                        {['unbedenklich', 'bedenken', 'abgelehnt'].map((b) => (
+                          <button key={b} onClick={() => pruefungBewerten(p, b)} style={btn(false)}>{b}</button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             )}
 

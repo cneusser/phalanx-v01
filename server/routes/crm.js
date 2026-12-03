@@ -65,6 +65,94 @@ router.get('/contacts/:id/firmenvorschlag', ...isStaff, wrap(async (req, res) =>
   res.json({ success: true, data: { vorschlaege } });
 }));
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Personenprüfung (v0.522)
+//
+// Anlass, wörtlich: „Frau Rutka, scheint bei der Nürnberg Messe zu arbeiten.
+// Das darf eigentlich nicht passieren. Ich hätte Sie nicht freischalten
+// dürfen."
+//
+// Drei Dinge gelten hier, und alle drei stehen im Kopf von
+// utils/personenpruefung.js ausführlicher:
+//
+//   1. Nur auf Klick. Es wird nie im Hintergrund über Menschen recherchiert.
+//   2. Nur mit Beleg. Ohne Fundstelle kommt keine Angabe in die Akte.
+//   3. Nie überschreiben. Jede Prüfung ist eine Momentaufnahme mit Datum.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Die bisherigen Prüfungen zu einem Kontakt, jüngste zuerst. */
+router.get('/contacts/:id/pruefungen', ...isStaff, wrap(async (req, res) => {
+  const pp = require('../utils/personenpruefung');
+  const zeilen = await scoped(req, (t) => t.all(
+    `SELECT p.*, concat_ws(' ', u.first_name, u.last_name) AS wer_name, pr.codename
+       FROM personenpruefungen p
+       LEFT JOIN users u ON u.id = p.wer
+       LEFT JOIN projects pr ON pr.id = p.project_id
+      WHERE p.contact_id = ? ORDER BY p.id DESC LIMIT 20`,
+    [Number(req.params.id)])).catch(() => []);
+  res.json({ success: true, data: { pruefungen: zeilen, dienst_eingerichtet: pp.einsatzbereit() } });
+}));
+
+/** Eine Prüfung anstossen. Dauert, weil wirklich gesucht wird. */
+router.post('/contacts/:id/pruefungen', ...isStaff, canWrite, wrap(async (req, res) => {
+  const pp = require('../utils/personenpruefung');
+  const id = Number(req.params.id);
+  // Die Firma hängt nicht am Kontakt, sondern an einer Verknüpfung. Für die
+  // Suche ist sie der wichtigste Anhaltspunkt und muss deshalb mit.
+  const kontakt = await scoped(req, (t) => t.get(
+    `SELECT k.*, (SELECT c.name FROM crm_company_contacts cc JOIN crm_companies c ON c.id = cc.company_id
+                   WHERE cc.contact_id = k.id AND cc.ended_on IS NULL LIMIT 1) AS company
+       FROM crm_contacts k WHERE k.id = ? AND k.anonymized_at IS NULL`, [id]));
+  if (!kontakt) return res.status(404).json({ success: false, error: 'Kontakt nicht gefunden' });
+
+  const projectId = req.body.project_id ? Number(req.body.project_id) : null;
+  const mandat = projectId
+    ? await scoped(req, (t) => t.get('SELECT id, codename, industry, region FROM projects WHERE id = ?', [projectId])).catch(() => null)
+    : null;
+
+  const lauf = await pp.pruefe({ kontakt, mandat: mandat || {} });
+
+  // Auch der Fehlschlag wird festgehalten. Sonst sieht eine Akte ohne Prüfung
+  // gleich aus, egal ob niemand geprüft hat oder ob die Suche nichts fand, und
+  // das sind zwei sehr verschiedene Lagen.
+  const name = [kontakt.first_name, kontakt.last_name].filter(Boolean).join(' ');
+  const e = lauf.ok ? lauf.ergebnis : null;
+  const neueId = await scoped(req, (t) => t.insert(
+    `INSERT INTO personenpruefungen (tenant_id, contact_id, user_id, project_id, name, ergebnis_json,
+                                     rolle, sicherheit, fundstellen, modell, fehler, wer)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+    [req.tenantId || 1, id, kontakt.user_id || null, projectId, name,
+      e ? JSON.stringify(e) : null,
+      e ? e.rolle : null, e ? e.sicherheit : null, e ? e.fundstellen.length : 0,
+      lauf.modell || null, lauf.ok ? null : (lauf.grund || 'unbekannt'), req.user.id]));
+
+  db.auditLog(req.user.id, 'PERSONENPRUEFUNG', 'crm_contact', id,
+    lauf.ok ? `${e.sicherheit}, ${e.fundstellen.length} Fundstelle(n)` : `gescheitert: ${lauf.grund}`, req.ip);
+
+  if (!lauf.ok) return res.status(502).json({ success: false, error: lauf.grund, data: { id: neueId } });
+  res.json({ success: true, data: {
+    id: neueId, ergebnis: e, hinweise: pp.auffaelligkeit(e, kontakt), modell: lauf.modell,
+  } });
+}));
+
+/** Die Entscheidung des Menschen zu einer Prüfung festhalten. */
+router.put('/pruefungen/:id', ...isStaff, canWrite, wrap(async (req, res) => {
+  const ERLAUBT = ['offen', 'unbedenklich', 'bedenken', 'abgelehnt'];
+  const bewertung = String(req.body.bewertung || '').toLowerCase();
+  if (!ERLAUBT.includes(bewertung)) {
+    return res.status(400).json({ success: false, error: 'Unbekannte Bewertung.' });
+  }
+  const vermerk = String(req.body.vermerk || '').trim().slice(0, 2000) || null;
+  const p = await scoped(req, (t) => t.get('SELECT id, contact_id FROM personenpruefungen WHERE id = ?', [Number(req.params.id)]));
+  if (!p) return res.status(404).json({ success: false, error: 'Prüfung nicht gefunden' });
+
+  await scoped(req, (t) => t.run(
+    'UPDATE personenpruefungen SET bewertung = ?, vermerk = ?, wer = ? WHERE id = ?',
+    [bewertung, vermerk, req.user.id, p.id]));
+  db.auditLog(req.user.id, 'PERSONENPRUEFUNG_BEWERTET', 'crm_contact', p.contact_id, bewertung, req.ip);
+  res.json({ success: true, data: { id: p.id, bewertung } });
+}));
+
 // Maschinelle Vorschläge zu einer Firma: lesen, holen, übernehmen, ablehnen.
 router.get('/companies/:id/vorschlaege', ...isStaff, wrap(async (req, res) => {
   const anr = require('../utils/anreicherung');
