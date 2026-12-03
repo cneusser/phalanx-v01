@@ -50,8 +50,8 @@ const PORT = 5616;
     return { status: r.status, daten: json && json.data, text };
   }
 
-  const planFuer = (manifest) => ruf(`/api/safe/${pid}/upload/plan`,
-    { token: tAdmin, methode: 'POST', koerper: { manifest } });
+  const planFuer = (manifest, ordner = []) => ruf(`/api/safe/${pid}/upload/plan`,
+    { token: tAdmin, methode: 'POST', koerper: { manifest, ordner } });
 
   console.log('\n══ Im leeren Datenraum ist alles neu ══');
   {
@@ -148,6 +148,24 @@ const PORT = 5616;
     ok('ein wirklich leerer Ordner wird weiterhin angelegt', Number(leer.n) === 1, String(leer.n));
   }
 
+  console.log('\n══ Leere Ordner stehen im Plan ══');
+  {
+    // Das fehlte bis v0.521 und ist genau das, woran der Import vom 3.12.
+    // vorbeigelaufen ist: Der Plan kannte nur die Dateipfade. Eine frische
+    // Gliederung besteht fast nur aus leeren Ordnern, und die tauchten nicht
+    // auf. Der Abgleich meldete „keine neuen Ordner", während zwanzig
+    // entstanden.
+    const r = await planFuer(
+      [{ pfad: '8 Neu/8.1 Mit Datei/x.pdf', groesse: 10, pruefsumme: 'aa' }],
+      ['8 Neu', '8 Neu/8.1 Mit Datei', '8 Neu/8.2 Ohne Datei']);
+    ok('der leere Ordner steht im Plan', r.daten.neue_ordner.includes('8 Neu/8.2 Ohne Datei'),
+      JSON.stringify(r.daten.neue_ordner));
+    ok('mit seinem vollen Pfad, nicht als blosser Name',
+      !r.daten.neue_ordner.includes('8.2 Ohne Datei'), JSON.stringify(r.daten.neue_ordner));
+    ok('und die Zahl stimmt mit der Liste ueberein',
+      r.daten.zahlen.neue_ordner === r.daten.neue_ordner.length, JSON.stringify(r.daten.zahlen));
+  }
+
   console.log('\n══ Ein Ordnername je Ebene ══');
   {
     const a = await ruf(`/api/safe/${pid}/folder`, { token: tAdmin, methode: 'POST', koerper: { name: 'Steuern' } });
@@ -178,6 +196,8 @@ const PORT = 5616;
     ok('die Pruefsumme entsteht im Browser', /crypto\.subtle\.digest/.test(quelle));
     ok('es gibt Abbrechen und Hochladen', /Abgebrochen, es wurde nichts hochgeladen/.test(quelle));
     ok('alle uebernehmen und alle belassen', /Alle übernehmen/.test(quelle) && /Alle belassen/.test(quelle));
+    ok('die Ordnerliste geht in den Plan', /ordner: folderPaths/.test(quelle));
+    ok('und die Ordner stehen im Fenster', /Diese Ordner entstehen/.test(quelle) && /auf der obersten Ebene/.test(quelle));
     ok('auch die Dateiauswahl geht durch den Abgleich', /return uploadCollected\(eintraege, \[\]\)/.test(quelle));
   }
 

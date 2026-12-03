@@ -311,6 +311,9 @@ router.post('/:projectId/upload/plan', authenticate, wrap(async (req, res) => {
     projectId: req.params.projectId,
     parentId: req.body.parent_id ? Number(req.body.parent_id) : null,
     manifest,
+    // v0.521: Die Ordnerliste gehört in den Plan. Ohne sie blieben leere Ordner
+    // unsichtbar, und in einer frischen Gliederung sind das die meisten.
+    ordner: Array.isArray(req.body.ordner) ? req.body.ordner : [],
   }) });
 }));
 

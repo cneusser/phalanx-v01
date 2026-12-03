@@ -103,7 +103,7 @@ function nurLeereOrdner(ordnerPfade = [], dateiPfade = []) {
  * @param manifest    [{ pfad, groesse, pruefsumme }] aus dem Browser
  * @returns {Promise<{eintraege, neue_ordner, zahlen, fremd}>}
  */
-async function plan(db, { projectId, parentId = null, manifest = [] } = {}) {
+async function plan(db, { projectId, parentId = null, manifest = [], ordner = [] } = {}) {
   // Den vorhandenen Baum einmal lesen und im Speicher auflösen. Je Datei eine
   // Abfrage wären bei 72 Unterlagen 72 Abfragen, und der Plan soll schnell
   // genug sein, dass man ihn vor jedem Upload abwartet.
@@ -162,6 +162,27 @@ async function plan(db, { projectId, parentId = null, manifest = [] } = {}) {
       vorhanden_groesse: da ? Number(da.size || 0) : null,
       vorhanden_fassung: da ? Number(da.version || 1) : null,
     });
+  }
+
+  // ── Auch die leeren Ordner gehören in den Plan (v0.521) ──────────────────
+  //
+  // Hier fehlte etwas, und es ist genau das, was am 3. Dezember durchgerutscht
+  // ist. Der Plan kannte nur die Dateipfade. Ordner ohne Datei darin, und das
+  // sind in einer frischen Gliederung die meisten, tauchten überhaupt nicht
+  // auf. Der Abgleich meldete „keine neuen Ordner", während zwanzig entstanden.
+  //
+  // Ein Plan, der einen Teil des Vorgangs verschweigt, ist schlimmer als
+  // keiner: Man liest ihn und hält das Ergebnis für geprüft.
+  for (const o of nurLeereOrdner(ordner, (manifest || []).map((e) => e && e.pfad)) || []) {
+    const t = teile(o);
+    let pid = parentId;
+    let vorhanden = true;
+    for (let i = 0; i < t.length; i++) {
+      const treffer = vorhanden ? finde(pid, t[i], true) : null;
+      if (treffer) pid = treffer.id;
+      else { vorhanden = false; neueOrdner.add(t.slice(0, i + 1).join('/')); }
+    }
+    if (t.length) obersteGesamt.add(schluessel(t[0]));
   }
 
   const zahlen = {

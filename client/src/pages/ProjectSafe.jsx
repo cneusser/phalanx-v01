@@ -406,7 +406,8 @@ export default function ProjectSafe() {
       manifest.push({ pfad: path || (file && file.name), groesse: (file && file.size) || 0,
         pruefsumme: await pruefsumme(file) });
     }
-    const p = await api.post(`/safe/${pid}/upload/plan`, { parent_id: parent || null, manifest });
+    const p = await api.post(`/safe/${pid}/upload/plan`,
+      { parent_id: parent || null, manifest, ordner: folderPaths });
     return { ...p, fileEntries, folderPaths };
   }
 
@@ -1090,6 +1091,24 @@ export default function ProjectSafe() {
               ob die hochgeladene Fassung die bestehende ablöst oder ob im Datenraum alles bleibt, wie es ist.
               Abgelöste Fassungen bleiben als ältere Fassung erhalten.
             </div>
+
+            {/* v0.521: Die Ordner, die entstehen, im Klartext. Eine Zahl sagt
+                nicht, ob die Gliederung verschachtelt ankommt oder flach, und
+                genau daran ist am 3. Dezember ein Import vorbeigelaufen. */}
+            {(plan.neue_ordner || []).length > 0 && (
+              <div style={{ marginBottom: '0.8rem' }}>
+                <div style={{ fontSize: '0.76rem', color: C.muted, marginBottom: 4 }}>
+                  Diese Ordner entstehen. Ein Schrägstrich heisst: eine Ebene tiefer.
+                </div>
+                <div style={{ maxHeight: 120, overflow: 'auto', border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.4rem 0.6rem' }}>
+                  {plan.neue_ordner.map((o) => (
+                    <div key={o} style={{ fontSize: '0.74rem', color: o.includes('/') ? '#444' : '#92400e' }}>
+                      {o}{o.includes('/') ? '' : '  (auf der obersten Ebene)'}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {plan.zahlen.geaendert > 0 && (
               <div style={{ display: 'flex', gap: 8, marginBottom: '0.6rem' }}>
