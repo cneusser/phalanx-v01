@@ -2966,6 +2966,32 @@ router.post('/berichte/zugang-ohne-nachweis/anfordern', ...isAdmin, darfMandateP
  * ein Mensch, und zwar derselbe, der ihn angeschrieben hat.
  */
 /**
+ * Was hat diese Person getan? (v0.524)
+ *
+ * Anlass, wörtlich: „Weiterhin möchte ich eine Statistik haben, wo überall der
+ * User geklickt hat, welche Dokumente er angesehen oder heruntergeladen hat.
+ * Das möchte ich für alle haben."
+ *
+ * Aufgezeichnet war das längst, nur an fünf Stellen gleichzeitig. Hier liegt
+ * es nebeneinander.
+ */
+router.get('/spur', ...isAdmin, wrap(async (req, res) => {
+  const { alle } = require('../utils/spur');
+  res.json({ success: true, data: { nutzer: await alle(db) } });
+}));
+
+router.get('/spur/:userId', ...isAdmin, wrap(async (req, res) => {
+  const { spurFuer } = require('../utils/spur');
+  const d = await spurFuer(db, parseInt(req.params.userId, 10));
+  if (!d) return res.status(404).json({ error: 'Dieses Konto gibt es nicht.' });
+  // Wer eine Spur liest, hinterlässt eine. Alles andere wäre bei einem
+  // Werkzeug, das so genau zeigt, was einzelne Menschen getan haben, nicht
+  // vertretbar.
+  db.auditLog(req.user.id, 'SPUR_GELESEN', 'user', d.nutzer.id, d.nutzer.email, req.ip);
+  res.json({ success: true, data: d });
+}));
+
+/**
  * Der Einsichtsbericht (v0.518).
  *
  * Der Datenraum protokolliert jeden Blick, und in sieben Tagen waren es 244

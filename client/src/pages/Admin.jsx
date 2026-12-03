@@ -309,6 +309,22 @@ export default function Admin() {
     catch (e) { setBerichtMsg('Der Bericht konnte nicht erstellt werden: ' + e.message); }
   };
 
+  // ── Was jemand getan hat (v0.524) ─────────────────────────────────────────
+  //
+  // Anlass, wörtlich: „wo überall der User geklickt hat, welche Dokumente er
+  // angesehen oder heruntergeladen hat. Das möchte ich für alle haben."
+  const [spurListe, setSpurListe] = useState(null);
+  const [spur, setSpur] = useState(null);
+
+  const ladeSpurListe = async () => {
+    try { setSpurListe((await api.get('/admin/spur')).nutzer || []); }
+    catch (e) { setBerichtMsg('Die Liste liess sich nicht laden: ' + e.message); }
+  };
+  const ladeSpur = async (id) => {
+    try { setSpur(await api.get(`/admin/spur/${id}`)); }
+    catch (e) { setBerichtMsg('Die Spur liess sich nicht laden: ' + e.message); }
+  };
+
   // ── Einsichtsbericht (v0.518) ─────────────────────────────────────────────
   //
   // Die Frage, die der Datenraum bisher nicht beantwortet hat: Wer hat Zugang
@@ -2915,6 +2931,108 @@ export default function Admin() {
               {berichtMsg}
             </div>
           )}
+
+          {/* ── Was jemand getan hat (v0.524) ──────────────────────────────
+              Der Einsichtsbericht zeigt den Datenraum je Mandat. Hier geht es
+              um die einzelne Person über alles hinweg: Seiten, Dokumente,
+              Mails, Antworten, Unterschriften, nach Zeit sortiert. */}
+          <div style={CARD}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: '0.3rem' }}>
+              <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.95rem' }}>Was jemand getan hat</div>
+              <button onClick={ladeSpurListe}
+                style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                Laden
+              </button>
+            </div>
+            <p style={{ fontSize: '0.8rem', color: '#777', marginBottom: '0.9rem', lineHeight: 1.6 }}>
+              Je Person alle Spuren an einer Stelle. Dokumente stehen mit Namen da, nicht als Zahl:
+              „14 Dateien geöffnet" ist eine andere Auskunft als „hat die Kundenliste heruntergeladen,
+              sonst nichts". Abgewiesene Versuche zählen eigens. Viele Zugriffe sind kein Verdacht,
+              sondern die häufigste Form von Interesse. Jeder Blick in eine Spur steht im Prüfpfad.
+            </p>
+
+            {!spurListe && <div style={{ fontSize: '0.82rem', color: '#999' }}>Noch nicht geladen.</div>}
+
+            {spurListe && !spur && (
+              <div style={{ maxHeight: 360, overflow: 'auto' }}>
+                {spurListe.map((n) => (
+                  <div key={n.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', fontSize: '0.76rem', color: '#444', padding: '0.35rem 0', borderBottom: '1px solid #f1f1f1' }}>
+                    <span style={{ minWidth: 130, color: '#777' }}>
+                      {n.ansichten} angesehen · {n.downloads} geladen
+                    </span>
+                    <span style={{ flex: 1 }}>
+                      <strong>{n.name}</strong>{n.firma ? ` · ${n.firma}` : ''}
+                      <span style={{ color: '#777' }}> · {n.klicks} Seitenaufrufe</span>
+                    </span>
+                    <button onClick={() => ladeSpur(n.id)}
+                      style={{ background: 'none', border: 'none', color: '#1e3a5f', fontSize: '0.74rem', textDecoration: 'underline', cursor: 'pointer' }}>
+                      Spur ansehen
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {spur && (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, marginBottom: '0.6rem' }}>
+                  <div style={{ fontWeight: 700, color: C.navy }}>
+                    {spur.nutzer.name}
+                    <span style={{ fontWeight: 400, color: '#777', fontSize: '0.8rem' }}>
+                      {spur.nutzer.firma ? ` · ${spur.nutzer.firma}` : ''} · {spur.nutzer.email}
+                    </span>
+                  </div>
+                  <button onClick={() => setSpur(null)}
+                    style={{ background: 'none', border: 'none', color: '#1e3a5f', fontSize: '0.76rem', textDecoration: 'underline', cursor: 'pointer' }}>
+                    zurück zur Liste
+                  </button>
+                </div>
+
+                <div style={{ display: 'flex', gap: '1.4rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+                  {[['Seitenaufrufe', spur.zahlen.klicks], ['angesehen', spur.zahlen.ansichten],
+                    ['heruntergeladen', spur.zahlen.downloads], ['verschiedene Unterlagen', spur.zahlen.dokumente],
+                    ['abgewiesen', spur.zahlen.abgewiesen], ['Mandate berührt', spur.zahlen.mandate]].map(([l, n]) => (
+                    <div key={l}>
+                      <div style={{ fontSize: '1.3rem', fontWeight: 700, color: l === 'abgewiesen' && n > 0 ? '#991b1b' : C.navy }}>{n}</div>
+                      <div style={{ fontSize: '0.72rem', color: '#777' }}>{l}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {spur.dokumente.length > 0 && (
+                  <div style={{ marginBottom: '0.9rem' }}>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: C.navy, marginBottom: 4 }}>Welche Unterlagen</div>
+                    <div style={{ maxHeight: 180, overflow: 'auto', border: '1px solid #eee', borderRadius: 7 }}>
+                      {spur.dokumente.map((d, i) => (
+                        <div key={i} style={{ display: 'flex', gap: 10, fontSize: '0.75rem', color: '#444', padding: '0.25rem 0.6rem', borderBottom: '1px solid #f6f6f6' }}>
+                          <span style={{ minWidth: 86, color: d.downloads ? '#92400e' : '#777' }}>
+                            {d.ansichten} gesehen{d.downloads ? `, ${d.downloads} geladen` : ''}
+                          </span>
+                          <span style={{ flex: 1 }}>
+                            {d.mandat ? <span style={{ color: '#777' }}>{d.mandat} · </span> : null}{d.datei}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: C.navy, marginBottom: 4 }}>Der Verlauf</div>
+                <div style={{ maxHeight: 320, overflow: 'auto', border: '1px solid #eee', borderRadius: 7 }}>
+                  {spur.zeitleiste.map((z, i) => (
+                    <div key={i} style={{ display: 'flex', gap: 10, fontSize: '0.74rem', color: z.abgewiesen ? '#991b1b' : '#444', padding: '0.25rem 0.6rem', borderBottom: '1px solid #f6f6f6' }}>
+                      <span style={{ minWidth: 112, color: '#999' }}>
+                        {new Date(z.wann).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                      <span style={{ flex: 1 }}>
+                        {z.mandat ? <span style={{ color: '#777' }}>{z.mandat} · </span> : null}{z.was}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
 
           {/* ── Einsichtsbericht (v0.518) ──────────────────────────────────
               Der Bericht steht noch vor „Was hängt", weil er die Frage davor
