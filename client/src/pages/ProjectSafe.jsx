@@ -60,6 +60,8 @@ export default function ProjectSafe() {
   const [grantItem, setGrantItem] = useState(null);   // Objekt, dessen Freigaben bearbeitet werden
   const [uploading, setUploading] = useState(false);
   const [stand, setStand] = useState(null);   // { paket, pakete, prozent }
+  // v0.519: Der Plan vor dem Schreiben, mit den Entscheidungen je Pfad.
+  const [plan, setPlan] = useState(null);
   const [drag, setDrag] = useState(false);
   const [denied, setDenied] = useState(false);
   const [showReport, setShowReport] = useState(false);
@@ -300,30 +302,12 @@ export default function ProjectSafe() {
 
   async function doUpload(files, withPaths) {
     if (!files || !files.length) return;
-    setUploading(true); setMsg(''); setStand(null);
     const eintraege = Array.from(files).map(f => ({
       file: f, path: withPaths ? (f.webkitRelativePath || f.name) : f.name,
     }));
-    const e = await ladeAlles({
-      url: `/api/safe/${pid}/upload`, token: getToken(),
-      felder: { parent_id: parent || undefined },
-      dateien: eintraege, aufStand: setStand, aufHinweis: setMsg,
-    });
-    setStand(null); setUploading(false);
-    if (e.abgebrochen) {
-      setMsg(`Abgebrochen bei Paket ${e.paket} von ${e.pakete}. `
-        + `${e.angekommen} von ${e.gesamt} Datei(en) sind oben und bleiben es. ${e.grund}`);
-    } else if (e.angekommen === 0) {
-      // Der Server hat angenommen, aber nichts angelegt. Das darf nicht wie ein
-      // Erfolg aussehen, sonst sucht man den Fehler an der falschen Stelle.
-      setMsg('Der Server hat die Anfrage angenommen, aber keine Datei abgelegt. '
-        + (e.unklar && e.unklar.length ? `Antwort: ${e.unklar.join(' · ')}` : 'Er meldet null angelegte Dateien.')
-        + ' Bitte schicken Sie diese Meldung weiter.');
-    } else {
-      setMsg(`${e.angekommen} von ${e.gesamt} Datei(en) hochgeladen → ${project ? project.codename : 'Mandat #' + pid}.`
-        + belegt(e.namen) + (e.unklar && e.unklar.length ? ` Unklar: ${e.unklar.join(' · ')}` : ''));
-    }
-    load(parent);
+    // v0.519: Auch der Weg über die Dateiauswahl geht durch den Abgleich. Zwei
+    // Wege, von denen nur einer prüft, wären keine Prüfung.
+    return uploadCollected(eintraege, []);
   }
 
   // Drag-and-drop: Verzeichnisse rekursiv durchlaufen (Dateien + auch leere Ordner).
@@ -346,24 +330,74 @@ export default function ProjectSafe() {
       for (const child of all) await collectFromEntry(child, dirPath + '/', files, folders);
     }
   }
+  // ── Erst der Plan, dann das Schreiben (v0.519) ───────────────────────────
+  //
+  // Anlass war der 3. Dezember: Per Drag-and-drop landeten die Unterlagen eines
+  // anderen Mandats im Datenraum, 33 Einträge, bemerkt erst danach. Gesehen hat
+  // sie niemand, aber das war Glück.
+  //
+  // Die Prüfsumme wird im Browser gebildet, bevor etwas gesendet wird. Dadurch
+  // steht der Plan, ohne dass ein einziges Byte Inhalt über die Leitung geht,
+  // und die Frage „gehört das hierher" kommt vor der Antwort „ist oben".
+  async function pruefsumme(file) {
+    try {
+      const puffer = await file.arrayBuffer();
+      const hash = await crypto.subtle.digest('SHA-256', puffer);
+      return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    } catch { return null; }   // ohne Prüfsumme gilt eine Datei als geändert
+  }
+
+  async function planHolen(fileEntries, folderPaths) {
+    const manifest = [];
+    for (const { file, path } of fileEntries) {
+      manifest.push({ pfad: path || (file && file.name), groesse: (file && file.size) || 0,
+        pruefsumme: await pruefsumme(file) });
+    }
+    const p = await api.post(`/safe/${pid}/upload/plan`, { parent_id: parent || null, manifest });
+    return { ...p, fileEntries, folderPaths };
+  }
+
   async function uploadCollected(fileEntries, folderPaths) {
     if (!fileEntries.length && !folderPaths.length) return;
+    // Ohne Dateien gibt es nichts zu vergleichen: nur leere Ordner.
+    if (fileEntries.length) {
+      setMsg('Abgleich mit dem Datenraum läuft…');
+      try {
+        const p = await planHolen(fileEntries, folderPaths);
+        setMsg('');
+        setPlan({ ...p, entscheidungen: {} });
+        return;
+      } catch (e) { setMsg('Der Abgleich ist gescheitert: ' + e.message); return; }
+    }
+    return schreiben(fileEntries, folderPaths, {});
+  }
+
+  async function schreiben(fileEntries, folderPaths, entscheidungen) {
+    setPlan(null);
     setUploading(true); setMsg(''); setStand(null);
     const e = await ladeAlles({
       url: `/api/safe/${pid}/upload`, token: getToken(),
-      felder: { parent_id: parent || undefined, folder_paths: JSON.stringify(folderPaths) },
+      felder: {
+        parent_id: parent || undefined,
+        folder_paths: JSON.stringify(folderPaths),
+        entscheidungen: JSON.stringify(entscheidungen || {}),
+      },
       dateien: fileEntries, aufStand: setStand, aufHinweis: setMsg,
     });
     setStand(null); setUploading(false);
+    const uebergangen = e.uebergangen || 0;
     if (e.abgebrochen) {
       setMsg(`Abgebrochen bei Paket ${e.paket} von ${e.pakete}. `
         + `${e.angekommen} von ${e.gesamt} Datei(en) sind oben und bleiben es. ${e.grund}`);
-    } else if (e.angekommen === 0 && fileEntries.length) {
+    } else if (e.angekommen === 0 && fileEntries.length && !uebergangen) {
       setMsg('Der Server hat die Anfrage angenommen, aber keine Datei abgelegt. '
         + (e.unklar && e.unklar.length ? `Antwort: ${e.unklar.join(' · ')}` : 'Er meldet null angelegte Dateien.')
         + ' Bitte schicken Sie diese Meldung weiter.');
     } else {
+      // v0.519: Übersprungene gehören in die Meldung. „3 von 40" ohne den
+      // Zusatz „37 waren unverändert" sieht aus wie ein halb geglückter Upload.
       setMsg(`${e.angekommen} von ${fileEntries.length} Datei(en) und ${folderPaths.length} Ordner hochgeladen.`
+        + (uebergangen ? ` ${uebergangen} unverändert oder belassen, deshalb übersprungen.` : '')
         + belegt(e.namen) + (e.unklar && e.unklar.length ? ` Unklar: ${e.unklar.join(' · ')}` : ''));
     }
     load(parent);
@@ -947,6 +981,86 @@ export default function ProjectSafe() {
         <GrantsDialog projectId={pid} item={grantItem} C={C}
           onClose={() => setGrantItem(null)}
           onChanged={() => load(parent)} />
+      )}
+
+      {/* ── Der Plan vor dem Schreiben (v0.519) ─────────────────────────────
+          Was ankommt, bevor es ankommt. Der Hinweis auf ein fremdes Mandat
+          steht ganz oben, weil er der einzige ist, bei dem man abbrechen
+          sollte statt zu entscheiden. */}
+      {plan && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 320 }}>
+          <div style={{ background: '#fff', borderRadius: 12, padding: '1.4rem 1.5rem', maxWidth: 760, width: '92%', maxHeight: '82vh', overflow: 'auto' }}>
+            <div style={{ fontWeight: 700, color: C.navy, marginBottom: '0.3rem' }}>Abgleich mit dem Datenraum</div>
+
+            {plan.fremd && (
+              <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.84rem', lineHeight: 1.55, margin: '0.6rem 0 0.9rem' }}>
+                <strong>Gehört das hierher?</strong><br />{plan.fremd}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: '1.4rem', flexWrap: 'wrap', margin: '0.7rem 0 1rem' }}>
+              {[['neu', plan.zahlen.neu], ['unverändert', plan.zahlen.unveraendert],
+                ['geändert', plan.zahlen.geaendert], ['neue Ordner', plan.zahlen.neue_ordner]].map(([l, n]) => (
+                <div key={l}>
+                  <div style={{ fontSize: '1.3rem', fontWeight: 700, color: C.navy }}>{n}</div>
+                  <div style={{ fontSize: '0.72rem', color: C.muted }}>{l}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ fontSize: '0.78rem', color: C.muted, marginBottom: '0.7rem', lineHeight: 1.6 }}>
+              Unveränderte Dateien werden übersprungen, da ist nichts zu tun. Bei geänderten entscheiden Sie,
+              ob die hochgeladene Fassung die bestehende ablöst oder ob im Datenraum alles bleibt, wie es ist.
+              Abgelöste Fassungen bleiben als ältere Fassung erhalten.
+            </div>
+
+            {plan.zahlen.geaendert > 0 && (
+              <div style={{ display: 'flex', gap: 8, marginBottom: '0.6rem' }}>
+                <button onClick={() => setPlan((p) => ({ ...p, entscheidungen: {} }))}
+                  style={{ border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', background: '#fff', fontSize: '0.76rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                  Alle übernehmen
+                </button>
+                <button onClick={() => setPlan((p) => ({ ...p, entscheidungen: Object.fromEntries(
+                  p.eintraege.filter((e) => e.art === 'geaendert').map((e) => [e.pfad, 'belassen'])) }))}
+                  style={{ border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', background: '#fff', fontSize: '0.76rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                  Alle belassen
+                </button>
+              </div>
+            )}
+
+            <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, maxHeight: 280, overflow: 'auto' }}>
+              {plan.eintraege.map((e) => (
+                <div key={e.pfad} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '0.35rem 0.6rem', borderBottom: '1px solid #f1f1f1', fontSize: '0.76rem' }}>
+                  <span style={{ minWidth: 92, fontWeight: 700, color: e.art === 'neu' ? '#065f46' : e.art === 'geaendert' ? '#92400e' : C.muted }}>
+                    {e.art === 'neu' ? 'neu' : e.art === 'geaendert' ? 'geändert' : 'unverändert'}
+                  </span>
+                  <span style={{ flex: 1, color: '#444' }}>
+                    {e.ordner ? <span style={{ color: C.muted }}>{e.ordner}/</span> : null}{e.name}
+                  </span>
+                  {e.art === 'geaendert' && (
+                    <select value={plan.entscheidungen[e.pfad] || 'uebernehmen'}
+                      onChange={(ev) => setPlan((p) => ({ ...p, entscheidungen: { ...p.entscheidungen, [e.pfad]: ev.target.value } }))}
+                      style={{ border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.15rem 0.3rem', fontSize: '0.74rem' }}>
+                      <option value="uebernehmen">hochgeladene nehmen</option>
+                      <option value="belassen">im Datenraum belassen</option>
+                    </select>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, marginTop: '1rem', justifyContent: 'flex-end' }}>
+              <button onClick={() => { setPlan(null); setMsg('Abgebrochen, es wurde nichts hochgeladen.'); }}
+                style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 1rem', background: '#fff', fontWeight: 700, color: C.navy, cursor: 'pointer', fontSize: '0.82rem' }}>
+                Abbrechen
+              </button>
+              <button onClick={() => schreiben(plan.fileEntries, plan.folderPaths, plan.entscheidungen)}
+                style={{ border: 'none', borderRadius: 8, padding: '0.5rem 1.1rem', background: '#065f46', color: '#fff', fontWeight: 700, cursor: 'pointer', fontSize: '0.82rem' }}>
+                Hochladen
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Publish-Dialog */}

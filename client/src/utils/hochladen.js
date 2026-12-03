@@ -183,6 +183,7 @@ export async function ladeAlles({ url, token, felder = {}, dateien = [], aufStan
   const gesamt = dateien.reduce((s, e) => s + ((e.file && e.file.size) || 0), 0);
   let fertigeBytes = 0;
   let angekommen = 0;
+  let uebergangen = 0;
   // Pakete, deren Antwort wir nicht deuten konnten. Die gehören in die
   // Meldung, sonst sieht ein halber Erfolg aus wie ein ganzer.
   const unklar = [];
@@ -214,11 +215,15 @@ export async function ladeAlles({ url, token, felder = {}, dateien = [], aufStan
         angekommen += erstellt;
         for (const c of d.data.created) if (c && c.name) namen.push(c.name);
       }
+      // v0.519: Was der Server absichtlich übersprungen hat, weil es unverändert
+      // war oder weil der Mensch es belassen wollte. Ohne diese Zahl sieht ein
+      // richtiger Lauf aus wie ein halber.
+      if (d && d.data && Array.isArray(d.data.uebersprungen)) uebergangen += d.data.uebersprungen.length;
       fertigeBytes += gruppenBytes;
     } catch (e) {
-      return { angekommen, gesamt: dateien.length, abgebrochen: true, grund: e.message,
+      return { angekommen, uebergangen, gesamt: dateien.length, abgebrochen: true, grund: e.message,
         paket: i + 1, pakete: gruppen.length, unklar, namen };
     }
   }
-  return { angekommen, gesamt: dateien.length, abgebrochen: false, unklar, namen };
+  return { angekommen, uebergangen, gesamt: dateien.length, abgebrochen: false, unklar, namen };
 }

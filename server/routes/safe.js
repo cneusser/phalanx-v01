@@ -131,8 +131,11 @@ async function ensureFolderPath(req, projectId, parentId, segments) {
   let pid = parentId || null;
   for (const seg of segments) {
     if (!seg) continue;
+    // v0.519: Ohne Rücksicht auf Gross- und Kleinschreibung suchen. Sonst legt
+    // ein Import „Finanzen" neben ein vorhandenes „finanzen", und beide sehen
+    // in der Liste gleich aus.
     let f = await scoped(req, (t) => t.get(
-      `SELECT id FROM safe_items WHERE project_id = ? AND is_folder = 1 AND name = ? AND deleted_at IS NULL AND ${pid == null ? 'parent_id IS NULL' : 'parent_id = ?'}`,
+      `SELECT id FROM safe_items WHERE project_id = ? AND is_folder = 1 AND lower(btrim(name)) = lower(btrim(?)) AND deleted_at IS NULL AND ${pid == null ? 'parent_id IS NULL' : 'parent_id = ?'}`,
       pid == null ? [projectId, seg] : [projectId, seg, pid]));
     if (!f) {
       const pos = await nextPosition(req, projectId, pid);
@@ -253,6 +256,34 @@ router.post('/:projectId/folder', authenticate, wrap(async (req, res) => {
   if (!(await guard(req, res))) return;
   const { name, parent_id } = req.body;
   if (!name || !String(name).trim()) return res.status(400).json({ success: false, error: 'Ordnername fehlt' });
+
+  // ── Ein Name je Ebene (v0.519) ──────────────────────────────────────────
+  //
+  // Anlass, wörtlich: „Weiterhin ist es auch nicht sinnvoll, dass Ordnernamen
+  // mehrmals vergeben werden können." Zwei gleichnamige Ordner nebeneinander
+  // sind in einem Datenraum schlimmer als unordentlich: Niemand weiss mehr,
+  // welcher der richtige ist, und eine Unterlage, die im falschen liegt, gilt
+  // als nicht geliefert.
+  //
+  // Verglichen wird ohne Rücksicht auf Gross- und Kleinschreibung und ohne
+  // Leerstellen am Rand, denn „Finanzen" und „finanzen " sind für einen
+  // Menschen derselbe Ordner.
+  const sauber = String(name).trim();
+  const schonDa = await scoped(req, (t) => t.get(
+    `SELECT id, name FROM safe_items
+      WHERE project_id = ? AND is_folder = 1 AND deleted_at IS NULL
+        AND lower(btrim(name)) = lower(btrim(?))
+        AND ${parent_id ? 'parent_id = ?' : 'parent_id IS NULL'}`,
+    parent_id ? [req.params.projectId, sauber, parent_id] : [req.params.projectId, sauber]));
+  if (schonDa) {
+    return res.status(409).json({
+      success: false, code: 'ORDNER_GIBT_ES_SCHON',
+      error: `An dieser Stelle gibt es bereits einen Ordner „${schonDa.name}". `
+        + 'Zwei gleichnamige Ordner nebeneinander führen dazu, dass Unterlagen im falschen landen.',
+      data: { id: schonDa.id },
+    });
+  }
+
   const pos = await nextPosition(req, req.params.projectId, parent_id || null);
   const id = await scoped(req, (t) => t.insert(
     `INSERT INTO safe_items (tenant_id, project_id, parent_id, name, is_folder, position, uploaded_by) VALUES (?, ?, ?, ?, 1, ?, ?)`,
@@ -262,6 +293,27 @@ router.post('/:projectId/folder', authenticate, wrap(async (req, res) => {
 }));
 
 // ── Upload (mehrere Dateien; optional Ordnerbaum via relative Pfade) ─────────
+/**
+ * Was würde dieser Upload anrichten? (v0.519)
+ *
+ * Wird vor dem Hochladen gefragt und schreibt nichts. Der Browser schickt nur
+ * Pfad, Grösse und Prüfsumme, also keine Inhalte: Der Plan steht, bevor ein
+ * einziges Byte über die Leitung geht.
+ */
+router.post('/:projectId/upload/plan', authenticate, wrap(async (req, res) => {
+  if (!(await guard(req, res))) return;
+  const { plan } = require('../utils/abgleich');
+  const manifest = Array.isArray(req.body.manifest) ? req.body.manifest : [];
+  if (manifest.length > 2000) {
+    return res.status(400).json({ success: false, error: 'Mehr als 2000 Dateien auf einmal sind nicht vorgesehen.' });
+  }
+  res.json({ success: true, data: await plan(db, {
+    projectId: req.params.projectId,
+    parentId: req.body.parent_id ? Number(req.body.parent_id) : null,
+    manifest,
+  }) });
+}));
+
 router.post('/:projectId/upload', authenticate, mitFehlermeldung(upload.array('files', 500), 104857600), wrap(async (req, res) => {
   if (!(await guard(req, res))) return;
   const projectId = req.params.projectId;
@@ -271,10 +323,32 @@ router.post('/:projectId/upload', authenticate, mitFehlermeldung(upload.array('f
   // Optional: leere Ordner (Drag-and-drop) mitanlegen, auch ohne enthaltene Datei.
   let folderPaths = [];
   try { folderPaths = JSON.parse(req.body.folder_paths || '[]'); } catch {}
+
+  // ── Eine Quelle für die Ordner (v0.519) ─────────────────────────────────
+  //
+  // Hier entstanden am 3. Dezember die flachen Dubletten: Der Upload kannte
+  // zwei Quellen für dieselbe Wahrheit, die Dateipfade und daneben eine eigene
+  // Ordnerliste. Stand in der Ordnerliste ein blosser Name, wo in den Pfaden
+  // der volle stand, wurde derselbe Ordner zweimal angelegt, einmal richtig
+  // eingehängt und einmal auf der Wurzel. Zwei Quellen für eine Wahrheit gehen
+  // irgendwann auseinander.
+  //
+  // Ab jetzt zählt die Ordnerliste nur für Ordner, unter denen keine Datei
+  // liegt. Alles andere ergibt sich aus den Dateipfaden selbst.
+  const { nurLeereOrdner } = require('../utils/abgleich');
+  folderPaths = nurLeereOrdner(folderPaths, paths);
+
+  // v0.519: Je Pfad die Entscheidung des Menschen, aus dem Plan. Was nicht
+  // genannt ist, wird übernommen; das ist der Fall ohne Konflikt.
+  let entscheidungen = {};
+  try { entscheidungen = JSON.parse(req.body.entscheidungen || '{}') || {}; } catch {}
+  const belassen = (pfad) => String(entscheidungen[pfad] || '').toLowerCase() === 'belassen';
+
   const hasFiles = req.files && req.files.length;
   if (!hasFiles && !folderPaths.length) return res.status(400).json({ success: false, error: 'Keine Datei hochgeladen' });
   const storage = getStorage();
   const created = [];
+  const uebersprungen = [];
 
   // Zuerst die (auch leeren) Ordnerpfade anlegen.
   for (const fp of folderPaths) {
@@ -285,6 +359,7 @@ router.post('/:projectId/upload', authenticate, mitFehlermeldung(upload.array('f
   for (let i = 0; i < (req.files ? req.files.length : 0); i++) {
     const file = req.files[i];
     const rel = paths[i] || file.originalname;      // z. B. "Unterordner/Datei.pdf"
+    if (belassen(String(rel))) { uebersprungen.push(String(rel)); continue; }
     const parts = String(rel).split('/').filter(Boolean);
     const fileName = parts.pop();
     const parentId = await ensureFolderPath(req, projectId, baseParent, parts);
@@ -296,6 +371,27 @@ router.post('/:projectId/upload', authenticate, mitFehlermeldung(upload.array('f
     const version = existing && existing.v ? Number(existing.v) + 1 : 1;
 
     const checksum = crypto.createHash('sha256').update(file.buffer).digest('hex');
+
+    // ── Unveränderte Dateien werden nicht noch einmal abgelegt (v0.519) ────
+    //
+    // Anlass, wörtlich: „Es sollte nur die jeweiligen veränderten Dateien
+    // aktualisiert werden." Bisher legte jeder Upload eine weitere Fassung an,
+    // auch wenn Byte für Byte dasselbe ankam. Nach drei Durchläufen stand jede
+    // Unterlage dreimal da, und welche die geltende ist, sah man ihr nicht an.
+    //
+    // Die Prüfung läuft gegen die Prüfsumme der jüngsten Fassung im Zielordner,
+    // nicht gegen den Namen. Gleicher Inhalt heisst: nichts zu tun.
+    const juengste = await scoped(req, (t) => t.get(
+      `SELECT checksum_sha256 FROM safe_items
+        WHERE project_id = ? AND is_folder = 0 AND name = ? AND deleted_at IS NULL
+          AND ${parentId == null ? 'parent_id IS NULL' : 'parent_id = ?'}
+        ORDER BY version DESC, id DESC LIMIT 1`,
+      parentId == null ? [projectId, fileName] : [projectId, fileName, parentId]));
+    if (juengste && juengste.checksum_sha256
+        && String(juengste.checksum_sha256).toLowerCase() === checksum.toLowerCase()) {
+      uebersprungen.push(String(rel));
+      continue;
+    }
     const ext = path.extname(fileName).toLowerCase();
     const key = `project_${projectId}/${uuidv4()}${ext}`;
     // v0.495: Gespeichert wird der Typ, der sich aus der Endung ergibt, nicht
@@ -317,8 +413,9 @@ router.post('/:projectId/upload', authenticate, mitFehlermeldung(upload.array('f
   // Projekt-Ressource ablegen, damit der Aktivitätslog das Mandat sauber auflöst.
   const proj = await scoped(req, (t) => t.get('SELECT codename FROM projects WHERE id = ?', [projectId])).catch(() => null);
   const label = proj && proj.codename ? proj.codename : `Mandat #${projectId}`;
-  db.auditLog(req.user.id, 'SAFE_UPLOAD', 'project', projectId, `${created.length} Datei(en) in ${label}`, req.ip);
-  res.json({ success: true, data: { created } });
+  db.auditLog(req.user.id, 'SAFE_UPLOAD', 'project', projectId,
+    `${created.length} Datei(en) in ${label}${uebersprungen.length ? `, ${uebersprungen.length} übersprungen` : ''}`, req.ip);
+  res.json({ success: true, data: { created, uebersprungen } });
 }));
 
 // ── Umbenennen (Datei oder Ordner) ──────────────────────────────────────────
@@ -337,6 +434,25 @@ router.patch('/:projectId/item/:id', authenticate, wrap(async (req, res) => {
   if (!item.is_folder) {
     const ext = (item.name.match(/\.[A-Za-z0-9]{1,8}$/) || [''])[0];
     if (ext && !clean.toLowerCase().endsWith(ext.toLowerCase())) clean += ext;
+  }
+  // v0.519: Auch über das Umbenennen darf kein zweiter gleichnamiger Ordner auf
+  // einer Ebene entstehen. Sonst wäre die Regel beim Anlegen nur eine Hürde,
+  // um die man herumlaufen kann.
+  if (item.is_folder) {
+    const dieBesetzung = await scoped(req, (t) => t.get(
+      `SELECT id FROM safe_items
+        WHERE project_id = ? AND is_folder = 1 AND deleted_at IS NULL AND id <> ?
+          AND lower(btrim(name)) = lower(btrim(?))
+          AND ${item.parent_id ? 'parent_id = ?' : 'parent_id IS NULL'}`,
+      item.parent_id
+        ? [req.params.projectId, item.id, clean, item.parent_id]
+        : [req.params.projectId, item.id, clean]));
+    if (dieBesetzung) {
+      return res.status(409).json({
+        success: false, code: 'ORDNER_GIBT_ES_SCHON',
+        error: `An dieser Stelle gibt es bereits einen Ordner „${clean}".`,
+      });
+    }
   }
   await scoped(req, (t) => t.run('UPDATE safe_items SET name = ? WHERE id = ?', [clean, item.id]));
   db.auditLog(req.user.id, 'SAFE_RENAME', 'safe_item', item.id, `${item.name} -> ${clean}`, req.ip);
