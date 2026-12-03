@@ -186,6 +186,45 @@ const PORT = 5618;
     ok('eine unbekannte Bewertung wird abgewiesen', quatsch.status === 400, String(quatsch.status));
   }
 
+  console.log('\n══ Der Stand sagt, ob eine Pruefung vorliegt ══');
+  {
+    // Zuerst der Kontakt aus dem Fehlschlag oben: Eine gescheiterte Pruefung
+    // darf nicht als Pruefung zaehlen, sonst waere ein Fehlversuch ein
+    // Freibrief.
+    const gescheitert = await pp.standFuer(db, { contactId: kid });
+    ok('eine gescheiterte Pruefung zaehlt nicht', gescheitert.geprueft === false, JSON.stringify(gescheitert));
+
+    // Jetzt eine, die durchlief und bewertet wurde.
+    const u2 = await kaeufer('pruef.stand@pruefstand.invalid', { vorname: 'Stefan', nachname: 'Stand' });
+    await db.run(
+      `INSERT INTO personenpruefungen (tenant_id, contact_id, user_id, name, ergebnis_json,
+                                       rolle, sicherheit, fundstellen, bewertung, vermerk)
+       VALUES (1, NULL, ?, 'Stefan Stand', ?, 'unternehmen', 'sicher', 2, 'unbedenklich', 'Kenne ihn persoenlich.')`,
+      [u2.id, JSON.stringify({ arbeitgeber: 'Stand AG', rolle: 'unternehmen' })]);
+    const gut = await pp.standFuer(db, { userId: u2.id });
+    ok('eine bewertete Pruefung zaehlt', gut.geprueft === true, JSON.stringify(gut));
+    ok('und loest keine Warnung aus', gut.warnung === null, String(gut.warnung));
+    ok('der Vermerk kommt mit', /persoenlich/.test(gut.vermerk || ''), String(gut.vermerk));
+
+    await db.run("UPDATE personenpruefungen SET bewertung = 'bedenken' WHERE user_id = ?", [u2.id]);
+    const schlecht = await pp.standFuer(db, { userId: u2.id });
+    ok('bei Bedenken kommt eine Warnung', /Bedenken/.test(schlecht.warnung || ''), String(schlecht.warnung));
+
+    const nichts = await pp.standFuer(db, { userId: 999999 });
+    ok('ohne jede Pruefung kommt die Warnung ebenfalls', /keine Personenprüfung/.test(nichts.warnung || ''), String(nichts.warnung));
+    ok('und ohne Angaben wird nichts behauptet', (await pp.standFuer(db, {})).geprueft === false);
+  }
+
+  console.log('\n══ Die Freigabe weist hin, sperrt aber nicht ══');
+  {
+    const quelle = require('fs').readFileSync(`${__dirname}/../../../client/src/components/ContactDrawer.jsx`, 'utf8');
+    ok('die Rueckfrage nennt die fehlende Pruefung', /keine abgeschlossene Personenprüfung vor/.test(quelle));
+    ok('und bei Bedenken den Vermerk', /Die Personenprüfung ist als/.test(quelle));
+    const server = require('fs').readFileSync(`${__dirname}/../../routes/admin.js`, 'utf8');
+    ok('der Server haelt es im Pruefpfad fest', /DATAROOM_GRANTED_OHNE_PRUEFUNG/.test(server));
+    ok('aber er sperrt nicht', !/PRUEFUNG_FEHLT.*return res\.status\(409\)/s.test(server));
+  }
+
   console.log('\n══ Ein Interessent kommt nicht heran ══');
   {
     const mia = await kaeufer('pruef.person.fremd@pruefstand.invalid', { vorname: 'Mia', nachname: 'Fremd' });

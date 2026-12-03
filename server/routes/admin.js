@@ -1430,8 +1430,26 @@ router.post('/projects/:projectId/interests/:userId/grant-dataroom', ...isAdmin,
     });
   }
 
+  // ── Der Hinweis auf die fehlende Personenprüfung (v0.525) ───────────────
+  //
+  // Anlass war der Fall Rutka, wörtlich: „Das darf eigentlich nicht passieren.
+  // Ich hätte Sie nicht freischalten dürfen." Die Prüfung gibt es seit v0.522,
+  // aber sie war ein Knopf, an den man denken muss, und bei einer Freigabe
+  // denkt niemand daran: Da hat man es eilig.
+  //
+  // Gesperrt wird nicht. Wer den Interessenten persönlich kennt, soll nicht
+  // erst eine Websuche anstossen müssen. Festgehalten wird dafür, ob eine
+  // Prüfung vorlag, und wenn nicht, steht das im Prüfpfad und in der Antwort.
+  const { standFuer } = require('../utils/personenpruefung');
+  const stand = await standFuer(db, { userId: buyer.id }).catch(() => null);
+  const warnung = stand && stand.warnung ? stand.warnung : null;
+
   const { setStage } = require('../middleware/gates');
   await setStage(buyer.id, project.id, 'dataroom_granted', req.user.id, req.ip);
+  if (warnung) {
+    db.auditLog(req.user.id, 'DATAROOM_GRANTED_OHNE_PRUEFUNG', 'project', project.id,
+      `Datenraum freigegeben für ${buyer.email}. ${warnung}`, req.ip);
+  }
   db.auditLog(req.user.id, pruefung.erlaubt ? 'DATAROOM_GRANTED_DIRECT' : 'DATAROOM_GRANTED_OHNE_NACHWEIS',
     'project', project.id,
     pruefung.erlaubt
@@ -1451,7 +1469,12 @@ router.post('/projects/:projectId/interests/:userId/grant-dataroom', ...isAdmin,
       meta: { type: 'process', projectId: project.id, userId: buyer.id, actorId: req.user.id },
     }).catch(() => {});
   }
-  res.json({ success: true, data: { stage: 'dataroom_granted', notified: req.body.notify !== false } });
+  res.json({ success: true, data: {
+    stage: 'dataroom_granted', notified: req.body.notify !== false,
+    // v0.525: Die Antwort trägt den Hinweis mit, damit die Oberfläche ihn
+    // zeigen kann, auch wenn jemand die Freigabe von anderswo auslöst.
+    pruefung: stand || null, warnung,
+  } });
 }));
 
 // ── Die Demowelt der Teststufe aufsetzen (v0.486) ───────────────────────────

@@ -305,5 +305,58 @@ function auffaelligkeit(ergebnis = {}, kontakt = {}) {
   return hinweise;
 }
 
+/**
+ * Liegt für diese Person eine Prüfung vor, und wie ist sie ausgegangen? (v0.525)
+ *
+ * Anlass war die Erkenntnis nach dem Fall Rutka: Eine Prüfung, die man
+ * anstossen kann, aber nicht muss, wird genau dann nicht angestossen, wenn man
+ * es eilig hat. Und eilig hat man es bei einer Freigabe immer.
+ *
+ * Diese Funktion beantwortet die Frage an einer Stelle, damit die Freigabe und
+ * die Kontaktakte dasselbe sagen. Sie entscheidet nichts: Sie sagt, was
+ * vorliegt, und überlässt den Schluss dem Aufrufer.
+ */
+async function standFuer(db, { contactId = null, userId = null } = {}) {
+  const leer = { geprueft: false, bewertung: null, wann: null, warnung:
+    'Für diese Person liegt keine Personenprüfung vor.' };
+  if (!contactId && !userId) return leer;
+
+  const bedingung = [];
+  const werte = [];
+  if (contactId) { bedingung.push('p.contact_id = ?'); werte.push(contactId); }
+  if (userId) { bedingung.push('p.user_id = ?'); werte.push(userId); }
+
+  const z = await db.get(
+    `SELECT p.* FROM personenpruefungen p
+      WHERE ${bedingung.join(' OR ')} ORDER BY p.id DESC LIMIT 1`, werte).catch(() => null);
+  if (!z) return leer;
+
+  let ergebnis = null;
+  try { ergebnis = z.ergebnis_json ? JSON.parse(z.ergebnis_json) : null; } catch { ergebnis = null; }
+
+  // Eine Prüfung, die gescheitert ist, zählt nicht als Prüfung. Sonst wäre ein
+  // Fehlversuch ein Freibrief, und das wäre der gefährlichste Ausgang.
+  if (z.fehler) {
+    return { geprueft: false, bewertung: null, wann: z.wann, fehler: z.fehler,
+      warnung: `Die letzte Prüfung vom ${new Date(z.wann).toLocaleDateString('de-DE')} ist gescheitert: ${z.fehler}` };
+  }
+
+  const WARNUNG = {
+    offen: 'Es liegt eine Personenprüfung vor, sie ist aber noch nicht bewertet.',
+    bedenken: 'Die Personenprüfung ist mit Bedenken vermerkt.',
+    abgelehnt: 'Die Personenprüfung wurde abgelehnt.',
+  };
+
+  return {
+    geprueft: true,
+    bewertung: z.bewertung,
+    wann: z.wann,
+    rolle: ergebnis ? ergebnis.rolle : null,
+    arbeitgeber: ergebnis ? ergebnis.arbeitgeber : null,
+    vermerk: z.vermerk || null,
+    warnung: WARNUNG[z.bewertung] || null,
+  };
+}
+
 module.exports = { pruefe, einsatzbereit, auffaelligkeit, saubern, beschreibung, AUFTRAG,
-  ohneZaun, fundstellenAusSuche, MODELL };
+  ohneZaun, fundstellenAusSuche, MODELL, standFuer };

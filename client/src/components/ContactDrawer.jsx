@@ -243,7 +243,23 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
       return;
     }
     const wer = [k?.first_name, k?.last_name].filter(Boolean).join(' ') || 'diesem Kontakt';
-    if (on && !window.confirm('Datenraum für diesen Kontakt freigeben?\n\nEr erhält echten Zugriff auf den Datenraum mit allen freigegebenen Unterlagen und wird per E-Mail informiert.')) return;
+    // ── Der Hinweis vor der Freigabe (v0.525) ─────────────────────────────
+    //
+    // Anlass war der Fall Rutka. Die Personenprüfung gibt es seit v0.522,
+    // aber sie war ein Knopf, an den man denken muss, und bei einer Freigabe
+    // denkt niemand daran: Da hat man es eilig. Der Hinweis steht deshalb in
+    // der Rückfrage, nicht daneben, und er sperrt nichts.
+    const p = pruefungen && (pruefungen.pruefungen || [])[0];
+    const offen = !p || p.fehler || p.bewertung === 'offen';
+    const bedenklich = p && ['bedenken', 'abgelehnt'].includes(p.bewertung);
+    const zusatz = on && offen
+      ? `\n\nAchtung: Für ${wer} liegt keine abgeschlossene Personenprüfung vor. `
+        + 'Oben in der Akte können Sie sie mit einem Klick anstossen.'
+      : on && bedenklich
+        ? `\n\nAchtung: Die Personenprüfung ist als „${p.bewertung}" vermerkt.`
+          + (p.vermerk ? ` Vermerk: ${p.vermerk}` : '')
+        : '';
+    if (on && !window.confirm('Datenraum für diesen Kontakt freigeben?\n\nEr erhält echten Zugriff auf den Datenraum mit allen freigegebenen Unterlagen und wird per E-Mail informiert.' + zusatz)) return;
     if (!on && !window.confirm(`Datenraum-Zugang für ${wer} entziehen?\n\nDer Zugriff auf den Datenraum und das Q&A endet sofort. Bereits heruntergeladene Unterlagen bleiben davon unberührt.`)) return;
     try {
       const d = await api.post(`/admin/projects/${projectId}/interests/${uid}/${on ? 'grant-dataroom' : 'revoke-dataroom'}`, {});
@@ -1239,6 +1255,23 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                                   </button>
                                 )}
                               </div>
+                            </div>
+                          );
+                        })()}
+                        {/* v0.525: Der Stand der Personenprüfung, dort wo
+                            entschieden wird. Ein Hinweis, keine Sperre: Wer
+                            den Interessenten kennt, soll nicht erst eine
+                            Websuche anstossen müssen. */}
+                        {(() => {
+                          const p = pruefungen && (pruefungen.pruefungen || [])[0];
+                          const offen = !p || p.fehler || p.bewertung === 'offen';
+                          const bedenklich = p && ['bedenken', 'abgelehnt'].includes(p.bewertung);
+                          if (!offen && !bedenklich) return null;
+                          return (
+                            <div style={{ fontSize: '0.74rem', color: '#92400e', marginBottom: 6, lineHeight: 1.5 }}>
+                              {offen
+                                ? 'Keine abgeschlossene Personenprüfung. Oben in der Akte anstossen.'
+                                : `Personenprüfung: ${p.bewertung}${p.vermerk ? ` · ${p.vermerk}` : ''}`}
                             </div>
                           );
                         })()}
