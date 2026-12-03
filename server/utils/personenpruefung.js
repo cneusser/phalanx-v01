@@ -36,7 +36,21 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SCHLUESSEL = () => process.env.ANREICHERUNG_SCHLUESSEL || '';
-const MODELL = () => process.env.PRUEFUNG_MODELL || process.env.ANREICHERUNG_MODELL || 'claude-sonnet-5-5';
+
+// ── Nicht dasselbe Modell wie für Feldvorschläge (v0.523) ────────────────────
+//
+// Die erste Fassung griff auf ANREICHERUNG_MODELL zurück, wenn PRUEFUNG_MODELL
+// fehlte. In der Produktion stand dort `claude-haiku-5-5`, und damit lief der
+// erste echte Lauf: nichts gefunden, keine einzige Fundstelle.
+//
+// Das war kein Zufall. Haiku ist für die Aufgabe gewählt worden, für die es
+// gedacht ist: eine Branche zu einer bekannten Firma vorschlagen, kurz und
+// billig. Eine Recherche über mehrere Suchläufe, bei der jede Angabe belegt
+// und jede Namensgleichheit angezweifelt werden muss, ist eine andere Arbeit.
+//
+// Deshalb erbt diese Prüfung das Modell nicht mehr. Entweder steht
+// PRUEFUNG_MODELL ausdrücklich da, oder es gilt der Standard hier.
+const MODELL = () => process.env.PRUEFUNG_MODELL || 'claude-sonnet-5-5';
 
 /**
  * Ist die Prüfung einsatzbereit?
@@ -91,11 +105,54 @@ function beschreibung(kontakt = {}, mandat = {}) {
   return zeilen.join('\n');
 }
 
-/** Den JSON-Block aus der Antwort holen, auch wenn ein Zaun drumherum steht. */
+/**
+ * Den JSON-Block aus der Antwort holen (v0.523).
+ *
+ * Die erste Fassung nahm alles zwischen der ersten und der letzten
+ * geschweiften Klammer. Beim ersten echten Lauf scheiterte sie: Nach einer
+ * Websuche antwortet das Modell nicht mit nacktem JSON, sondern mit Fliesstext
+ * darum herum, und darin stehen weitere Klammern.
+ *
+ * Jetzt wird von hinten gesucht und nach Klammern gezählt, bis ein Block
+ * aufgeht. Von hinten, weil das Ergebnis am Ende steht und die Überlegungen
+ * davor.
+ */
 function ohneZaun(text) {
   const t = String(text || '').trim();
-  const m = t.match(/\{[\s\S]*\}/);
-  return m ? m[0] : t;
+  try { JSON.parse(t); return t; } catch { /* dann der harte Weg */ }
+
+  for (let ende = t.lastIndexOf('}'); ende >= 0; ende = t.lastIndexOf('}', ende - 1)) {
+    let tiefe = 0;
+    for (let i = ende; i >= 0; i--) {
+      if (t[i] === '}') tiefe += 1;
+      else if (t[i] === '{') {
+        tiefe -= 1;
+        if (tiefe === 0) {
+          const block = t.slice(i, ende + 1);
+          try { JSON.parse(block); return block; } catch { break; }
+        }
+      }
+    }
+  }
+  return t;
+}
+
+/**
+ * Die Fundstellen aus der Suche selbst, nicht aus der Behauptung des Modells.
+ *
+ * Die Schnittstelle liefert die tatsächlich aufgerufenen Seiten in eigenen
+ * Blöcken. Das ist die bessere Quelle: Was das Modell als Fundstelle angibt,
+ * ist eine Angabe, was hier steht, ist ein Protokoll.
+ */
+function fundstellenAusSuche(content = []) {
+  const raus = [];
+  for (const block of content || []) {
+    if (!block || block.type !== 'web_search_tool_result') continue;
+    for (const t of (Array.isArray(block.content) ? block.content : [])) {
+      if (t && t.url) raus.push({ titel: t.title || t.url, url: t.url });
+    }
+  }
+  return raus;
 }
 
 /**
@@ -153,9 +210,33 @@ async function pruefe({ kontakt, mandat, zeitgrenze = 90000 } = {}) {
   // Der Text steht in den Blöcken vom Typ `text`; die Suchblöcke dazwischen
   // werden übersprungen.
   const text = (daten.content || []).filter((b) => b && b.type === 'text').map((b) => b.text).join('\n');
+  const gesucht = fundstellenAusSuche(daten.content);
+
   let ergebnis;
   try { ergebnis = JSON.parse(ohneZaun(text)); }
-  catch { return { ok: false, grund: 'Das Ergebnis liess sich nicht lesen.', roh: text.slice(0, 500) }; }
+  catch {
+    // v0.523: Ein unlesbares Ergebnis ist kein Totalausfall mehr. Die Seiten,
+    // die die Suche aufgerufen hat, stehen im Protokoll der Schnittstelle und
+    // sind auch ohne JSON brauchbar: Sie können sie selbst ansehen.
+    if (gesucht.length) {
+      return { ok: true, modell: MODELL(), stop: daten.stop_reason || null,
+        ergebnis: saubern({ sicherheit: 'unsicher', fundstellen: gesucht,
+          beobachtungen: ['Die Suche hat Seiten gefunden, das Ergebnis liess sich aber nicht auswerten. '
+            + 'Bitte die Fundstellen selbst ansehen.'] }) };
+    }
+    return { ok: false, grund: 'Das Ergebnis liess sich nicht lesen.', roh: text.slice(0, 500) };
+  }
+
+  // Was das Modell nennt und was die Suche wirklich aufgerufen hat, wird
+  // zusammengeführt. Doppelte Adressen fallen dabei weg.
+  const alle = [...(Array.isArray(ergebnis.fundstellen) ? ergebnis.fundstellen : []), ...gesucht];
+  const gesehen = new Set();
+  ergebnis.fundstellen = alle.filter((f) => {
+    const u = String((f && f.url) || '').toLowerCase();
+    if (!u || gesehen.has(u)) return false;
+    gesehen.add(u);
+    return true;
+  });
 
   return { ok: true, ergebnis: saubern(ergebnis), modell: MODELL(), stop: daten.stop_reason || null };
 }
@@ -224,4 +305,5 @@ function auffaelligkeit(ergebnis = {}, kontakt = {}) {
   return hinweise;
 }
 
-module.exports = { pruefe, einsatzbereit, auffaelligkeit, saubern, beschreibung, AUFTRAG };
+module.exports = { pruefe, einsatzbereit, auffaelligkeit, saubern, beschreibung, AUFTRAG,
+  ohneZaun, fundstellenAusSuche, MODELL };

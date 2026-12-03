@@ -117,6 +117,47 @@ const PORT = 5618;
       !h.some((x) => /sollte|empfehl|nicht freigeben/i.test(x)), JSON.stringify(h));
   }
 
+  console.log('\n══ Das Modell wird nicht geerbt ══');
+  {
+    // Beim ersten echten Lauf griff die Pruefung auf ANREICHERUNG_MODELL
+    // zurueck. Dort stand claude-haiku-5-5, gewaehlt fuer kurze
+    // Feldvorschlaege, und die Recherche fand nichts.
+    const vorher = process.env.ANREICHERUNG_MODELL;
+    process.env.ANREICHERUNG_MODELL = 'claude-haiku-5-5';
+    delete process.env.PRUEFUNG_MODELL;
+    ok('das Modell der Feldvorschlaege wird nicht uebernommen', pp.MODELL() !== 'claude-haiku-5-5', pp.MODELL());
+    process.env.PRUEFUNG_MODELL = 'eigenes-modell';
+    ok('eine eigene Angabe gilt', pp.MODELL() === 'eigenes-modell', pp.MODELL());
+    delete process.env.PRUEFUNG_MODELL;
+    if (vorher) process.env.ANREICHERUNG_MODELL = vorher; else delete process.env.ANREICHERUNG_MODELL;
+  }
+
+  console.log('\n══ Fliesstext um das Ergebnis herum wird gelesen ══');
+  {
+    // Nach einer Websuche kommt kein nacktes JSON. Die erste Fassung nahm
+    // alles zwischen der ersten und der letzten Klammer und scheiterte daran.
+    const antwort = 'Ich habe drei Seiten geprüft (eine davon {unvollständig}).\n'
+      + 'Ergebnis:\n```json\n{"arbeitgeber": "Beispiel AG", "sicherheit": "sicher"}\n```\nSoweit.';
+    const b = pp.ohneZaun(antwort);
+    let gelesen = null;
+    try { gelesen = JSON.parse(b); } catch { /* bleibt null */ }
+    ok('der Block laesst sich lesen', !!gelesen, String(b).slice(0, 80));
+    ok('und enthaelt das Ergebnis', gelesen && gelesen.arbeitgeber === 'Beispiel AG', JSON.stringify(gelesen));
+  }
+
+  console.log('\n══ Die Fundstellen kommen aus der Suche selbst ══');
+  {
+    const f = pp.fundstellenAusSuche([
+      { type: 'text', text: 'egal' },
+      { type: 'web_search_tool_result', content: [
+        { url: 'https://example.invalid/a', title: 'Seite A' },
+        { url: 'https://example.invalid/b' },
+      ] },
+    ]);
+    ok('beide Seiten kommen mit', f.length === 2, JSON.stringify(f));
+    ok('ohne Titel steht die Adresse', f[1].titel === 'https://example.invalid/b', JSON.stringify(f[1]));
+  }
+
   console.log('\n══ Auch der Fehlschlag wird festgehalten ══');
   {
     const vorher = process.env.ANREICHERUNG_SCHLUESSEL;
