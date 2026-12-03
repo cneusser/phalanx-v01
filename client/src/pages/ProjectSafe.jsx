@@ -62,6 +62,8 @@ export default function ProjectSafe() {
   const [stand, setStand] = useState(null);   // { paket, pakete, prozent }
   // v0.519: Der Plan vor dem Schreiben, mit den Entscheidungen je Pfad.
   const [plan, setPlan] = useState(null);
+  // v0.520: Die Auswahl für eine Sammelhandlung, immer nur im aktuellen Ordner.
+  const [gewaehlt, setGewaehlt] = useState([]);
   const [drag, setDrag] = useState(false);
   const [denied, setDenied] = useState(false);
   const [showReport, setShowReport] = useState(false);
@@ -278,6 +280,11 @@ export default function ProjectSafe() {
 
   const load = useCallback(async (parentId = null) => {
     setLoading(true); setMsg('');
+    // v0.520: Die Auswahl gilt nur für den Ordner, in dem man steht. Eine
+    // Auswahl, die über den Ordnerwechsel hinweg weiterlebt, ist die Art
+    // Zustand, bei der man irgendwann etwas löscht, das man drei Ordner
+    // früher angehakt hat.
+    setGewaehlt([]);
     try {
       const q = parentId ? `?parent_id=${parentId}` : '';
       const d = await api.get(`/safe/${pid}${q}`);
@@ -308,6 +315,52 @@ export default function ProjectSafe() {
     // v0.519: Auch der Weg über die Dateiauswahl geht durch den Abgleich. Zwei
     // Wege, von denen nur einer prüft, wären keine Prüfung.
     return uploadCollected(eintraege, []);
+  }
+
+  // ── Sammelhandlung (v0.520) ──────────────────────────────────────────────
+  //
+  // Anlass, wörtlich: „wäre es schön, wenn ich mehrere Dateien auswählen kann
+  // (Alle, einzelne) und dann eine Sammelentscheidung im Datenraum treffen
+  // kann."
+  //
+  // Die Auswahl gilt immer nur für den Ordner, in dem man gerade steht, und
+  // wird beim Wechsel geleert. Eine Auswahl, die über Ordner hinweg
+  // weiterlebt, ist die Art Zustand, bei der man irgendwann etwas löscht, das
+  // man drei Ordner früher angehakt hat.
+  const stapelBtn = {
+    border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.25rem 0.7rem',
+    background: '#fff', fontSize: '0.76rem', fontWeight: 700, color: C.navy, cursor: 'pointer',
+  };
+
+  const waehleUm = (id) => setGewaehlt((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+
+  async function stapel(handlung, extra = {}) {
+    if (!gewaehlt.length) return;
+    if (handlung === 'loeschen' && !window.confirm(
+      `${gewaehlt.length} Objekt(e) in den Papierkorb legen?\n\n`
+      + 'Bei Ordnern wandert der ganze Inhalt mit. Aus dem Papierkorb lässt sich alles zurückholen.')) return;
+    try {
+      const d = await api.post(`/safe/${pid}/stapel`, { handlung, ids: gewaehlt, ...extra });
+      const fehlt = (d.fehlschlaege || []).length;
+      setMsg(`${d.erledigt} erledigt.`
+        + (d.objekte ? ` ${d.objekte} Objekt(e) insgesamt.` : '')
+        + (d.ziel ? ` Ziel: ${d.ziel}.` : '')
+        // Was nicht ging, gehört dazu. Sonst sieht ein halber Lauf aus wie ein ganzer.
+        + (fehlt ? ` ${fehlt} nicht: ${(d.fehlschlaege || []).map((f) => `${f.name || f.id} (${f.grund})`).join(', ')}` : ''));
+      setGewaehlt([]);
+      load(parent);
+    } catch (e) { setMsg('Fehler: ' + e.message); }
+  }
+
+  async function stapelVerschieben() {
+    const ordner = items.filter((i) => i.is_folder && !gewaehlt.includes(i.id));
+    const liste = ordner.map((o, n) => `${n + 1} = ${displayName(o.name)}`).join('\n');
+    const wahl = window.prompt(
+      `${gewaehlt.length} Objekt(e) verschieben. Wohin?\n\n0 = eine Ebene höher\n${liste}`, '0');
+    if (wahl === null) return;
+    const n = Number(wahl);
+    if (!Number.isFinite(n) || n < 0 || n > ordner.length) return setMsg('Keine gültige Auswahl.');
+    return stapel('verschieben', { parent_id: n === 0 ? (crumbs.length > 1 ? crumbs[crumbs.length - 2].id : null) : ordner[n - 1].id });
   }
 
   // Drag-and-drop: Verzeichnisse rekursiv durchlaufen (Dateien + auch leere Ordner).
@@ -720,9 +773,33 @@ export default function ProjectSafe() {
               : items.length === 0 ? <div style={{ padding: '3rem', textAlign: 'center', color: C.muted }}>Leer. Dateien hierher ziehen oder oben hochladen.</div>
               : (
                 <div style={{ padding: '0.5rem' }}>
+                  {/* ── Sammelhandlung (v0.520) ───────────────────────────
+                      Bei 72 Unterlagen ist eine Handlung je Zeile keine
+                      Handhabung. Die Leiste erscheint erst, wenn etwas
+                      ausgewählt ist, damit sie im Alltag nicht im Weg steht. */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0.4rem 0.75rem', flexWrap: 'wrap' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: C.muted, cursor: 'pointer' }}>
+                      <input type="checkbox"
+                        checked={listItems.length > 0 && gewaehlt.length === listItems.length}
+                        onChange={() => setGewaehlt(gewaehlt.length === listItems.length ? [] : listItems.map((x) => x.id))} />
+                      Alle
+                    </label>
+                    {gewaehlt.length > 0 && (
+                      <>
+                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: C.navy }}>{gewaehlt.length} ausgewählt</span>
+                        <button onClick={() => stapel('vertraulich')} style={stapelBtn}>Vertraulich</button>
+                        <button onClick={() => stapel('oeffentlich')} style={stapelBtn}>Nicht vertraulich</button>
+                        <button onClick={stapelVerschieben} style={stapelBtn}>Verschieben</button>
+                        <button onClick={() => stapel('loeschen')} style={{ ...stapelBtn, color: '#991b1b', borderColor: '#fecaca' }}>In den Papierkorb</button>
+                        <button onClick={() => setGewaehlt([])} style={{ ...stapelBtn, color: C.muted }}>Auswahl aufheben</button>
+                      </>
+                    )}
+                  </div>
                   {/* Ordner + Nicht-Bild-Dateien in strukturierter Reihenfolge */}
                   {listItems.map((it, i) => (
-                    <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.6rem 0.75rem', borderBottom: `1px solid ${C.border}` }}>
+                    <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.6rem 0.75rem', borderBottom: `1px solid ${C.border}`, background: gewaehlt.includes(it.id) ? '#f0fdf4' : 'transparent' }}>
+                      <input type="checkbox" checked={gewaehlt.includes(it.id)} onChange={() => waehleUm(it.id)}
+                        title="Für eine Sammelhandlung auswählen" style={{ cursor: 'pointer' }} />
                       <span style={{ minWidth: 46, fontSize: '0.78rem', fontWeight: 700, color: C.navy, fontVariantNumeric: 'tabular-nums' }}>{it.number}</span>
                       {it.is_folder ? <Folder size={18} color={C.accent} /> : <File size={18} color={C.muted} />}
                       {renameId === it.id ? (

@@ -418,6 +418,127 @@ router.post('/:projectId/upload', authenticate, mitFehlermeldung(upload.array('f
   res.json({ success: true, data: { created, uebersprungen } });
 }));
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Mehrere auf einmal (v0.520)
+//
+// Anlass, wörtlich: „Weiterhin wäre es schön, wenn ich mehrere Dateien
+// auswählen kann (Alle, einzelne) und dann eine Sammelentscheidung im
+// Datenraum treffen kann."
+//
+// Bei 72 Unterlagen in einem Mandat ist eine Handlung je Zeile keine
+// Handhabung, sondern eine Geduldsprobe, und eine Geduldsprobe führt dazu,
+// dass eine Freigabe eben nicht gesetzt wird.
+//
+// Drei Dinge halten die Sammelhandlung beisammen:
+//
+//   1. Eine feste Liste erlaubter Handlungen. Was nicht daraufsteht, geht
+//      nicht, auch nicht mit erfundenen Angaben.
+//   2. Jede Zeile läuft durch dieselbe Prüfung wie die Einzelhandlung. Eine
+//      Sammelhandlung, die weniger prüft als der Einzelfall, ist ein
+//      Schlupfloch mit Knopf.
+//   3. Was scheitert, hält die übrigen nicht auf, wird aber einzeln
+//      zurückgemeldet. „17 von 20" ohne die fehlenden drei wäre die Art
+//      Erfolgsmeldung, die man erst Wochen später als falsch erkennt.
+// ─────────────────────────────────────────────────────────────────────────────
+const STAPEL_HANDLUNGEN = new Set(['vertraulich', 'oeffentlich', 'verschieben', 'loeschen']);
+
+router.post('/:projectId/stapel', authenticate, wrap(async (req, res) => {
+  if (!(await guard(req, res))) return;
+  const projectId = req.params.projectId;
+  const { handlung } = req.body || {};
+  const ids = Array.isArray(req.body.ids) ? req.body.ids.map(Number).filter(Number.isFinite) : [];
+
+  if (!STAPEL_HANDLUNGEN.has(handlung)) {
+    return res.status(400).json({ success: false, error: `Die Handlung „${handlung}" ist nicht vorgesehen.` });
+  }
+  if (!ids.length) return res.status(400).json({ success: false, error: 'Es ist nichts ausgewählt.' });
+  if (ids.length > 500) {
+    return res.status(400).json({ success: false, error: 'Mehr als 500 Objekte auf einmal sind nicht vorgesehen.' });
+  }
+
+  // Nur was wirklich zu diesem Mandat gehört. Eine fremde Kennung in der Liste
+  // darf nicht dazu führen, dass in einem anderen Datenraum etwas geschieht.
+  const objekte = await scoped(req, (t) => t.all(
+    `SELECT id, name, is_folder, parent_id FROM safe_items
+      WHERE project_id = ? AND deleted_at IS NULL AND id IN (${ids.map(() => '?').join(',')})`,
+    [projectId, ...ids]));
+  const bekannt = new Set(objekte.map((o) => Number(o.id)));
+  const fehlschlaege = ids.filter((i) => !bekannt.has(i))
+    .map((i) => ({ id: i, grund: 'Gibt es in diesem Mandat nicht.' }));
+
+  let erledigt = 0;
+  let zusatz = {};
+
+  if (handlung === 'vertraulich' || handlung === 'oeffentlich') {
+    const an = handlung === 'vertraulich';
+    for (const o of objekte) {
+      await scoped(req, (t) => t.run('UPDATE safe_items SET confidential = ? WHERE id = ?', [an ? 1 : 0, o.id]));
+      erledigt += 1;
+    }
+    db.auditLog(req.user.id, an ? 'SAFE_CONFIDENTIAL_ON' : 'SAFE_CONFIDENTIAL_OFF', 'project', projectId,
+      `Sammelhandlung: ${erledigt} Objekt(e)`, req.ip);
+  }
+
+  if (handlung === 'verschieben') {
+    const zielRoh = req.body.parent_id;
+    const ziel = (zielRoh === null || zielRoh === '' || zielRoh === undefined) ? null : Number(zielRoh);
+    if (ziel != null && !Number.isFinite(ziel)) {
+      return res.status(400).json({ success: false, error: 'Unbekannter Zielordner.' });
+    }
+    let zielName = 'Start';
+    if (ziel != null) {
+      const ordner = await scoped(req, (t) => t.get(
+        'SELECT id, name FROM safe_items WHERE id = ? AND project_id = ? AND is_folder = 1 AND deleted_at IS NULL',
+        [ziel, projectId]));
+      if (!ordner) return res.status(400).json({ success: false, error: 'Das Ziel ist kein Ordner dieses Mandats.' });
+      zielName = ordner.name;
+    }
+
+    for (const o of objekte) {
+      // Dieselbe Prüfung wie beim Einzelfall: kein Ordner in sich selbst und
+      // keiner in den eigenen Unterbaum. Ein solcher Zug würde einen Ast vom
+      // Baum abtrennen, und er wäre nur noch in der Datenbank zu finden.
+      if (ziel != null && Number(ziel) === Number(o.id)) {
+        fehlschlaege.push({ id: o.id, name: o.name, grund: 'Ein Ordner kann nicht in sich selbst verschoben werden.' });
+        continue;
+      }
+      if (ziel != null && o.is_folder) {
+        const nachfahren = await descendantIds(req, projectId, o.id);
+        if (nachfahren.map(Number).includes(Number(ziel))) {
+          fehlschlaege.push({ id: o.id, name: o.name, grund: 'Ein Ordner kann nicht in einen seiner eigenen Unterordner verschoben werden.' });
+          continue;
+        }
+      }
+      const pos = await nextPosition(req, projectId, ziel);
+      await scoped(req, (t) => t.run('UPDATE safe_items SET parent_id = ?, position = ? WHERE id = ?', [ziel, pos, o.id]));
+      erledigt += 1;
+    }
+    zusatz = { ziel: zielName, parent_id: ziel };
+    db.auditLog(req.user.id, 'SAFE_MOVE', 'project', projectId,
+      `Sammelhandlung: ${erledigt} Objekt(e) nach ${zielName}`, req.ip);
+  }
+
+  if (handlung === 'loeschen') {
+    // In den Papierkorb, wie beim Einzelfall. Endgültig wird nichts: Ein
+    // Griff daneben bei zwanzig Zeilen auf einmal muss sich zurückholen
+    // lassen.
+    let objekteGesamt = 0;
+    for (const o of objekte) {
+      const nachfahren = await descendantIds(req, projectId, o.id);
+      await scoped(req, (t) => t.run(
+        `UPDATE safe_items SET deleted_at = now() WHERE project_id = ? AND id IN (${nachfahren.map(() => '?').join(',')})`,
+        [projectId, ...nachfahren]));
+      objekteGesamt += nachfahren.length;
+      erledigt += 1;
+    }
+    zusatz = { objekte: objekteGesamt };
+    db.auditLog(req.user.id, 'SAFE_DELETE', 'project', projectId,
+      `Sammelhandlung: ${erledigt} Auswahl, ${objekteGesamt} Objekt(e) in den Papierkorb`, req.ip);
+  }
+
+  res.json({ success: true, data: { erledigt, fehlschlaege, ...zusatz } });
+}));
+
 // ── Umbenennen (Datei oder Ordner) ──────────────────────────────────────────
 router.patch('/:projectId/item/:id', authenticate, wrap(async (req, res) => {
   if (!(await guard(req, res))) return;
