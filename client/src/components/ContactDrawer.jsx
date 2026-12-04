@@ -234,6 +234,31 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
   //    Adresse ab, ist der Zugang da, das Konto aber scheinbar nicht.
   //
   // Deshalb: für das Entziehen zählt jede bekannte Nutzerkennung.
+  // ── Alles entziehen (v0.526) ─────────────────────────────────────────────
+  //
+  // Anlass, wörtlich: „Sie soll auch nicht auf das Exposé zugreifen können."
+  // Der Entzug des Datenraums setzt auf die Stufe nach der Unterschrift
+  // zurück, und dort ist das Exposé offen. Wer gar nichts mehr sehen soll,
+  // braucht den Weg ganz nach unten.
+  async function alleRechteEntziehen(projectId, codename) {
+    const uid = data.account?.id || k?.user_id || null;
+    if (!uid) return show('Zu diesem Kontakt ist keine Nutzerkennung hinterlegt.');
+    const wer = [k?.first_name, k?.last_name].filter(Boolean).join(' ') || 'diesem Kontakt';
+    if (!window.confirm(
+      `Für ${wer} alles zum Mandat ${codename || ''} schliessen?\n\n`
+      + 'Exposé, Detailangaben, Datenraum und Q&A sind danach zu. Der öffentliche Teaser bleibt sichtbar, '
+      + 'er steht auch ohne Anmeldung auf dem Marktplatz.\n\n'
+      + 'Es wird niemand benachrichtigt.')) return;
+    const grund = window.prompt(
+      'Warum? Die Begründung steht im Protokoll und erklärt in einem halben Jahr, warum hier jemand aussen vor ist.', '');
+    if (grund === null) return;
+    try {
+      const d = await api.post(`/admin/projects/${projectId}/interests/${uid}/revoke-all`, { grund });
+      show(d && d.hinweis ? d.hinweis : 'Alles entzogen.');
+      await load(); onChanged && onChanged();
+    } catch (e) { show('Fehler: ' + e.message); }
+  }
+
   async function grantDataroom(projectId, on) {
     const uid = data.account?.id || k?.user_id || null;
     if (!uid) {
@@ -1280,10 +1305,23 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                             style={{ ...btn(false), color: '#065f46', borderColor: '#6ee7b7' }}>
                             <ShieldCheck size={13} /> Datenraum freigeben
                           </button>
-                          <button onClick={() => grantDataroom(d.project_id, false)} title="Datenraum-Zugang wieder entziehen"
+                          <button onClick={() => grantDataroom(d.project_id, false)} title="Nur den Datenraum entziehen. Exposé und Q&A bleiben offen, weil sie an der Unterschrift hängen."
                             style={{ ...btn(false), color: '#991b1b', borderColor: '#fca5a5' }}>
-                            <ShieldOff size={13} /> Zugang entziehen
+                            <ShieldOff size={13} /> Datenraum entziehen
                           </button>
+                          {/* v0.526: Der Weg ganz nach unten. Anlass war die
+                              Erkenntnis, dass der Entzug des Datenraums auf die
+                              Stufe „NDA unterschrieben" zurücksetzt, und genau
+                              dort hängt das Schloss für das Exposé. */}
+                          <button onClick={() => alleRechteEntziehen(d.project_id, d.codename)}
+                            title="Exposé, Detailangaben, Datenraum und Q&A schliessen. Der öffentliche Teaser bleibt."
+                            style={{ ...btn(false), color: '#fff', background: '#991b1b', borderColor: '#991b1b' }}>
+                            <ShieldOff size={13} /> Alles entziehen
+                          </button>
+                        </div>
+                        <div style={{ fontSize: '0.7rem', color: C.muted, marginTop: 4, lineHeight: 1.5 }}>
+                          „Datenraum entziehen" setzt auf die Stufe nach der Unterschrift zurück. Exposé und Q&amp;A
+                          bleiben dann offen, weil sie daran hängen. „Alles entziehen" schliesst beides mit.
                         </div>
 
                       </div>

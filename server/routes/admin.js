@@ -1550,6 +1550,58 @@ router.post('/projects/:projectId/interests/:userId/approve-nda', ...isAdmin, da
 }));
 
 // Datenraum-Zugang wieder entziehen (Rechte löschen, Stage zurücksetzen)
+// ─────────────────────────────────────────────────────────────────────────────
+// Alles entziehen, nicht nur den Datenraum (v0.526)
+//
+// Anlass, wörtlich: „Sie soll auch nicht auf das Exposé zugreifen können."
+//
+// Der Entzug des Datenraums setzt die Stufe auf „NDA unterschrieben" zurück,
+// und genau dort hängt das Schloss für das Exposé und das Q&A. Wer den
+// Datenraum entzieht, nimmt also weniger weg, als er glaubt: Die Unterlage,
+// die das Unternehmen beim Namen nennt, bleibt offen.
+//
+// Das war keine Panne, sondern die Folge einer Stufenleiter, auf der man nur
+// eine Sprosse hinuntersteigt. Für den Fall, dass jemand gar nichts mehr sehen
+// soll, braucht es den Weg ganz nach unten, und der heisst „rejected": der
+// einzige Zustand, bei dem jedes Schloss zufällt.
+//
+// Der öffentliche Teaser bleibt sichtbar. Er steht auch ohne Anmeldung auf dem
+// Marktplatz, und ihn hier auszublenden wäre eine Sperre, die nichts schützt.
+// ─────────────────────────────────────────────────────────────────────────────
+router.post('/projects/:projectId/interests/:userId/revoke-all', ...isAdmin, darfMandatePflegen, amMandat('projectId'), wrap(async (req, res) => {
+  const pid = req.params.projectId; const uid = req.params.userId;
+  const grund = String(req.body.grund || '').trim();
+  if (grund.length < 5) {
+    return res.status(400).json({
+      success: false, code: 'GRUND_FEHLT',
+      error: 'Ein vollständiger Entzug braucht eine Begründung in wenigen Worten. '
+        + 'Sie steht im Protokoll und erklärt in einem halben Jahr, warum hier jemand aussen vor ist.',
+    });
+  }
+
+  const vorher = await db.get('SELECT stage FROM interests WHERE project_id = ? AND buyer_id = ? LIMIT 1',
+    [pid, uid]).catch(() => null);
+  if (!vorher) return res.status(404).json({ success: false, error: 'Zu dieser Person gibt es an diesem Mandat keinen Vorgang.' });
+
+  await db.run(
+    "DELETE FROM permissions WHERE project_id = ? AND user_id = ? AND resource IN ('dataroom','qa','im','details')",
+    [pid, uid]).catch(() => {});
+  const { setStage } = require('../middleware/gates');
+  await setStage(uid, pid, 'rejected', req.user.id, req.ip);
+
+  const nutzer = await db.get('SELECT email FROM users WHERE id = ?', [uid]).catch(() => null);
+  db.auditLog(req.user.id, 'ZUGANG_VOLLSTAENDIG_ENTZOGEN', 'project', pid,
+    `Alles entzogen für ${(nutzer && nutzer.email) || `Nutzer ${uid}`} (vorher „${vorher.stage}"). Begründung: ${grund}`,
+    req.ip);
+  require('../sync/phalanxpool').merkeStand({ userId: Number(uid) }).catch(() => {});
+
+  res.json({ success: true, data: {
+    stage: 'rejected', vorher: vorher.stage,
+    hinweis: 'Exposé, Detailangaben, Datenraum und Q&A sind geschlossen. Der öffentliche Teaser '
+      + 'bleibt sichtbar, er steht auch ohne Anmeldung auf dem Marktplatz. Benachrichtigt wurde niemand.',
+  } });
+}));
+
 router.post('/projects/:projectId/interests/:userId/revoke-dataroom', ...isAdmin, darfMandatePflegen, amMandat('projectId'), wrap(async (req, res) => {
   const pid = req.params.projectId; const uid = req.params.userId;
 
