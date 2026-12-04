@@ -3093,6 +3093,23 @@ router.get('/berichte/einsicht/:projectId/:userId/bereiche', ...isAdmin, wrap(as
 }));
 
 /**
+ * Kam das Vertragsexemplar an? (v0.527)
+ *
+ * Anlass: Bei einer unterzeichneten Vereinbarung stand die Benachrichtigung im
+ * Mailprotokoll als nicht zugestellt. Die Frage danach war „bei wem noch?", und
+ * die liess sich nur Zeile für Zeile beantworten.
+ *
+ * Der Bericht beantwortet sie für alle und sagt, wie sicher er das weiss. Die
+ * Aktion dahinter gibt es schon: die Urkunde erneut zustellen (v0.492).
+ */
+router.get('/berichte/zustellung{/:projectId}', ...isAdmin, wrap(async (req, res) => {
+  const { stand } = require('../utils/zustellung');
+  const nur = req.params.projectId ? parseInt(req.params.projectId, 10) : null;
+  const nurOffene = String(req.query.offen || '') === '1';
+  res.json({ success: true, data: await stand(db, { projectId: nur, nurOffene }) });
+}));
+
+/**
  * Ein Entwurf zum Nachfassen (v0.517).
  *
  * Anlass, wörtlich: „Wie bekomme ich jetzt eine Aktion dahinter? Die Kontakte

@@ -494,6 +494,10 @@ router.post('/:projectId/sign-online', authenticate, wrap(async (req, res) => {
         + `Das unterzeichnete Dokument liegt dieser Mail bei.`,
       ctaLabel: 'Zum Mandat', ctaPath: `/projekte/${req.params.projectId}`,
       attachments: anhang,
+      // Kennungen mitschreiben, damit der Bericht zur Zustellung die Mail der
+      // Unterschrift zuordnen kann und nicht auf den Betreff raten muss
+      // (v0.527).
+      meta: { type: 'nda', projectId: project.id, userId: user.id },
     }).catch(() => {});
 
     // Die Beratung bekommt dieselbe Urkunde, damit sie nicht in der Plattform
@@ -742,6 +746,7 @@ ${nda.countersigned_at ? `<tr><td><strong>Gegengezeichnet</strong></td><td>${nda
         + `An der Vereinbarung ändert sich dadurch nichts.`,
       ctaLabel: 'Zum Mandat', ctaPath: `/projekte/${project.id}`,
       attachments: anhang,
+      meta: { type: 'nda', projectId: project.id, userId: buyer.id },
     }).catch(() => {});
   }
 

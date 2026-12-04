@@ -347,6 +347,32 @@ export default function Admin() {
     } catch (e) { setBerichtMsg('Fehler: ' + e.message); }
   };
 
+  // ── Zustellung der Vertragsexemplare (v0.527) ─────────────────────────────
+  //
+  // Anlass: Bei einer unterzeichneten Vereinbarung stand die Benachrichtigung
+  // im Mailprotokoll als nicht zugestellt. Wirksam ist die Vereinbarung auch
+  // ohne die Mail, aber ein Exemplar in der Hand des Unterzeichners ist mehr
+  // wert als eines, das nur in der Plattform liegt.
+  const [zustellung, setZustellung] = useState(null);
+  const [zustelltLaeuft, setZustelltLaeuft] = useState(null);
+
+  const ladeZustellung = async () => {
+    try { setZustellung(await api.get('/admin/berichte/zustellung')); }
+    catch (e) { setBerichtMsg('Der Zustellbericht liess sich nicht erstellen: ' + e.message); }
+  };
+
+  // Keine eigene Strecke: zugestellt wird über dieselbe Route wie beim
+  // einzelnen Nachsenden aus dem Kontakt heraus (v0.492).
+  const erneutZustellen = async (z) => {
+    setZustelltLaeuft(z.nda_id);
+    try {
+      await api.post(`/ndas/${z.project_id}/erneut-senden`, { user_id: z.user_id, ziel: 'beide' });
+      setBerichtMsg(`Das Exemplar ist erneut an ${z.email} unterwegs.`);
+      await ladeZustellung();
+    } catch (e) { setBerichtMsg('Die Zustellung ist gescheitert: ' + e.message); }
+    finally { setZustelltLaeuft(null); }
+  };
+
   // ── Nachfassen (v0.517) ───────────────────────────────────────────────────
   //
   // Anlass, wörtlich: „Die Kontakte sollten angeschrieben werden." Der Entwurf
@@ -3030,6 +3056,66 @@ export default function Admin() {
                     </div>
                   ))}
                 </div>
+              </>
+            )}
+          </div>
+
+          {/* ── Zustellung der Vertragsexemplare (v0.527) ──────────────────
+              Steht vor dem Einsichtsbericht, weil es die Frage davor ist: Hat
+              der Unterzeichner überhaupt sein Exemplar. */}
+          <div style={CARD}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: '0.3rem' }}>
+              <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.95rem' }}>Haben alle ihr Vertragsexemplar</div>
+              <button onClick={ladeZustellung}
+                style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                Prüfen
+              </button>
+            </div>
+            <p style={{ fontSize: '0.8rem', color: '#777', marginBottom: '0.9rem', lineHeight: 1.6 }}>
+              Geprüft wird je online unterzeichneter Vereinbarung, ob die Mail mit dem Exemplar beim
+              Unterzeichner angekommen ist. „Kein Versand verzeichnet" ist nicht dasselbe wie
+              „gescheitert": im ersten Fall wurde nichts versucht, im zweiten hat es jemand versucht
+              und es ging nicht. Die Vereinbarung selbst bleibt in beiden Fällen wirksam.
+            </p>
+            {!zustellung && <div style={{ fontSize: '0.82rem', color: '#999' }}>Noch nicht geprüft.</div>}
+            {zustellung && (
+              <>
+                <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+                  {[['unterzeichnet', zustellung.zahlen.gesamt], ['zugestellt', zustellung.zahlen.zugestellt],
+                    ['gescheitert', zustellung.zahlen.fehlgeschlagen],
+                    ['kein Versand', zustellung.zahlen.kein_versand]].map(([l, n]) => (
+                    <div key={l}>
+                      <div style={{ fontSize: '1.4rem', fontWeight: 700, color: C.navy }}>{n}</div>
+                      <div style={{ fontSize: '0.72rem', color: '#777' }}>{l}</div>
+                    </div>
+                  ))}
+                </div>
+                {zustellung.zahlen.offen === 0 && (
+                  <div style={{ fontSize: '0.82rem', color: '#065f46' }}>
+                    Jedes Exemplar ist angekommen.
+                  </div>
+                )}
+                {(zustellung.zeilen || []).filter((z) => z.zustellung !== 'zugestellt').map((z) => (
+                  <div key={z.nda_id} style={{ fontSize: '0.76rem', color: '#444', padding: '0.45rem 0', borderBottom: '1px solid #f1f1f1', lineHeight: 1.5, display: 'flex', gap: 10, alignItems: 'baseline' }}>
+                    <span style={{ minWidth: 150, fontWeight: 700, color: z.zustellung === 'fehlgeschlagen' ? '#991b1b' : '#92400e' }}>
+                      {z.zustellung === 'fehlgeschlagen' ? 'Zustellung gescheitert' : 'kein Versand verzeichnet'}
+                    </span>
+                    <span style={{ flex: 1 }}>
+                      <strong>{z.name}</strong>{z.firma ? ` · ${z.firma}` : ''} · {z.codename}
+                      <br />
+                      <span style={{ color: '#777' }}>
+                        {z.email} · unterzeichnet am {new Date(z.unterzeichnet_am).toLocaleDateString('de-DE')}
+                        {z.versuche > 0 ? ` · ${z.versuche} Versuch${z.versuche === 1 ? '' : 'e'}` : ''}
+                        {z.letzter_fehler ? ` · ${z.letzter_fehler}` : ''}
+                        {z.zuordnung === 'betreff' ? ' · zugeordnet über den Betreff, nicht über die Kennung' : ''}
+                      </span>
+                    </span>
+                    <button onClick={() => erneutZustellen(z)} disabled={zustelltLaeuft === z.nda_id}
+                      style={{ background: C.navy, border: 'none', borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.72rem', fontWeight: 700, color: '#fff', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                      {zustelltLaeuft === z.nda_id ? 'läuft' : 'Erneut zustellen'}
+                    </button>
+                  </div>
+                ))}
               </>
             )}
           </div>

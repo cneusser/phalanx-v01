@@ -29,7 +29,12 @@ const vorStunden = (n) => new Date(Date.now() - n * 3600000).toISOString();
   const tAdmin = alsNutzer(admin);
   const pid = await mandat('PRUEF_SPUR');
 
-  const u = await kaeufer('pruef.spur@pruefstand.invalid', { vorname: 'Sieglinde', nachname: 'Spur' });
+  // Je Lauf eine eigene Person. Beim zweiten Lauf mit derselben Adresse wuchsen
+  // die Zahlen, weil die Spur alles zaehlt, was sie findet, und das Protokoll
+  // der Klicks nach Entwurf nicht geleert werden kann: Es ist append-only, mit
+  // Absicht. Der Fehler lag also im Pruefstand, nicht in der Auswertung
+  // (gefunden in v0.527).
+  const u = await kaeufer(`pruef.spur.${Date.now()}@pruefstand.invalid`, { vorname: 'Sieglinde', nachname: 'Spur' });
 
   const ordner = await db.insert(
     "INSERT INTO safe_items (tenant_id, project_id, name, is_folder) VALUES (1, ?, 'Finanzen', 1) RETURNING id", [pid]);
