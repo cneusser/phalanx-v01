@@ -39,10 +39,67 @@ const { hochfahren, zaehler } = require('./lauf');
       if ((s.bullets || []).length !== (s.bullets_en || []).length) { gleich = false; schief.push(`${s.title}: Punkte ${(s.bullets || []).length} zu ${(s.bullets_en || []).length}`); }
     }
     ok('jeder Abschnitt ist in beiden Sprachen gleich lang', gleich, schief.join(' | '));
-    ok('sie hat zehn Paragraphen wie das Hausdokument', vorlage.sections.length === 10, String(vorlage.sections.length));
+    // Seit Fassung 3 elf statt zehn: „Angaben zur Person des Interessenten"
+    // ist dazugekommen (v0.528).
+    ok('sie hat elf Paragraphen', vorlage.sections.length === 11, String(vorlage.sections.length));
     ok('der Gerichtsstand ist Nürnberg', vorlage.court_venue === 'Nürnberg', vorlage.court_venue);
     ok('die Beratung ist die Phalanx GmbH in Erlangen',
       vorlage.advisor.name === 'Phalanx GmbH' && /Erlangen/.test(vorlage.advisor.city), JSON.stringify(vorlage.advisor));
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Fassung 3 (v0.528): sechs Lücken, die der Fall einer Unterzeichnerin
+  // gezeigt hat, die bei einem Marktteilnehmer angestellt war. Geprüft wird
+  // jede einzeln, in beiden Sprachen, weil eine Klausel, die nur deutsch
+  // existiert, im Vertrag eine stille Lücke wäre.
+  // ───────────────────────────────────────────────────────────────────────────
+  console.log('\n══ Was Fassung 3 schliesst ══');
+  {
+    const de = JSON.stringify(vorlage.sections.map((s) => [s.title, s.paragraphs, s.bullets]));
+    const en = JSON.stringify(vorlage.sections.map((s) => [s.title_en, s.paragraphs_en, s.bullets_en]));
+
+    const person = vorlage.sections[1];
+    ok('der Paragraph zur Person steht an zweiter Stelle',
+      person.title === 'Angaben zur Person des Interessenten', person.title);
+    ok('er fragt nach dem Arbeitgeber und nach Verflechtungen',
+      /Arbeitgeber/.test(person.paragraphs[1]) && /Wettbewerber, Kunde, Lieferant/.test(person.paragraphs[1]));
+    ok('auch englisch', /employer/.test(person.paragraphs_en[1]) && /competitor, customer, supplier/.test(person.paragraphs_en[1]));
+    ok('und er hängt eine Folge daran, nicht nur eine Pflicht',
+      /unrichtig oder unvollständig/.test(person.paragraphs[2]) && /sofort/.test(person.paragraphs[2]), person.paragraphs[2]);
+    ok('der Verweis zeigt auf Rückgabe und Vernichtung',
+      vorlage.sections[7].title === 'Rückgabe und Vernichtung' && /§ 8 \(Rückgabe und Vernichtung\)/.test(person.paragraphs[2]),
+      `${vorlage.sections[7].title} | ${person.paragraphs[2].slice(-90)}`);
+
+    ok('Empfänger werden auf Verlangen benannt', /benennt der Interessent die Empfänger in Textform/.test(de));
+    ok('auch englisch', /shall name the Recipients in text form/.test(en));
+
+    ok('keine Eingabe in Systeme künstlicher Intelligenz', /Systeme künstlicher Intelligenz/.test(de));
+    ok('auch englisch', /artificial intelligence systems/.test(en));
+    ok('mit der Ausnahme für verpflichtete Anbieter', /nicht zum Training seiner Modelle verwendet/.test(de));
+
+    ok('die Haftung schliesst grobe Fahrlässigkeit nicht mehr aus',
+      /Vorsatz oder grobe Fahrlässigkeit/.test(de) && !/soweit nicht Vorsatz vorliegt/.test(de));
+    ok('auch englisch', /intent or gross negligence/.test(en));
+
+    ok('die Vernichtung wird unaufgefordert bestätigt',
+      /innerhalb derselben Frist unaufgefordert in Textform bestätigen/.test(de)
+      && !/auf Verlangen in Textform bestätigen/.test(de));
+    ok('auch englisch', /within the same period without being asked/.test(en));
+
+    const dritte = vorlage.sections[9];
+    ok('die Vertragsstrafe steht in der Überschrift',
+      /Vertragsstrafe/.test(dritte.title) && /Contractual Penalty/.test(dritte.title_en), dritte.title);
+    ok('sie bestimmt die Höhe nach billigem Ermessen, nicht fest',
+      /nach billigem Ermessen bestimmt/.test(dritte.paragraphs[2]) && !/Euro|EUR|€/.test(dritte.paragraphs[2]),
+      dritte.paragraphs[2]);
+    ok('und bleibt gerichtlich überprüfbar', /vom zuständigen Gericht überprüft werden kann/.test(dritte.paragraphs[2]));
+    ok('auch englisch', /reasonable discretion/.test(dritte.paragraphs_en[2]) && /competent court/.test(dritte.paragraphs_en[2]));
+    ok('die Verweise treffen die richtigen Paragraphen',
+      vorlage.sections[0].title === 'Vertrauliche Informationen'
+      && vorlage.sections[3].title === 'Verwendung und Weitergabe'
+      && vorlage.sections[5].title === 'Ansprechpartner, Direktansprache und Abwerbeverbot'
+      && /gegen § 1, § 4 oder § 6/.test(dritte.paragraphs[2]),
+      `${vorlage.sections[0].title} | ${vorlage.sections[3].title} | ${vorlage.sections[5].title}`);
   }
 
   console.log('\n══ Die Vorlage ist eingespielt und aktiv ══');
@@ -52,6 +109,16 @@ const { hochfahren, zaehler } = require('./lauf');
     ok('sie trägt die englische Präambel in der Datenbank', !!(aktiv && aktiv.preamble_en));
     const alte = await db.all('SELECT version, is_active FROM nda_templates WHERE version < ?', [vorlage.version]);
     ok('ältere Vorlagen sind inaktiv', alte.every((r) => Number(r.is_active) === 0), JSON.stringify(alte));
+
+    // Unterschriebenes bleibt unberührt. Die alte Fassung wird deshalb nicht
+    // gelöscht, sondern nur inaktiv gesetzt: Wer nach ihr unterzeichnet hat,
+    // ist an sie gebunden, und der Nachweis muss nachlesbar bleiben.
+    ok('die vorige Fassung steht noch da', alte.some((r) => Number(r.version) === vorlage.version - 1),
+      JSON.stringify(alte.map((r) => r.version)));
+    const wanderung = require('fs').readFileSync(
+      `${__dirname}/../../db/migrations/20260901002800_nda_vorlage_fassung3.js`, 'utf8');
+    ok('die Wanderung rührt keine Unterschrift an',
+      !/nda_requests|\bndas\b/.test(wanderung.replace(/\/\/.*$/gm, '')));
   }
 
   console.log('\n══ Die Fassung, gefüllt auf Person und Mandat ══');

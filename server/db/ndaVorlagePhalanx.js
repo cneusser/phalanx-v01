@@ -14,6 +14,24 @@
 //   {{buyer_representative}}    vertretungsberechtigte Person
 //   {{court_venue}}             Gerichtsstand
 //
+// Fassung 3 (v0.528) schliesst sechs Lücken, die der Fall einer Unterzeichnerin
+// gezeigt hat, die bei einem Marktteilnehmer angestellt war:
+//
+//   · § 2 neu: Angaben zur Person, Arbeitgeber und Verflechtungen. Die alte
+//     Fassung fragte danach nirgends, deshalb verletzte niemand etwas, der
+//     schwieg. Daran hing der ganze Vorgang.
+//   · § 4 Absatz 2: Empfänger werden auf Verlangen benannt.
+//   · § 4 Absatz 4 neu: keine Eingabe in Systeme künstlicher Intelligenz.
+//   · § 7 Absatz 1: auch grobe Fahrlässigkeit, weil ihr Ausschluss in
+//     vorformulierten Bedingungen regelmässig unwirksam ist und eine
+//     unwirksame Klausel gar nicht schützt.
+//   · § 8: die Bestätigung der Vernichtung wird unaufgefordert geschuldet.
+//   · § 10 Absatz 3 neu: Vertragsstrafe nach billigem Ermessen. Ohne sie
+//     müsste ein bezifferbarer unmittelbarer Schaden nachgewiesen werden, was
+//     bei Vertraulichkeit fast nie gelingt. Die Höhe bleibt offen und
+//     gerichtlich überprüfbar, weil eine feste Summe in vorformulierten
+//     Bedingungen das grössere Risiko wäre.
+//
 // Die bisherige Vorlage (defaultNdaTemplate.js) bleibt liegen, aber inaktiv.
 // Bereits unterzeichnete Vereinbarungen behalten ihren Text und ihren
 // Fingerabdruck; was unterschrieben wurde, wird nicht nachträglich umgeschrieben.
@@ -27,7 +45,7 @@
 
 module.exports = {
   name: 'Vertraulichkeitsvereinbarung Phalanx (DE/EN)',
-  version: 2,
+  version: 3,
   court_venue: 'Nürnberg',
   advisor: {
     name: 'Phalanx GmbH',
@@ -79,6 +97,22 @@ module.exports = {
       ],
     },
     {
+      // Neu in Fassung 3. Der Paragraph steht bewusst vorn: Wer der
+      // Vertragspartner ist, gehört an den Anfang, nicht in den Anhang.
+      title: 'Angaben zur Person des Interessenten',
+      title_en: 'Information on the Prospective Buyer',
+      paragraphs: [
+        '(1) Der Interessent versichert, dass seine Angaben zu Person, Firma, vertretungsberechtigter Person und beruflicher Tätigkeit vollständig und richtig sind. Handelt er für ein Unternehmen, benennt er dieses; handelt er ausschließlich im eigenen Namen, erklärt er dies.',
+        '(2) Vor der Überlassung Vertraulicher Informationen teilt der Interessent Phalanx in Textform mit, ob er selbst, sein Arbeitgeber oder eine Person, für die er handelt, Wettbewerber, Kunde, Lieferant oder Finanzierungspartner des Zielunternehmens ist oder an einem solchen beteiligt ist. Änderungen während der Gespräche teilt er unverzüglich mit.',
+        '(3) Phalanx kann den Zugang zu Vertraulichen Informationen jederzeit ohne Angabe von Gründen beenden. Sind Angaben nach Absatz 1 oder 2 unrichtig oder unvollständig, gelten die Pflichten aus § 8 (Rückgabe und Vernichtung) sofort; weitere Ansprüche bleiben unberührt.',
+      ],
+      paragraphs_en: [
+        '(1) The Prospective Buyer warrants that its information on its identity, company, authorised representative and professional activity is complete and correct. If it acts for a company, it shall name that company; if it acts exclusively in its own name, it shall state so.',
+        '(2) Before Confidential Information is disclosed, the Prospective Buyer shall notify Phalanx in text form whether it, its employer or any person on whose behalf it acts is, or holds an interest in, a competitor, customer, supplier or financing partner of the Target. It shall notify any change during the discussions without delay.',
+        '(3) Phalanx may terminate access to Confidential Information at any time without stating reasons. If information under paragraph 1 or 2 is incorrect or incomplete, the obligations under § 8 (Return and Destruction) apply immediately; further claims remain unaffected.',
+      ],
+    },
+    {
       title: 'Ausnahmen',
       title_en: 'Exceptions',
       paragraphs: ['Die Pflichten aus dieser Vereinbarung gelten nicht für Informationen, die nachweislich'],
@@ -101,13 +135,15 @@ module.exports = {
       title_en: 'Use and Disclosure',
       paragraphs: [
         '(1) Der Interessent wird die Vertraulichen Informationen streng vertraulich behandeln und ausschließlich zur Prüfung des Projekts verwenden. Er schützt sie mit mindestens derselben Sorgfalt, die er für eigene vertrauliche Informationen anwendet, jedenfalls aber mit angemessener Sorgfalt.',
-        '(2) Der Interessent darf Vertrauliche Informationen nur an solche Organmitglieder, Mitarbeiter, Gesellschafter, Investitionskomitees, verbundene Unternehmen, finanzierende Banken sowie beruflich zur Verschwiegenheit verpflichtete Berater weitergeben, die sie für das Projekt benötigen (nachfolgend „Empfänger"). Der Interessent wird die Empfänger vorab auf die Vertraulichkeit hinweisen und sie zur Einhaltung von Pflichten verpflichten, die dieser Vereinbarung mindestens gleichwertig sind. Der Interessent haftet für Verstöße seiner Empfänger wie für eigene Verstöße.',
+        '(2) Der Interessent darf Vertrauliche Informationen nur an solche Organmitglieder, Mitarbeiter, Gesellschafter, Investitionskomitees, verbundene Unternehmen, finanzierende Banken sowie beruflich zur Verschwiegenheit verpflichtete Berater weitergeben, die sie für das Projekt benötigen (nachfolgend „Empfänger"). Der Interessent wird die Empfänger vorab auf die Vertraulichkeit hinweisen und sie zur Einhaltung von Pflichten verpflichten, die dieser Vereinbarung mindestens gleichwertig sind. Der Interessent haftet für Verstöße seiner Empfänger wie für eigene Verstöße. Auf Verlangen von Phalanx benennt der Interessent die Empfänger in Textform.',
         '(3) Kopien und Auszüge darf der Interessent nur anfertigen, soweit dies für die Prüfung des Projekts erforderlich ist. Ein Nachbau, eine Zerlegung, ein Rückentwickeln (Reverse Engineering) oder eine sonstige Nutzung der Vertraulichen Informationen zur Entwicklung eigener Produkte oder Verfahren ist untersagt.',
+        '(4) Eine Eingabe Vertraulicher Informationen in Systeme künstlicher Intelligenz oder sonstige Dienste Dritter ist nur zulässig, wenn der Anbieter zur Vertraulichkeit verpflichtet ist und die eingegebenen Daten nicht zum Training seiner Modelle verwendet.',
       ],
       paragraphs_en: [
         '(1) The Prospective Buyer shall keep the Confidential Information strictly confidential and use it solely for evaluating the Project. It shall protect it with at least the same degree of care it applies to its own confidential information, but in any event with reasonable care.',
-        '(2) The Prospective Buyer may disclose Confidential Information only to those of its board members, employees, shareholders, investment committees, affiliates, financing banks and professional advisors bound by professional secrecy who need it for the Project (hereinafter "Recipients"). The Prospective Buyer shall inform the Recipients of the confidential nature in advance and bind them to obligations at least equivalent to this Agreement. The Prospective Buyer shall be liable for any breach by its Recipients as for its own breach.',
+        '(2) The Prospective Buyer may disclose Confidential Information only to those of its board members, employees, shareholders, investment committees, affiliates, financing banks and professional advisors bound by professional secrecy who need it for the Project (hereinafter "Recipients"). The Prospective Buyer shall inform the Recipients of the confidential nature in advance and bind them to obligations at least equivalent to this Agreement. The Prospective Buyer shall be liable for any breach by its Recipients as for its own breach. Upon request by Phalanx, the Prospective Buyer shall name the Recipients in text form.',
         '(3) The Prospective Buyer may make copies and extracts only to the extent necessary for evaluating the Project. Replicating, disassembling, reverse engineering or otherwise using the Confidential Information to develop its own products or processes is prohibited.',
+        '(4) Entering Confidential Information into artificial intelligence systems or other third-party services is permitted only if the provider is bound to confidentiality and does not use the data entered to train its models.',
       ],
     },
     {
@@ -136,12 +172,12 @@ module.exports = {
       title: 'Keine Gewährleistung, keine Rechtseinräumung, keine Abschlusspflicht',
       title_en: 'No Warranty, No Licence, No Obligation to Transact',
       paragraphs: [
-        '(1) Phalanx, der Verkäufer und das Zielunternehmen übernehmen keine Gewähr und keine Haftung für die Richtigkeit und Vollständigkeit der Vertraulichen Informationen, soweit nicht Vorsatz vorliegt. Eine Haftung kann sich nur aus einem gesondert abgeschlossenen, endgültigen Vertrag ergeben.',
+        '(1) Phalanx, der Verkäufer und das Zielunternehmen übernehmen keine Gewähr und keine Haftung für die Richtigkeit und Vollständigkeit der Vertraulichen Informationen, soweit nicht Vorsatz oder grobe Fahrlässigkeit vorliegt. Eine Haftung kann sich nur aus einem gesondert abgeschlossenen, endgültigen Vertrag ergeben.',
         '(2) Mit dieser Vereinbarung oder der Überlassung Vertraulicher Informationen werden keine Lizenzen, Schutzrechte oder sonstigen Rechte an den Vertraulichen Informationen eingeräumt.',
         '(3) Diese Vereinbarung begründet keine Pflicht, Verhandlungen aufzunehmen, fortzuführen oder eine Transaktion abzuschließen. Phalanx und der Verkäufer können den Prozess jederzeit ohne Angabe von Gründen ändern oder beenden.',
       ],
       paragraphs_en: [
-        '(1) Phalanx, the Seller and the Target give no warranty and assume no liability for the accuracy or completeness of the Confidential Information, except in cases of intent. Any liability may only arise from a separately concluded definitive agreement.',
+        '(1) Phalanx, the Seller and the Target give no warranty and assume no liability for the accuracy or completeness of the Confidential Information, except in cases of intent or gross negligence. Any liability may only arise from a separately concluded definitive agreement.',
         '(2) Neither this Agreement nor the disclosure of Confidential Information grants any licence, intellectual property right or other right to the Confidential Information.',
         '(3) This Agreement does not create any obligation to commence or continue negotiations or to conclude a transaction. Phalanx and the Seller may change or terminate the process at any time without stating reasons.',
       ],
@@ -150,10 +186,10 @@ module.exports = {
       title: 'Rückgabe und Vernichtung',
       title_en: 'Return and Destruction',
       paragraphs: [
-        'Auf Aufforderung von Phalanx in Textform, spätestens jedoch bei Beendigung der Gespräche, wird der Interessent alle Vertraulichen Informationen einschließlich Kopien innerhalb von vierzehn (14) Tagen zurückgeben oder vernichten beziehungsweise löschen und dies auf Verlangen in Textform bestätigen. Ausgenommen sind Unterlagen, die aufgrund gesetzlicher Aufbewahrungspflichten aufbewahrt werden müssen, sowie Daten in automatisierten Sicherungskopien, die nicht mit vertretbarem Aufwand gelöscht werden können. Für diese gelten die Pflichten aus dieser Vereinbarung fort.',
+        'Auf Aufforderung von Phalanx in Textform, spätestens jedoch bei Beendigung der Gespräche, wird der Interessent alle Vertraulichen Informationen einschließlich Kopien innerhalb von vierzehn (14) Tagen zurückgeben oder vernichten beziehungsweise löschen und dies innerhalb derselben Frist unaufgefordert in Textform bestätigen. Ausgenommen sind Unterlagen, die aufgrund gesetzlicher Aufbewahrungspflichten aufbewahrt werden müssen, sowie Daten in automatisierten Sicherungskopien, die nicht mit vertretbarem Aufwand gelöscht werden können. Für diese gelten die Pflichten aus dieser Vereinbarung fort.',
       ],
       paragraphs_en: [
-        'Upon request by Phalanx in text form, and at the latest upon termination of discussions, the Prospective Buyer shall return or destroy or delete all Confidential Information including copies within fourteen (14) days and confirm this in text form upon request. Excluded are documents that must be retained under statutory retention obligations and data in automated backups that cannot be deleted with reasonable effort. The obligations under this Agreement continue to apply to them.',
+        'Upon request by Phalanx in text form, and at the latest upon termination of discussions, the Prospective Buyer shall return or destroy or delete all Confidential Information including copies within fourteen (14) days and confirm this in text form within the same period without being asked. Excluded are documents that must be retained under statutory retention obligations and data in automated backups that cannot be deleted with reasonable effort. The obligations under this Agreement continue to apply to them.',
       ],
     },
     {
@@ -167,15 +203,17 @@ module.exports = {
       ],
     },
     {
-      title: 'Vertrag zugunsten Dritter, Unterlassung',
-      title_en: 'Third-Party Beneficiaries, Injunctive Relief',
+      title: 'Vertrag zugunsten Dritter, Unterlassung, Vertragsstrafe',
+      title_en: 'Third-Party Beneficiaries, Injunctive Relief, Contractual Penalty',
       paragraphs: [
         '(1) Diese Vereinbarung wird auch zugunsten des Verkäufers und des Zielunternehmens geschlossen (§ 328 BGB). Beide sind berechtigt, die Einhaltung der Pflichten des Interessenten selbst geltend zu machen.',
         '(2) Dem Interessenten ist bewusst, dass ein Verstoß gegen diese Vereinbarung einen erheblichen und schwer wiedergutzumachenden Schaden verursachen kann. Phalanx, der Verkäufer und das Zielunternehmen können daher neben Schadensersatz auch Unterlassung verlangen und einstweiligen Rechtsschutz in Anspruch nehmen.',
+        '(3) Für jeden Fall eines schuldhaften Verstoßes gegen § 1, § 4 oder § 6 verspricht der Interessent eine Vertragsstrafe, deren Höhe Phalanx nach billigem Ermessen bestimmt und deren Angemessenheit im Streitfall vom zuständigen Gericht überprüft werden kann. Die Geltendmachung eines weitergehenden Schadens bleibt unberührt.',
       ],
       paragraphs_en: [
         '(1) This Agreement is also concluded for the benefit of the Seller and the Target (Section 328 German Civil Code). Both are entitled to enforce the obligations of the Prospective Buyer directly.',
         '(2) The Prospective Buyer acknowledges that a breach of this Agreement may cause substantial and irreparable harm. Phalanx, the Seller and the Target may therefore, in addition to damages, claim injunctive relief and seek interim legal protection.',
+        '(3) For each case of a culpable breach of § 1, § 4 or § 6, the Prospective Buyer promises a contractual penalty, the amount of which shall be determined by Phalanx at its reasonable discretion and the appropriateness of which may be reviewed by the competent court in the event of a dispute. The right to claim further damages remains unaffected.',
       ],
     },
     {
