@@ -223,6 +223,29 @@ const { hochfahren, zaehler } = require('./lauf');
       ok('4.10 und die vertrauliche Liste liegt nicht darin', !/Personalliste/.test(zip.text), 'Dateiname im Archiv gefunden');
     }
 
+    // ── Der Befund aus dem Betrieb (v0.529) ────────────────────────────────
+    // Auf der obersten Ebene stand „74 Dokumente für Sie freigegeben" und
+    // direkt darunter „Keine freigegebenen Dateien zum Herunterladen." Weder
+    // „Alles herunterladen" noch eine Auswahl von Ordnern lieferte etwas. Der
+    // Ordner für sich ging, deshalb fiel es lange nicht auf.
+    const allesZip = await ruf(`/api/safe/${pid}/zip`, { token: tRaum, methode: 'POST', koerper: {} });
+    ok('4.10b der ganze Datenraum lässt sich ziehen', allesZip.status === 200,
+      `${allesZip.status} ${(allesZip.text || '').slice(0, 120)}`);
+    if (allesZip.status === 200) {
+      ok('4.10c und die vertrauliche Liste liegt auch dort nicht darin',
+        !/Personalliste/.test(allesZip.text), 'Dateiname im Archiv gefunden');
+    }
+
+    const auswahlZip = await ruf(`/api/safe/${pid}/zip`, {
+      token: tRaum, methode: 'POST', koerper: { ids: [ordner] },
+    });
+    ok('4.10d eine Auswahl von Ordnern ebenfalls', auswahlZip.status === 200,
+      `${auswahlZip.status} ${(auswahlZip.text || '').slice(0, 120)}`);
+    if (auswahlZip.status === 200) {
+      ok('4.10e und auch darin nicht die vertrauliche Liste',
+        !/Personalliste/.test(auswahlZip.text), 'Dateiname im Archiv gefunden');
+    }
+
     // Ein erfolgreicher Abruf ueber den Datenraum, damit das Zugriffsprotokoll
     // etwas zu schreiben hat. Die Abrufe oben liefen ueber die Unterlagen und
     // landen im Pruefpfad, nicht im Datenraum-Protokoll.

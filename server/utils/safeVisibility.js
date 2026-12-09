@@ -123,13 +123,31 @@ function sichtbareItems(items, bewertung) {
     });
 }
 
-/** Alle Dateien unterhalb eines Ordners, die tatsächlich geladen werden dürfen. */
+/**
+ * Alle Dateien unterhalb eines Ordners, die tatsächlich geladen werden dürfen.
+ *
+ * `ordnerId === null` heisst: ab der Wurzel, also der ganze sichtbare Bestand.
+ *
+ * Das war bis v0.529 kaputt und ist im Betrieb aufgefallen: „74 Dokumente für
+ * Sie freigegeben", darunter „Keine freigegebenen Dateien zum Herunterladen."
+ * Die Wurzel ist kein Eintrag im Baum, sondern die Menge aller Objekte ohne
+ * Elternteil. Sie wurde aber wie eine Kennung behandelt, und aus null wurde
+ * dabei die Null. Zu der gibt es keine Bewertung, also kam nichts zurück. Weil
+ * die Auswahl im Datenraum gegen dieselbe Liste geprüft wird, war damit nicht
+ * nur „Alles herunterladen" leer, sondern auch jede Auswahl.
+ *
+ * Wichtig bleibt die Unterscheidung zwischen „ab der Wurzel" und „Kennung
+ * fehlt": Ein versehentlich fehlender Wert darf nicht den ganzen Bestand
+ * ausliefern. Deshalb zählt allein null, und eine unbekannte Kennung liefert
+ * weiterhin nichts.
+ */
 function ladbareDateienUnter(items, bewertung, ordnerId) {
   const proId = new Map(items.map((i) => [Number(i.id), i]));
   const kinder = new Map();
+  const wurzeln = [];
   for (const i of items) {
     const p = i.parent_id == null ? null : Number(i.parent_id);
-    if (p == null) continue;
+    if (p == null || !proId.has(p)) { wurzeln.push(Number(i.id)); continue; }
     if (!kinder.has(p)) kinder.set(p, []);
     kinder.get(p).push(Number(i.id));
   }
@@ -144,7 +162,8 @@ function ladbareDateienUnter(items, bewertung, ordnerId) {
     }
     for (const k of (kinder.get(id) || [])) lauf(k);
   };
-  lauf(Number(ordnerId));
+  if (ordnerId == null) for (const w of wurzeln) lauf(w);
+  else lauf(Number(ordnerId));
   return raus;
 }
 

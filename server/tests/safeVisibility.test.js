@@ -3,7 +3,7 @@
 const { bewerteBaum, sichtbareItems, ladbareDateienUnter, giltFuer } = require('../utils/safeVisibility');
 
 let fail = 0;
-const ok = (n, c) => { console.log((c ? '✓' : '✗ FEHLER') + ' ' + n); if (!c) fail++; };
+const ok = (n, c, zusatz) => { console.log((c ? "✓" : "✗ FEHLER") + " " + n + (zusatz && !c ? "  [" + zusatz + "]" : "")); if (!c) fail++; };
 
 // Baum:
 //  1 Finanzen (offen)
@@ -99,6 +99,36 @@ const KAEUFER = { userId: 42, buyerType: 'financial', groupIds: [9] };
   ok('offener Ordner liefert seine Datei', JSON.stringify(alleDateien) === JSON.stringify([2]));
   const ausGesperrt = ladbareDateienUnter(ITEMS, b, 3);
   ok('gesperrter Ordner liefert nichts', ausGesperrt.length === 0);
+}
+
+// ── Die Wurzel ist auch ein Ordner (v0.529) ─────────────────────────────────
+//
+// Der Befund aus dem Betrieb: „74 Dokumente für Sie freigegeben", und darunter
+// „Keine freigegebenen Dateien zum Herunterladen." Die Ursache lag hier: Für
+// die Wurzel kam nichts zurück, weil es keinen Eintrag mit der Kennung der
+// Wurzel gibt. Damit war „Alles herunterladen" leer, und weil die Auswahl
+// gegen dieselbe Liste geprüft wird, war auch jede Auswahl leer.
+//
+// Die Wurzel ist kein Objekt im Baum, sondern die Menge aller Objekte ohne
+// Elternteil. Genau das wird hier festgehalten.
+{
+  const b = bewerteBaum({ items: ITEMS, grants: [], ...KAEUFER });
+  const ausWurzel = ladbareDateienUnter(ITEMS, b, null).map((i) => i.id).sort();
+  ok('ab der Wurzel kommt alles Offene: 2 und 7',
+    JSON.stringify(ausWurzel) === JSON.stringify([2, 7]), JSON.stringify(ausWurzel));
+  ok('und nichts aus dem gesperrten Zweig',
+    !ausWurzel.includes(4) && !ausWurzel.includes(6), JSON.stringify(ausWurzel));
+
+  // Mit Freigabe auf den vertraulichen Ordner muss die Wurzel ihn mitnehmen.
+  const frei = bewerteBaum({ items: ITEMS, grants: [{ item_id: 3, subject_type: 'user', subject_ref: 42, level: 'download' }], ...KAEUFER });
+  const mitFrei = ladbareDateienUnter(ITEMS, frei, null).map((i) => i.id).sort();
+  ok('mit Freigabe kommen 2, 4, 6 und 7',
+    JSON.stringify(mitFrei) === JSON.stringify([2, 4, 6, 7]), JSON.stringify(mitFrei));
+
+  // Undefiniert ist nicht dasselbe wie die Wurzel: Ein fehlender Wert darf
+  // nicht versehentlich den ganzen Bestand ausliefern.
+  ok('eine unbekannte Kennung liefert weiterhin nichts',
+    ladbareDateienUnter(ITEMS, b, 999).length === 0);
 }
 
 // ── giltFuer ────────────────────────────────────────────────────────────────
