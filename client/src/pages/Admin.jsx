@@ -18,6 +18,7 @@ import TaskBoard from '../components/TaskBoard';
 import MailOutbox from '../components/MailOutbox';
 import RoleMatrix from '../components/RoleMatrix';
 import QaErfassen from '../components/QaErfassen';
+import { fuerLeiste, versteckte, alleSchluessel, beschriftungen, titelZu, bereichZu, istVersteckt } from './admin/bereiche.mjs';
 
 // Auswahllisten je Formularfeld (statt Freitext), abhängig vom Mandatstyp
 const fieldOptions = (key, mandateType) => {
@@ -137,7 +138,7 @@ function KontoAbgleich({ C, show }) {
     if (!window.confirm(`Konto „${name}" mit diesem Kontakt verknüpfen?\n\nDanach lässt sich der Datenraum für diese Person freigeben. Die Verknüpfung können Sie in der Kontaktakte wieder lösen.`)) return;
     try {
       await api.put(`/crm/contacts/${kontaktId}/account`, { user_id: kontoId });
-      show('Konto verknüpft ✓');
+      show('Konto verknüpft');
       await pruefen();
     } catch (e) { show('Fehler: ' + e.message, 'error'); }
   }
@@ -229,7 +230,14 @@ export default function Admin() {
   const [qaOpts, setQaOpts] = useState({});   // je Frage: { notify, is_public }
   const [contactSearch, setContactSearch] = useState('');
   const [drawerContact, setDrawerContact] = useState(null);
-  const [activeTab, setActiveTab] = useState('overview');
+  // v0.530: Der Reiter steht in der Adresse. Damit lässt sich eine Ansicht
+  // verlinken, sie überlebt das Neuladen, und die versteckten Ansichten
+  // bleiben erreichbar, auch wenn sie nicht in der Leiste stehen.
+  const [activeTab, setActiveTab] = useState(() => {
+    const ausAdresse = new URLSearchParams(window.location.search).get('tab');
+    return ausAdresse && alleSchluessel().includes(ausAdresse) ? ausAdresse : 'overview';
+  });
+  const [weitereOffen, setWeitereOffen] = useState(false);
   // v0.503: Auswertung, welche Reiter benutzt werden.
   const [nutzung, setNutzung] = useState(null);
   // v0.506: Wer hat Zugang, ohne dass ein Nachweis vorliegt?
@@ -500,7 +508,7 @@ export default function Admin() {
     }
     try {
       await api.put(`/admin/projects/${project.id}/deal-status`, { deal_status: toStatus });
-      showMsg(`${project.codename}: ${DEAL_STATUS_LABELS[toStatus]} ✓`);
+      showMsg(`${project.codename}: ${DEAL_STATUS_LABELS[toStatus]}`);
       loadAll();
     } catch (e) { showMsg(e.message, 'error'); }
   }
@@ -568,7 +576,7 @@ export default function Admin() {
     if (typed !== p.codename) { showMsg('Abgebrochen, Codename stimmte nicht überein.', 'error'); return; }
     try {
       const r = await api.delete(`/admin/projects/${p.id}`);
-      showMsg(r.message || 'Mandat endgültig gelöscht ✓');
+      showMsg(r.message || 'Mandat endgültig gelöscht');
       loadAll();
     } catch (e) { showMsg(e.message, 'error'); }
   }
@@ -577,7 +585,7 @@ export default function Admin() {
     if (!confirm(`DSGVO-Löschung für ${email}?\n\nAlle personenbezogenen Daten, Interessen, NDA-Anfragen und signierten NDA-PDFs werden endgültig gelöscht. Vorgänge in den Protokollen werden pseudonymisiert.\n\nDies kann NICHT rückgängig gemacht werden.`)) return;
     try {
       await api.delete(`/admin/users/${id}`);
-      showMsg('Nutzer DSGVO-konform gelöscht ✓');
+      showMsg('Nutzer DSGVO-konform gelöscht');
       setUserDetail(null);
       loadAll();
     } catch (e) { showMsg(e.message, 'error'); }
@@ -621,7 +629,7 @@ export default function Admin() {
     }
     try {
       await api.post(`/admin/projects/${id}/moderate`, { action, note });
-      showMsg(action === 'approve' ? 'Inserat freigegeben ✓' : 'Inserat zurückgewiesen');
+      showMsg(action === 'approve' ? 'Inserat freigegeben' : 'Inserat zurückgewiesen');
       loadAll();
     } catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
   }
@@ -745,7 +753,7 @@ export default function Admin() {
   async function changeRole(u, role) {
     if (role === u.role) return;
     if (!confirm(`Rolle von ${u.first_name} ${u.last_name} ändern?\n\nDie Rechte je Rolle sehen Sie im Tab „Rollen & Rechte".`)) return;
-    try { await api.put(`/admin/users/${u.id}/role`, { role }); showMsg('Rolle geändert ✓'); loadAll(); }
+    try { await api.put(`/admin/users/${u.id}/role`, { role }); showMsg('Rolle geändert'); loadAll(); }
     catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
   }
 
@@ -788,7 +796,7 @@ export default function Admin() {
     try {
       await api.put(`/admin/questions/${id}/answer`, { answer, notify: o.notify, is_public: o.is_public });
       setAnswers(a => ({ ...a, [id]: '' }));
-      showMsg(o.notify ? 'Antwort gespeichert und per E-Mail versendet ✓' : 'Antwort gespeichert ✓');
+      showMsg(o.notify ? 'Antwort gespeichert und per E-Mail versendet' : 'Antwort gespeichert');
       loadQuestions(); loadAll();
     } catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
   }
@@ -796,7 +804,7 @@ export default function Admin() {
   async function toggleQaPublic(id, isPublic) {
     try {
       await api.put(`/admin/questions/${id}/visibility`, { is_public: isPublic });
-      showMsg(isPublic ? 'Frage ist jetzt im Mandat für alle Interessenten sichtbar ✓' : 'Frage wieder privat');
+      showMsg(isPublic ? 'Frage ist jetzt im Mandat für alle Interessenten sichtbar' : 'Frage wieder privat');
       loadQuestions();
     } catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
   }
@@ -829,6 +837,13 @@ export default function Admin() {
   useEffect(() => {
     if (!activeTab) return;
     api.post('/admin/nutzung', { bereich: activeTab }).catch(() => {});
+    // v0.530: Der Reiter wandert in die Adresse, ohne einen Eintrag in der
+    // Verlaufsliste zu hinterlassen. Sonst führte der Zurück-Knopf durch alle
+    // besuchten Reiter statt aus dem Verwaltungsbereich heraus.
+    const u = new URL(window.location.href);
+    if (activeTab === 'overview') u.searchParams.delete('tab');
+    else u.searchParams.set('tab', activeTab);
+    window.history.replaceState({}, '', u);
   }, [activeTab]);
 
   useEffect(() => {
@@ -899,7 +914,7 @@ export default function Admin() {
   async function approveUser(id, mitNda = false) {
     try {
       const r = await api.put(`/admin/users/${id}/approve`, mitNda ? { nda_freigeben: true } : {});
-      showMsg((r && r.message) ? `${r.message} ✓` : 'Nutzer freigegeben ✓');
+      showMsg((r && r.message) ? `${r.message}` : 'Nutzer freigegeben');
       loadAll();
     } catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
   }
@@ -946,7 +961,7 @@ export default function Admin() {
 
     try {
       await api.put(`/admin/projects/${id}/publish`, {});
-      showMsg('Projekt veröffentlicht ✓');
+      showMsg('Projekt veröffentlicht');
       loadAll();
     } catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
   }
@@ -969,7 +984,7 @@ export default function Admin() {
       `Bitte nur freigeben, wenn Sie den Investor geprüft haben.`)) return;
     try {
       await api.post(`/admin/projects/${n.project_id}/interests/${n.user_id}/grant-documents`, {});
-      showMsg('Unterlagen freigegeben ✓');
+      showMsg('Unterlagen freigegeben');
       loadAll();
     } catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
   }
@@ -1212,7 +1227,7 @@ export default function Admin() {
   async function saveDocMeta(projectId, docId, patch) {
     try {
       await api.patch(`/documents/${projectId}/${docId}`, patch);
-      showMsg('Dokument aktualisiert ✓');
+      showMsg('Dokument aktualisiert');
       const docs = await api.get(`/documents/${projectId}`);
       setUploadState(s => ({ ...s, existingDocs: docs }));
       setEditDoc(null);
@@ -1225,7 +1240,7 @@ export default function Admin() {
   async function changeDocLevel(projectId, docId, access_level) {
     try {
       await api.patch(`/documents/${projectId}/${docId}`, { access_level });
-      showMsg('Einordnung geändert ✓');
+      showMsg('Einordnung geändert');
       const docs = await api.get(`/documents/${projectId}`);
       setUploadState(s => ({ ...s, existingDocs: docs }));
     } catch (err) {
@@ -1240,7 +1255,7 @@ export default function Admin() {
       const fd = new FormData();
       fd.append('file', file);
       await api.upload(`/documents/${projectId}/${docId}/file`, fd);
-      showMsg('Datei hinterlegt ✓');
+      showMsg('Datei hinterlegt');
       const docs = await api.get(`/documents/${projectId}`);
       setUploadState(s => ({ ...s, existingDocs: docs }));
     } catch (err) {
@@ -1256,34 +1271,14 @@ export default function Admin() {
     </div>
   );
 
-  const tabs = ['overview', 'pipeline', 'projects', 'ndas', 'users', 'succession', 'roles', 'contacts', 'phalanx', 'tasks', 'qa', 'templates', 'mails', 'leads', 'detvals', 'multiples', 'feedback', 'berichte', 'changelog', 'activity', 'audit'];
-  const tabLabels = {
-    overview: 'Übersicht',
-    pipeline: 'Pipeline (CRM)',
-    projects: 'Projekte',
-    ndas:     'NDA-Anfragen',
-    users:    'Nutzer',
-    succession: 'Nachfolge',
-    roles: 'Rollen & Rechte',
-    contacts: 'Kontakte',
-    phalanx: 'Phalanx OS',
-    tasks: 'Wiedervorlagen',
-    qa: 'Q&A',
-    templates: 'Mailvorlagen',
-    mails: 'Mail-Ausgang',
-    leads:    'Bewertungs-Leads',
-    detvals:  'Ausf. Bewertungen',
-    multiples: 'Multiples',
-    feedback: 'Feedback',
-    berichte: 'Berichte',
-    changelog: 'Changelog',
-    activity: 'Aktivitätslog',
-    audit:    'Audit-Trail',
-  };
-  const tabIcons = {
-    activity: Activity,
-    audit:    ClipboardList,
-  };
+  // ── Die Ordnung kommt aus einer Datei (v0.530) ───────────────────────────
+  //
+  // Vorher standen hier einundzwanzig Schlüssel und einundzwanzig
+  // Beschriftungen nebeneinander, und daraus wurde eine Reiterzeile, die nicht
+  // auf den Schirm passte. Jetzt steht beides in pages/admin/bereiche.js, nach
+  // dem Vorbild von PhalanxOS, und diese Seite liest es nur noch.
+  const tabs = alleSchluessel();
+  const tabLabels = beschriftungen();
 
   async function ladeSuchbericht() {
     setBerichtLaeuft(true); setBerichtMsg('');
@@ -1408,12 +1403,82 @@ export default function Admin() {
     'DELETE_DOCUMENT', 'NDA_APPROVED', 'NDA_REJECTED', 'NDA_SIGNED',
   ];
 
+  // ── Seitenleiste statt Reiterzeile (v0.530) ──────────────────────────────
+  //
+  // Links die Bereiche, rechts die Arbeit. Die Leiste bleibt stehen, während
+  // der Inhalt scrollt, und sie nennt immer den Bereich, in dem man gerade
+  // ist. Das ist derselbe Zuschnitt wie in PhalanxOS, mit Absicht.
+  const leiste = fuerLeiste();
+  const aktuellerBereich = bereichZu(activeTab);
+  const LEISTE_BREIT = 212;
+
+  const Leiste = () => (
+    <aside style={{
+      width: LEISTE_BREIT, flexShrink: 0, position: 'sticky', top: '1.5rem',
+      alignSelf: 'flex-start', maxHeight: 'calc(100vh - 3rem)', overflowY: 'auto',
+    }}>
+      {leiste.map((b) => (
+        <div key={b.key} style={{ marginBottom: '1.1rem' }}>
+          <div style={{
+            fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase',
+            color: C.muted, padding: '0 0.6rem', marginBottom: '0.35rem',
+          }}>{b.titel}</div>
+          {b.eintraege.map((e) => {
+            const aktiv = activeTab === e.key;
+            return (
+              <button key={e.key} onClick={() => setActiveTab(e.key)} style={{
+                display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer',
+                border: 'none', borderLeft: `2px solid ${aktiv ? C.navy : 'transparent'}`,
+                background: aktiv ? '#eef2f7' : 'transparent',
+                color: aktiv ? C.navy : C.text, fontWeight: aktiv ? 700 : 400,
+                fontSize: '0.84rem', padding: '0.42rem 0.6rem', borderRadius: '0 5px 5px 0',
+              }}>{e.titel}</button>
+            );
+          })}
+        </div>
+      ))}
+
+      {/* Was in einer Woche nie geöffnet wurde, steht nicht in der Leiste.
+          Verschwunden ist es deshalb nicht: hier und über die Adresse
+          /admin?tab=… bleibt es erreichbar. */}
+      <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: '0.6rem', marginTop: '0.4rem' }}>
+        <button onClick={() => setWeitereOffen((v) => !v)} style={{
+          display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer', border: 'none',
+          background: 'transparent', color: C.muted, fontSize: '0.78rem', padding: '0.35rem 0.6rem',
+        }}>
+          {weitereOffen ? 'Weitere Ansichten ausblenden' : 'Weitere Ansichten'}
+        </button>
+        {weitereOffen && versteckte().map((e) => (
+          <button key={e.key} onClick={() => setActiveTab(e.key)} style={{
+            display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer', border: 'none',
+            background: activeTab === e.key ? '#eef2f7' : 'transparent',
+            color: activeTab === e.key ? C.navy : C.muted,
+            fontWeight: activeTab === e.key ? 700 : 400,
+            fontSize: '0.8rem', padding: '0.35rem 0.6rem 0.35rem 1rem', borderRadius: 5,
+          }}>{e.titel}</button>
+        ))}
+      </div>
+    </aside>
+  );
+
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '2.5rem 1.5rem', background: C.bg, minHeight: '100vh' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+    <div style={{ background: C.bg, minHeight: '100vh', padding: '1.5rem' }}>
+    <div style={{ maxWidth: 1340, margin: '0 auto', display: 'flex', gap: '1.75rem', alignItems: 'flex-start' }}>
+      <Leiste />
+      <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem', gap: '1rem' }}>
         <div>
-          <h1 style={{ fontSize: '1.7rem', fontWeight: 700, color: C.text }}>Admin-Dashboard</h1>
-          <p style={{ color: C.muted, fontSize: '0.875rem' }}>Plattformverwaltung & Transaktionscontrolling</p>
+          {aktuellerBereich && (
+            <div style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: C.muted, marginBottom: '0.25rem' }}>
+              {aktuellerBereich.titel}
+            </div>
+          )}
+          <h1 style={{ fontSize: '1.45rem', fontWeight: 700, color: C.text, letterSpacing: '-0.01em' }}>{titelZu(activeTab)}</h1>
+          {istVersteckt(activeTab) && (
+            <p style={{ color: C.muted, fontSize: '0.78rem', marginTop: '0.2rem' }}>
+              Diese Ansicht steht nicht in der Leiste, weil sie zuletzt nicht gebraucht wurde. Erreichbar bleibt sie über „Weitere Ansichten".
+            </p>
+          )}
           {/* v0.486: Nur auf der Teststufe. Der Knopf setzt die erfundene
               Demowelt neu auf, damit ein Testdurchgang immer vom selben
               Zustand startet. Auf der Produktion fragt der Server gar nicht
@@ -1454,61 +1519,42 @@ export default function Admin() {
         </div>
       )}
 
-      {/* KPIs */}
-      {stats && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1rem' }}>
-          <KPICard label="Aktive Projekte" value={stats.projects.active} sub={`${stats.projects.total} gesamt · ${stats.projects.draft} Entwurf`} icon={Building2} onClick={() => setActiveTab('projects')} />
-          <KPICard label="Registrierte Nutzer" value={stats.users.total} sub={stats.users.pending > 0 ? `⚠️ ${stats.users.pending} ausstehend` : `+${stats.users.this_week} diese Woche`} icon={Users} color={stats.users.pending > 0 ? '#f59e0b' : '#8b5cf6'} onClick={() => setActiveTab('users')} />
-          <KPICard label="NDA-Anfragen" value={stats.ndas.total} sub={`${stats.ndas.requested} offen`} icon={FileText} color="#f59e0b" onClick={() => setActiveTab('ndas')} />
-          <KPICard label="NDA-Freigaben" value={stats.ndas.approved} sub={`${stats.ndas.signed} unterschrieben`} icon={CheckCircle} color="#10b981" onClick={() => setActiveTab('ndas')} />
-        </div>
-      )}
-      {/* Sprint 4: Datenraum-/CRM-KPIs */}
-      {stats && stats.dataroom && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
-          <KPICard label="Datenraum-Zugriffe (7 Tage)" value={stats.dataroom.accesses_7d} sub="Ansichten & Downloads" icon={Eye} color="#0ea5e9" onClick={() => setActiveTab('activity')} />
-          <KPICard label="Offene Wiedervorlagen" value={stats.tasks.open} sub={stats.tasks.due > 0 ? `⚠️ ${stats.tasks.due} überfällig` : 'nichts überfällig'} icon={ClipboardList} color={stats.tasks.due > 0 ? '#ef4444' : '#8b5cf6'} onClick={() => setActiveTab('tasks')} />
-          <KPICard label="Offene Q&A-Fragen" value={stats.qa.open} sub="warten auf Antwort" icon={FileText} color={stats.qa.open > 0 ? '#f59e0b' : '#10b981'} onClick={() => setActiveTab('qa')} />
-          <KPICard label="Pipeline" value={stats.projects.active} sub="Deals im Prozess, Tab Pipeline" icon={Activity} color="#1D4E89" onClick={() => setActiveTab('pipeline')} />
-        </div>
-      )}
-
-      {/* Pending Users Alert */}
-      {stats && stats.users.pending > 0 && (
-        <div
-          onClick={() => setActiveTab('users')}
-          style={{
-            background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 6,
-            padding: '0.75rem 1rem', marginBottom: '1.25rem', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', gap: '0.75rem',
-          }}
-        >
-          <span style={{ fontSize: '1.1rem' }}>⏳</span>
-          <span style={{ fontSize: '0.875rem', color: '#92400e', fontWeight: 600 }}>
-            {stats.users.pending} neue Registrierung{stats.users.pending > 1 ? 'en warten' : ' wartet'} auf Freigabe, jetzt prüfen →
-          </span>
-        </div>
-      )}
-
-      {/* Tabs */}
-      <div style={{ display: 'flex', gap: '0.15rem', borderBottom: `1px solid ${C.border}`, marginBottom: '1.5rem', overflowX: 'auto' }}>
-        {tabs.map(tab => {
-          const Icon = tabIcons[tab];
-          return (
-            <button key={tab} onClick={() => setActiveTab(tab)} style={{
-              padding: '0.6rem 1.1rem', border: 'none', background: 'transparent', cursor: 'pointer',
-              fontWeight: activeTab === tab ? 600 : 400, fontSize: '0.875rem',
-              color: activeTab === tab ? C.navy : C.muted,
-              borderBottom: activeTab === tab ? `2px solid ${C.navy}` : '2px solid transparent',
-              display: 'flex', alignItems: 'center', gap: '0.35rem',
-              whiteSpace: 'nowrap',
+      {/* ── Die Zahlen oben (v0.530) ──────────────────────────────────────
+          Vorher acht farbige Kacheln auf jedem Reiter, mit Warnzeichen und
+          fünf Akzentfarben. Das sah nach Dashboard aus und war keines: Die
+          Zahlen gehören zur Übersicht, nicht über jede andere Ansicht.
+          Jetzt eine ruhige Zeile, eine Schriftfarbe, und nur dort, wo sie
+          hingehört. Was wirklich wartet, steht als Satz darunter, nicht als
+          Warnzeichen in einer Kachel. */}
+      {activeTab === 'overview' && stats && (
+        <div style={{
+          display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
+          border: `1px solid ${C.border}`, borderRadius: 8, background: C.card,
+          marginBottom: '1.25rem', overflow: 'hidden',
+        }}>
+          {[
+            ['Aktive Mandate', stats.projects.active, `${stats.projects.total} gesamt, ${stats.projects.draft} Entwurf`, 'projects'],
+            ['Registrierte Nutzer', stats.users.total, `${stats.users.this_week} neu in dieser Woche`, 'users'],
+            ['Vereinbarungen', stats.ndas.signed, `${stats.ndas.requested} offen, ${stats.ndas.total} angefragt`, 'ndas'],
+            ['Datenraum, 7 Tage', stats.dataroom ? stats.dataroom.accesses_7d : 0, 'Ansichten und Downloads', 'activity'],
+            ['Offene Wiedervorlagen', stats.tasks.open, stats.tasks.due > 0 ? `${stats.tasks.due} überfällig` : 'nichts überfällig', 'tasks'],
+            ['Offene Fragen', stats.qa.open, 'warten auf Antwort', 'qa'],
+            ['Nutzer in Prüfung', stats.users.pending, stats.users.pending > 0 ? 'warten auf Freigabe' : 'nichts offen', 'users'],
+            ['Mandate im Entwurf', stats.projects.draft, 'noch nicht veröffentlicht', 'projects'],
+          ].map(([label, wert, unten, ziel], i) => (
+            <button key={label} onClick={() => setActiveTab(ziel)} style={{
+              textAlign: 'left', cursor: 'pointer', background: 'transparent',
+              border: 'none', borderTop: i > 3 ? `1px solid ${C.border}` : 'none',
+              borderLeft: i % 4 === 0 ? 'none' : `1px solid ${C.border}`,
+              padding: '0.9rem 1rem',
             }}>
-              {Icon && <Icon size={14} />}
-              {tabLabels[tab]}
+              <div style={{ fontSize: '1.5rem', fontWeight: 700, color: C.text, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{wert}</div>
+              <div style={{ fontSize: '0.78rem', color: C.text, fontWeight: 600, marginTop: '0.25rem' }}>{label}</div>
+              <div style={{ fontSize: '0.72rem', color: C.muted }}>{unten}</div>
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Overview */}
       {activeTab === 'overview' && (
@@ -1555,7 +1601,7 @@ export default function Admin() {
                     <span style={{ fontSize: '1.5rem', fontWeight: 800, color: (val > 0 ? color : C.muted) }}>{val ?? '–'}</span>
                     <span style={{ fontSize: '0.7rem', color: C.muted }}>{suffix}</span>
                   </div>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: C.navy }}>{label} →</span>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: C.navy }}>{label}</span>
                 </button>
               ))}
             </div>
@@ -1710,7 +1756,7 @@ export default function Admin() {
                     <td style={{ padding: '0.45rem 0.5rem', textAlign: 'right', color: C.muted }}>{m.age_days} T</td>
                     <td style={{ padding: '0.45rem 0.5rem' }}>
                       {m.stagnating
-                        ? <span style={{ background: '#fef3c7', color: '#92400e', padding: '0.1rem 0.5rem', borderRadius: 20, fontSize: '0.68rem', fontWeight: 700 }}>⚠ stagniert · {m.idle_days} T</span>
+                        ? <span style={{ background: '#fef3c7', color: '#92400e', padding: '0.1rem 0.5rem', borderRadius: 20, fontSize: '0.68rem', fontWeight: 700 }}>Stagniert · {m.idle_days} T</span>
                         : <span style={{ color: '#059669', fontSize: '0.72rem' }}>aktiv · vor {m.idle_days} T</span>}
                     </td>
                   </tr>
@@ -1808,7 +1854,7 @@ export default function Admin() {
         {users.filter(u => !u.is_approved).length > 0 && (
           <div style={{ background: C.card, borderRadius: 6, padding: '1.5rem', border: `1px solid #fcd34d`, marginTop: '1.5rem' }}>
             <h3 style={{ fontWeight: 600, color: '#92400e', marginBottom: '1rem', fontSize: '0.95rem' }}>
-              ⏳ Ausstehende Registrierungen ({users.filter(u => !u.is_approved).length})
+              Ausstehende Registrierungen ({users.filter(u => !u.is_approved).length})
             </h3>
             {users.filter(u => !u.is_approved).map(u => (
               <div key={u.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.6rem 0', borderBottom: `1px solid ${C.border}` }}>
@@ -1818,13 +1864,13 @@ export default function Admin() {
                 </div>
                 <div style={{ display: 'flex', gap: '0.4rem' }}>
                   <button onClick={() => approveUser(u.id)} style={{ background: '#d1fae5', color: '#065f46', border: 'none', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
-                    ✓ Freigeben
+                    Freigeben
                   </button>
                   {u.nda_offen > 0 && (
                     <button onClick={() => approveUser(u.id, true)}
                       title={`Zugang freigeben und die Vereinbarung für ${u.nda_offen_mandate || 'das Mandat'} zur Unterschrift freigeben`}
                       style={{ background: '#e0e7ff', color: '#3730a3', border: '1px solid #c7d2fe', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
-                      ✓ Freigeben und NDA ({u.nda_offen_mandate || u.nda_offen})
+                      Freigeben und NDA ({u.nda_offen_mandate || u.nda_offen})
                     </button>
                   )}
                   <button onClick={() => deactivateUser(u.id)} style={{ background: '#fee2e2', color: '#991b1b', border: 'none', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
@@ -1928,11 +1974,11 @@ export default function Admin() {
                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                       {p.status !== 'active' ? (
                         <button onClick={() => publishProject(p.id)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#d1fae5', color: '#065f46', border: 'none', padding: '0.3rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
-                          ✓ Veröffentlichen
+                          Veröffentlichen
                         </button>
                       ) : (
                         <button onClick={() => unpublishProject(p.id)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#fef3c7', color: '#92400e', border: 'none', padding: '0.3rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
-                          ↩ Entwurf
+                          Zurück in den Entwurf
                         </button>
                       )}
                       <Link to={`/projekte/${p.id}`} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: C.bg, color: C.navy, padding: '0.3rem 0.6rem', borderRadius: 5, fontSize: '0.72rem', fontWeight: 600, textDecoration: 'none', border: `1px solid ${C.border}` }}>
@@ -1948,10 +1994,10 @@ export default function Admin() {
                         Kontakt
                       </button>
                       <Link to={`/mandat/${p.id}/safe`} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#111820', color: '#fff', padding: '0.3rem 0.6rem', borderRadius: 5, fontSize: '0.72rem', fontWeight: 600, textDecoration: 'none' }}>
-                        🔒 Safe
+                        Datenraum
                       </Link>
                       <Link to={`/mandat/${p.id}/expose`} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#1D4E89', color: '#fff', padding: '0.3rem 0.6rem', borderRadius: 5, fontSize: '0.72rem', fontWeight: 600, textDecoration: 'none' }}>
-                        📄 Exposé
+                        Exposé
                       </Link>
                       <button onClick={() => killProject(p)} title="Endgültig löschen (Killswitch)" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5', padding: '0.3rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
                         <Trash2 size={11} /> Löschen
@@ -2563,7 +2609,7 @@ export default function Admin() {
                         style={{ borderTop: `1px solid ${C.border}`, cursor: 'pointer' }}>
                       <td style={{ padding: '0.6rem 1rem' }}>
                         <div style={{ fontWeight: 700, color: C.navy }}>
-                          {k.is_decision_maker === 1 ? '★ ' : ''}{[k.title, k.first_name, k.last_name].filter(Boolean).join(' ')}
+                          {k.is_decision_maker === 1 ? 'Entscheider · ' : ''}{[k.title, k.first_name, k.last_name].filter(Boolean).join(' ')}
                         </div>
                         <div style={{ color: C.muted, fontSize: '0.75rem' }}>{k.email || 'k. A.'}</div>
                       </td>
@@ -2697,9 +2743,9 @@ export default function Admin() {
                   </td>
                   <td style={{ padding: '0.75rem 1rem' }}>
                     {u.is_approved ? (
-                      <span style={{ background: '#d1fae5', color: '#065f46', padding: '0.2rem 0.55rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 600 }}>✓ Freigegeben</span>
+                      <span style={{ background: '#d1fae5', color: '#065f46', padding: '0.2rem 0.55rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 600 }}>Freigegeben</span>
                     ) : (
-                      <span style={{ background: '#fef3c7', color: '#92400e', padding: '0.2rem 0.55rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 600 }}>⏳ Ausstehend</span>
+                      <span style={{ background: '#fef3c7', color: '#92400e', padding: '0.2rem 0.55rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 600 }}>Ausstehend</span>
                     )}
                   </td>
                   <td style={{ padding: '0.75rem 1rem', color: '#555', textAlign: 'center' }}>{u.nda_count}</td>
@@ -2711,13 +2757,13 @@ export default function Admin() {
                       </button>
                       <a href={`mailto:${u.email}`} title="E-Mail schreiben"
                         style={{ background: '#fff', color: C.navy, border: `1px solid ${C.border}`, padding: '0.3rem 0.65rem', borderRadius: 5, fontSize: '0.72rem', fontWeight: 600, textDecoration: 'none' }}>
-                        ✉ Mail
+                        Mail
                       </a>
                       <button
                         onClick={() => navigate('/nachrichten', { state: { openPartner: u.id } })}
                         title="Chat auf der Plattform öffnen"
                         style={{ background: '#e0f2fe', color: '#0369a1', border: '1px solid #bae6fd', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
-                        💬 Chat
+                        Chat
                       </button>
                       {/* Birdview: Plattform mit den Augen dieses Nutzers sehen (schreibgeschützt) */}
                       {u.is_active === 1 && u.role !== 'super_admin' && (
@@ -2725,19 +2771,19 @@ export default function Admin() {
                           onClick={() => birdview(u)}
                           title="Ansicht als dieser Nutzer (schreibgeschützt, wird protokolliert)"
                           style={{ background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
-                          👁 Birdview
+                          Birdview
                         </button>
                       )}
                       {!u.is_approved && (
                         <button onClick={() => approveUser(u.id)} style={{ background: '#d1fae5', color: '#065f46', border: 'none', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
-                          ✓ Freigeben
+                          Freigeben
                         </button>
                       )}
                       {u.nda_offen > 0 && (
                         <button onClick={() => approveUser(u.id, true)}
                           title={`Zugang freigeben und die Vereinbarung für ${u.nda_offen_mandate || 'das Mandat'} zur Unterschrift freigeben`}
                           style={{ background: '#e0e7ff', color: '#3730a3', border: '1px solid #c7d2fe', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
-                          ✓ Freigeben und NDA ({u.nda_offen_mandate || u.nda_offen})
+                          Freigeben und NDA ({u.nda_offen_mandate || u.nda_offen})
                         </button>
                       )}
                       {u.is_active ? (
@@ -2750,7 +2796,7 @@ export default function Admin() {
                         </button>
                       )}
                       <button onClick={() => gdprDeleteUser(u.id, u.email)} title="DSGVO-Löschung (endgültig)" style={{ background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
-                        🗑 Löschen
+                        Löschen
                       </button>
                     </div>
                   </td>
@@ -3749,7 +3795,7 @@ export default function Admin() {
                   </div>
                   {drPlan.stufen.map(st => (
                     <div key={st.id} style={{ fontSize: '0.8rem', padding: '0.35rem 0', borderTop: `1px solid ${C.border}` }}>
-                      {st.nach === 'vertraulich' && <span style={{ color: '#b3261e', fontWeight: 700 }}>⚠ </span>}
+                      {st.nach === 'vertraulich' && <span style={{ color: '#b3261e', fontWeight: 700 }}>Neu vertraulich: </span>}
                       {st.name}<br />
                       <span style={{ color: C.muted }}>{st.von} → {st.nach} · {st.grund}</span>
                     </div>
@@ -4418,15 +4464,17 @@ export default function Admin() {
             {/* Aktionen */}
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <button onClick={() => exportUserAudit(userDetail.user.id)} style={{ flex: 1, minWidth: 180, padding: '0.65rem', border: `1px solid ${C.border}`, borderRadius: 6, background: '#fff', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', color: C.navy }}>
-                ⬇ Audit-Trail (CSV)
+                Prüfpfad als CSV
               </button>
               <button onClick={() => gdprDeleteUser(userDetail.user.id, userDetail.user.email)} style={{ flex: 1, minWidth: 180, padding: '0.65rem', border: '1px solid #fca5a5', borderRadius: 6, background: '#fee2e2', color: '#991b1b', cursor: 'pointer', fontWeight: 700, fontSize: '0.82rem' }}>
-                🗑 DSGVO-Löschung
+                DSGVO-Löschung
               </button>
             </div>
           </div>
         </div>
       )}
+      </div>
+    </div>
     </div>
   );
 }
