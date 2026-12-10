@@ -1413,69 +1413,46 @@ export default function Admin() {
   const LEISTE_BREIT = 212;
 
   const Leiste = () => (
-    <aside style={{
+    <aside className="admin-leiste" style={{
       width: LEISTE_BREIT, flexShrink: 0, position: 'sticky', top: '1.5rem',
       alignSelf: 'flex-start', maxHeight: 'calc(100vh - 3rem)', overflowY: 'auto',
     }}>
       {leiste.map((b) => (
-        <div key={b.key} style={{ marginBottom: '1.1rem' }}>
-          <div style={{
-            fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase',
-            color: C.muted, padding: '0 0.6rem', marginBottom: '0.35rem',
-          }}>{b.titel}</div>
-          {b.eintraege.map((e) => {
-            const aktiv = activeTab === e.key;
-            return (
-              <button key={e.key} onClick={() => setActiveTab(e.key)} style={{
-                display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer',
-                border: 'none', borderLeft: `2px solid ${aktiv ? C.navy : 'transparent'}`,
-                background: aktiv ? '#eef2f7' : 'transparent',
-                color: aktiv ? C.navy : C.text, fontWeight: aktiv ? 700 : 400,
-                fontSize: '0.84rem', padding: '0.42rem 0.6rem', borderRadius: '0 5px 5px 0',
-              }}>{e.titel}</button>
-            );
-          })}
+        <div key={b.key} className="gruppe">
+          <div className="bereichsname">{b.titel}</div>
+          {b.eintraege.map((e) => (
+            <button key={e.key} onClick={() => setActiveTab(e.key)}
+              className={activeTab === e.key ? 'eintrag aktiv' : 'eintrag'}>{e.titel}</button>
+          ))}
         </div>
       ))}
 
       {/* Was in einer Woche nie geöffnet wurde, steht nicht in der Leiste.
           Verschwunden ist es deshalb nicht: hier und über die Adresse
           /admin?tab=… bleibt es erreichbar. */}
-      <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: '0.6rem', marginTop: '0.4rem' }}>
-        <button onClick={() => setWeitereOffen((v) => !v)} style={{
-          display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer', border: 'none',
-          background: 'transparent', color: C.muted, fontSize: '0.78rem', padding: '0.35rem 0.6rem',
-        }}>
+      <div className="weitere">
+        <button onClick={() => setWeitereOffen((v) => !v)} className="eintrag leise">
           {weitereOffen ? 'Weitere Ansichten ausblenden' : 'Weitere Ansichten'}
         </button>
         {weitereOffen && versteckte().map((e) => (
-          <button key={e.key} onClick={() => setActiveTab(e.key)} style={{
-            display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer', border: 'none',
-            background: activeTab === e.key ? '#eef2f7' : 'transparent',
-            color: activeTab === e.key ? C.navy : C.muted,
-            fontWeight: activeTab === e.key ? 700 : 400,
-            fontSize: '0.8rem', padding: '0.35rem 0.6rem 0.35rem 1rem', borderRadius: 5,
-          }}>{e.titel}</button>
+          <button key={e.key} onClick={() => setActiveTab(e.key)}
+            className={`eintrag eingerueckt${activeTab === e.key ? ' aktiv' : ' leise'}`}>{e.titel}</button>
         ))}
       </div>
     </aside>
   );
 
   return (
-    <div style={{ background: C.bg, minHeight: '100vh', padding: '1.5rem' }}>
+    <div className="flaeche" style={{ minHeight: '100vh', padding: '1.5rem' }}>
     <div style={{ maxWidth: 1340, margin: '0 auto', display: 'flex', gap: '1.75rem', alignItems: 'flex-start' }}>
       <Leiste />
       <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem', gap: '1rem' }}>
         <div>
-          {aktuellerBereich && (
-            <div style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: C.muted, marginBottom: '0.25rem' }}>
-              {aktuellerBereich.titel}
-            </div>
-          )}
-          <h1 style={{ fontSize: '1.45rem', fontWeight: 700, color: C.text, letterSpacing: '-0.01em' }}>{titelZu(activeTab)}</h1>
+          {aktuellerBereich && <div className="bereichsname">{aktuellerBereich.titel}</div>}
+          <h1 className="seitentitel">{titelZu(activeTab)}</h1>
           {istVersteckt(activeTab) && (
-            <p style={{ color: C.muted, fontSize: '0.78rem', marginTop: '0.2rem' }}>
+            <p className="seitenhinweis">
               Diese Ansicht steht nicht in der Leiste, weil sie zuletzt nicht gebraucht wurde. Erreichbar bleibt sie über „Weitere Ansichten".
             </p>
           )}
@@ -1488,35 +1465,18 @@ export default function Admin() {
               onClick={demoweltAufsetzen}
               disabled={demoLaeuft}
               title="Alle DEMO_-Mandate und Demokonten löschen und neu anlegen"
-              style={{
-                marginTop: '0.6rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-                background: demoLaeuft ? '#f1f5f9' : '#7c2d12', color: demoLaeuft ? C.muted : '#fff',
-                border: 'none', borderRadius: 7, padding: '0.4rem 0.85rem',
-                fontSize: '0.78rem', fontWeight: 700, cursor: demoLaeuft ? 'wait' : 'pointer',
-              }}>
+              className="knopf ernst klein" style={{ marginTop: '0.6rem' }}>
               {demoLaeuft ? 'Demowelt wird aufgesetzt …' : 'Demowelt zurücksetzen'}
             </button>
           )}
         </div>
-        <button onClick={() => setShowNewProject(true)} style={{
-          display: 'flex', alignItems: 'center', gap: '0.5rem',
-          background: C.navy, color: '#fff', border: 'none',
-          padding: '0.65rem 1.25rem', borderRadius: 6, cursor: 'pointer',
-          fontWeight: 600, fontSize: '0.875rem',
-        }}>
-          <Plus size={16} /> Neues Projekt
+        <button onClick={() => setShowNewProject(true)} className="knopf erste">
+          <Plus size={14} /> Neues Mandat
         </button>
       </div>
 
       {msg.text && (
-        <div style={{
-          background: msg.type === 'error' ? '#fee2e2' : '#d1fae5',
-          border: `1px solid ${msg.type === 'error' ? '#fca5a5' : '#6ee7b7'}`,
-          borderRadius: 6, padding: '0.75rem 1rem', marginBottom: '1.25rem', fontSize: '0.875rem',
-          color: msg.type === 'error' ? '#991b1b' : '#065f46',
-        }}>
-          {msg.text}
-        </div>
+        <div className={`meldung ${msg.type === 'error' ? 'ernst' : 'gut'}`}>{msg.text}</div>
       )}
 
       {/* ── Die Zahlen oben (v0.530) ──────────────────────────────────────
@@ -1527,11 +1487,7 @@ export default function Admin() {
           hingehört. Was wirklich wartet, steht als Satz darunter, nicht als
           Warnzeichen in einer Kachel. */}
       {activeTab === 'overview' && stats && (
-        <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
-          border: `1px solid ${C.border}`, borderRadius: 8, background: C.card,
-          marginBottom: '1.25rem', overflow: 'hidden',
-        }}>
+        <div className="zahlen" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginBottom: '1.25rem' }}>
           {[
             ['Aktive Mandate', stats.projects.active, `${stats.projects.total} gesamt, ${stats.projects.draft} Entwurf`, 'projects'],
             ['Registrierte Nutzer', stats.users.total, `${stats.users.this_week} neu in dieser Woche`, 'users'],
@@ -1542,15 +1498,11 @@ export default function Admin() {
             ['Nutzer in Prüfung', stats.users.pending, stats.users.pending > 0 ? 'warten auf Freigabe' : 'nichts offen', 'users'],
             ['Mandate im Entwurf', stats.projects.draft, 'noch nicht veröffentlicht', 'projects'],
           ].map(([label, wert, unten, ziel], i) => (
-            <button key={label} onClick={() => setActiveTab(ziel)} style={{
-              textAlign: 'left', cursor: 'pointer', background: 'transparent',
-              border: 'none', borderTop: i > 3 ? `1px solid ${C.border}` : 'none',
-              borderLeft: i % 4 === 0 ? 'none' : `1px solid ${C.border}`,
-              padding: '0.9rem 1rem',
-            }}>
-              <div style={{ fontSize: '1.5rem', fontWeight: 700, color: C.text, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{wert}</div>
-              <div style={{ fontSize: '0.78rem', color: C.text, fontWeight: 600, marginTop: '0.25rem' }}>{label}</div>
-              <div style={{ fontSize: '0.72rem', color: C.muted }}>{unten}</div>
+            <button key={label} onClick={() => setActiveTab(ziel)}
+              style={i > 3 ? { borderTop: '1px solid var(--f-linie)' } : undefined}>
+              <div className="wert">{wert}</div>
+              <div className="was">{label}</div>
+              <div className="dazu">{unten}</div>
             </button>
           ))}
         </div>
@@ -2015,62 +1967,66 @@ export default function Admin() {
       {/* NDAs Tab */}
       {activeTab === 'ndas' && <KontoAbgleich C={C} show={showMsg} />}
       {activeTab === 'ndas' && (
-        <div style={{ background: C.card, borderRadius: 6, overflow: 'hidden', border: `1px solid ${C.border}` }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+        <div className="tafel">
+          <div className="tafel-koerper">
+          <table className="liste">
             <thead>
-              <tr style={{ background: C.bg }}>
-                {['Käufer', 'Unternehmen', 'Projekt', 'Status', 'Datum', 'Online §10', 'Aktion'].map(h => (
-                  <th key={h} style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 600, color: C.navy, fontSize: '0.75rem' }}>{h.toUpperCase()}</th>
-                ))}
+              <tr>
+                <th>Person</th><th>Unternehmen</th><th>Mandat</th><th>Stand</th>
+                <th>Angefragt</th><th>Unterschrift</th><th></th>
               </tr>
             </thead>
             <tbody>
               {ndas.map(n => {
                 const s = statusMap[n.status] || statusMap.requested;
+                // Aus fuenf Farbpaaren je Status werden vier Kennzeichen:
+                // ruhig, wartend, gut, ernst. Mehr Abstufungen hat der
+                // Vorgang nicht, und mehr Farben sagen nichts dazu.
+                const art = n.status === 'approved' || n.status === 'signed' ? 'gut'
+                  : n.status === 'rejected' ? 'ernst'
+                  : n.status === 'sent' ? 'warnt' : 'ruhig';
                 return (
-                  <tr key={n.id} style={{ borderBottom: `1px solid ${C.border}` }}>
-                    <td style={{ padding: '0.75rem 1rem' }}>
-                      <div style={{ fontWeight: 600, color: C.text, fontSize: '0.82rem' }}>{n.user_name}</div>
-                      <div style={{ color: C.muted, fontSize: '0.72rem' }}>{n.user_email}</div>
+                  <tr key={n.id}>
+                    <td>
+                      <div className="haupt">{n.user_name}</div>
+                      <div className="leise">{n.user_email}</div>
                     </td>
-                    <td style={{ padding: '0.75rem 1rem', color: '#555', fontSize: '0.82rem' }}>{n.user_company || '–'}</td>
-                    <td style={{ padding: '0.75rem 1rem', fontWeight: 600, color: C.text, fontSize: '0.82rem' }}>
-                      {n.project_codename}
+                    <td>{n.user_company || 'ohne Unternehmen'}</td>
+                    <td>
+                      <span className="haupt">{n.project_codename}</span>
                       {n.project_mandate_type === 'fundraising' && (
-                        <span style={{ display: 'block', fontWeight: 500, color: '#5b21b6', fontSize: '0.68rem' }}>Startup-Finanzierung</span>
+                        <div className="leise">Startup-Finanzierung</div>
                       )}
                     </td>
-                    <td style={{ padding: '0.75rem 1rem' }}>
-                      <span style={{ background: s.bg, color: s.color, padding: '0.2rem 0.55rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 600 }}>{s.label}</span>
+                    <td>
+                      <span className={`kennzeichen ${art}`}>{s.label}</span>
                       {/* Startup-Finanzierung: Freigabe ersetzt die Unterschrift */}
                       {n.project_mandate_type === 'fundraising' && (
                         <div style={{ marginTop: 4 }}>
                           {n.interest_stage === 'requested' || n.interest_stage === 'nda_pending' ? (
                             <button onClick={() => grantFundraisingDocs(n)}
                               title="Pitch Deck und Kurzprofil ohne NDA freigeben. Datenraum bleibt gesperrt."
-                              style={{ background: '#ede9fe', color: '#5b21b6', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.7rem', fontWeight: 700 }}>
+                              className="knopf klein">
                               Unterlagen freigeben
                             </button>
                           ) : ['im_granted', 'dataroom_granted', 'loi'].includes(n.interest_stage) ? (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
-                              <span style={{ fontSize: '0.68rem', color: '#065f46', fontWeight: 700 }}>Unterlagen frei</span>
-                              <button onClick={() => revokeFundraisingDocs(n)}
-                                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: '0.66rem', color: '#b91c1c', textDecoration: 'underline' }}>
-                                entziehen
-                              </button>
+                              <span className="kennzeichen gut">Unterlagen frei</span>
+                              <button onClick={() => revokeFundraisingDocs(n)} className="knopf schlicht">entziehen</button>
                             </div>
                           ) : null}
                         </div>
                       )}
                     </td>
-                    <td style={{ padding: '0.75rem 1rem', color: C.muted, fontSize: '0.78rem' }}>{new Date(n.requested_at).toLocaleDateString('de-DE')}</td>
-                    <td style={{ padding: '0.75rem 1rem' }}>
+                    <td className="leise">{new Date(n.requested_at).toLocaleDateString('de-DE')}</td>
+                    <td>
                       {n.online_consent_at ? (
                         <div>
-                          <div style={{ fontSize: '0.72rem', color: '#10b981', fontWeight: 600 }}>Online §10</div>
-                          <div style={{ fontSize: '0.68rem', color: C.muted }}>{n.consent_name}</div>
-                          <div style={{ fontSize: '0.68rem', color: '#aaa' }}>{new Date(n.online_consent_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
-                          {n.online_consent_at && (
+                          <div>{n.consent_name}</div>
+                          <div className="leise">
+                            {new Date(n.online_consent_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                          </div>
+                          <div style={{ display: 'flex', gap: 5, marginTop: 4, flexWrap: 'wrap' }}>
                             <button onClick={async () => {
                               try {
                                 const token = localStorage.getItem('phalanx_token');
@@ -2083,35 +2039,35 @@ export default function Admin() {
                                   URL.revokeObjectURL(url);
                                 } else {
                                   let msg = 'Download nicht möglich.';
-                                  try { const d = await res.json(); if (d.error) msg = d.error; } catch { /* ignore */ }
+                                  try { const dd = await res.json(); if (dd.error) msg = dd.error; } catch { /* ignore */ }
                                   showMsg(msg, 'error');
                                 }
                               } catch (e) { showMsg('Download fehlgeschlagen: ' + e.message, 'error'); }
-                            }} style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', background: '#e0f2fe', color: '#0369a1', border: 'none', padding: '0.2rem 0.5rem', borderRadius: 4, cursor: 'pointer', fontSize: '0.68rem', fontWeight: 600, marginTop: '0.2rem' }}>
-                              <Download size={9} /> PDF
+                            }} className="knopf klein">
+                              <Download size={11} /> Urkunde
                             </button>
-                          )}
-                          {/* v0.492: Dieselbe Urkunde noch einmal zustellen.
-                              Standard ist nur die Beratung; an den
-                              Unterzeichner geht sie nur nach Rückfrage. */}
-                          <button onClick={async () => {
-                            const anBeide = window.confirm(
-                              'Die unterzeichnete Urkunde noch einmal zustellen.\n\n'
-                              + 'OK: an die Beratung und an den Unterzeichner\n'
-                              + 'Abbrechen: nur an die Beratung');
-                            try {
-                              const r = await api.post(`/ndas/${n.project_id}/erneut-senden`, {
-                                user_id: n.user_id, ziel: anBeide ? 'beide' : 'archiv',
-                              });
-                              showMsg(`Zugestellt an ${(r.empfaenger || []).join(', ')}`);
-                            } catch (e) { showMsg('Zustellung fehlgeschlagen: ' + e.message, 'error'); }
-                          }} style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', background: '#f1f5f9', color: '#334155', border: 'none', padding: '0.2rem 0.5rem', borderRadius: 4, cursor: 'pointer', fontSize: '0.68rem', fontWeight: 600, marginTop: '0.2rem' }}>
-                            <Mail size={9} /> Erneut senden
-                          </button>
+                            {/* v0.492: Dieselbe Urkunde noch einmal zustellen.
+                                Standard ist nur die Beratung; an den
+                                Unterzeichner geht sie nur nach Rückfrage. */}
+                            <button onClick={async () => {
+                              const anBeide = window.confirm(
+                                'Die unterzeichnete Urkunde noch einmal zustellen.\n\n'
+                                + 'OK: an die Beratung und an den Unterzeichner\n'
+                                + 'Abbrechen: nur an die Beratung');
+                              try {
+                                const r = await api.post(`/ndas/${n.project_id}/erneut-senden`, {
+                                  user_id: n.user_id, ziel: anBeide ? 'beide' : 'archiv',
+                                });
+                                showMsg(`Zugestellt an ${(r.empfaenger || []).join(', ')}`);
+                              } catch (e) { showMsg('Zustellung fehlgeschlagen: ' + e.message, 'error'); }
+                            }} className="knopf klein">
+                              <Mail size={11} /> Erneut zustellen
+                            </button>
+                          </div>
                         </div>
-                      ) : <span style={{ fontSize: '0.72rem', color: '#ccc' }}>–</span>}
+                      ) : <span className="leise">liegt nicht vor</span>}
                     </td>
-                    <td style={{ padding: '0.75rem 1rem' }}>
+                    <td>
                       {(() => {
                         const isFundraising = n.project_mandate_type === 'fundraising';
                         const isSigned = n.status === 'signed' || !!n.online_consent_at;
@@ -2119,44 +2075,44 @@ export default function Admin() {
                         // Altfall: direkt freigegeben, aber ohne Unterschrift
                         const needsSignature = n.status === 'approved' && !n.online_consent_at && !isFundraising;
                         return (
-                          <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                          <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end' }}>
                             {n.status === 'requested' && (
-                              <button onClick={() => sendNDA(n)} title="NDA an den Käufer zur Online-Unterschrift senden" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', background: '#dbeafe', color: '#1d4ed8', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
-                                <Send size={10} /> Versenden
+                              <button onClick={() => sendNDA(n)} title="Vereinbarung zur Online-Unterschrift senden" className="knopf erste klein">
+                                <Send size={11} /> Versenden
                               </button>
                             )}
                             {n.status === 'sent' && !isSigned && (
                               <>
-                                <span style={{ fontSize: '0.7rem', color: '#b45309', fontWeight: 600 }}>
-                                  Wartet auf Unterschrift
-                                  {n.sent_at && <> · seit {Math.max(0, Math.floor((Date.now() - new Date(n.sent_at).getTime()) / 86400000))} Tg.</>}
+                                <span className="kennzeichen warnt">
+                                  wartet auf Unterschrift
+                                  {n.sent_at && `, seit ${Math.max(0, Math.floor((Date.now() - new Date(n.sent_at).getTime()) / 86400000))} Tagen`}
                                 </span>
                                 <button onClick={() => erinnereNDA(n)}
                                   title={n.last_reminder_at
-                                    ? `Zuletzt erinnert am ${new Date(n.last_reminder_at).toLocaleDateString('de-DE')} (${n.reminder_count || 0}x)`
+                                    ? `Zuletzt erinnert am ${new Date(n.last_reminder_at).toLocaleDateString('de-DE')} (${n.reminder_count || 0} Mal)`
                                     : 'Erinnerung an die Unterschrift senden'}
-                                  style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', background: '#fef3c7', color: '#92400e', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
-                                  <Send size={10} /> Erinnern{n.reminder_count ? ` (${n.reminder_count}x)` : ''}
+                                  className="knopf klein">
+                                  <Send size={11} /> Erinnern{n.reminder_count ? ` (${n.reminder_count})` : ''}
                                 </button>
                               </>
                             )}
                             {canApprove && (
-                              <button onClick={() => approveNDA(n.id)} title="Datenraum vollständig freigeben" style={{ background: '#d1fae5', color: '#065f46', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>Freigeben</button>
+                              <button onClick={() => approveNDA(n.id)} title="Datenraum vollständig freigeben" className="knopf erste klein">Freigeben</button>
                             )}
                             {needsSignature && (
-                              <button onClick={() => requestSignatureNDA(n)} title="Unterschrift nachträglich anfordern (Zugang bleibt erhalten)" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', background: '#fef3c7', color: '#92400e', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
-                                <Send size={10} /> Unterschrift anfordern
+                              <button onClick={() => requestSignatureNDA(n)} title="Unterschrift nachträglich anfordern (Zugang bleibt erhalten)" className="knopf klein">
+                                <Send size={11} /> Unterschrift anfordern
                               </button>
                             )}
                             <button onClick={() => stummNDA(n)}
                               title={n.notifications_muted
                                 ? 'Bekommt derzeit keine Hinweise zu diesem Mandat. Klicken, um sie wieder einzuschalten.'
                                 : 'Keine Hinweise mehr zu diesem Mandat an diese Person senden (Zugang bleibt bestehen)'}
-                              style={{ background: n.notifications_muted ? '#e5e7eb' : 'transparent', color: n.notifications_muted ? '#374151' : '#6b7280', border: `1px solid ${C.border}`, padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
+                              className="knopf klein">
                               {n.notifications_muted ? 'Stumm' : 'Stummschalten'}
                             </button>
                             {!['approved', 'rejected'].includes(n.status) && (
-                              <button onClick={() => rejectNDA(n.id)} style={{ background: '#fee2e2', color: '#991b1b', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>Ablehnen</button>
+                              <button onClick={() => rejectNDA(n.id)} className="knopf ernst klein">Ablehnen</button>
                             )}
                           </div>
                         );
@@ -2167,6 +2123,8 @@ export default function Admin() {
               })}
             </tbody>
           </table>
+          {ndas.length === 0 && <div className="nichts">Noch keine Anfragen.</div>}
+          </div>
         </div>
       )}
 
@@ -2663,21 +2621,23 @@ export default function Admin() {
         </div>
       )}
       {activeTab === 'users' && (
-        <div style={{ background: C.card, borderRadius: 6, overflow: 'hidden', border: `1px solid ${C.border}` }}>
-          {/* Nutzer-Suche */}
-          <div style={{ padding: '0.9rem 1rem', borderBottom: `1px solid ${C.border}`, background: C.bg }}>
-            <input
-              value={userSearch}
-              onChange={e => setUserSearch(e.target.value)}
-              placeholder="Suchen nach Name, E-Mail, Firma oder Rolle…"
-              style={{ width: '100%', maxWidth: 380, padding: '0.5rem 0.75rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.83rem', outline: 'none', boxSizing: 'border-box' }}
-            />
-          </div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+        <div className="tafel">
+          <div className="tafel-koerper">
+            <div className="werkzeuge">
+              <div className="wachsend" style={{ maxWidth: 380 }}>
+                <input
+                  type="search"
+                  value={userSearch}
+                  onChange={e => setUserSearch(e.target.value)}
+                  placeholder="Nach Name, E-Mail, Firma oder Rolle suchen"
+                />
+              </div>
+            </div>
+            <table className="liste">
             <thead>
-              <tr style={{ background: C.bg }}>
-                {['Name', 'Rolle', 'Status', 'NDAs', 'Registriert', 'Aktionen'].map(h => (
-                  <th key={h} style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 600, color: C.navy, fontSize: '0.75rem' }}>{h.toUpperCase()}</th>
+              <tr>
+                {['Name', 'Rolle', 'Stand', 'Vereinbarungen', 'Registriert', ''].map((h, i) => (
+                  <th key={i} className={h === 'Vereinbarungen' ? 'zahl' : undefined}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -2687,53 +2647,46 @@ export default function Admin() {
                 const q = userSearch.toLowerCase();
                 return [u.first_name, u.last_name, u.email, u.company, u.role].filter(Boolean).some(v => String(v).toLowerCase().includes(q));
               }).map(u => (
-                <tr key={u.id} style={{ borderBottom: `1px solid ${C.border}`, background: u.is_approved ? 'transparent' : '#fffbeb' }}>
-                  <td style={{ padding: '0.75rem 1rem' }}>
-                    <div
+                <tr key={u.id}>
+                  <td>
+                    <button
                       onClick={() => openContactForUser(u)}
                       title="Kontakt öffnen (Stammdaten, Mandate, Aktivitäten)"
-                      style={{ fontWeight: 700, color: C.accent, fontSize: '0.85rem', cursor: 'pointer' }}>
+                      className="knopf schlicht" style={{ fontWeight: 700 }}>
                       {u.first_name} {u.last_name}
-                    </div>
-                    <div style={{ color: C.muted, fontSize: '0.72rem' }}>{u.email}</div>
+                    </button>
+                    <div className="leise">{u.email}</div>
                     {/* Firma: bevorzugt über die CRM-Verknüpfung (stabile ID),
                         sonst als Suche über den bei der Registrierung getippten Text */}
                     {(u.crm_company_id || u.company) && (
-                      <div style={{ color: C.muted, fontSize: '0.7rem' }}>
+                      <div className="leise">
                         {u.crm_company_id ? (
                           <>
                             <button onClick={() => navigate(`/crm?company=${u.crm_company_id}`)}
                               title="Verknüpftes Unternehmen im CRM öffnen"
-                              style={{ background: 'none', border: 'none', padding: 0, color: '#1D4E89', cursor: 'pointer', fontSize: '0.7rem', fontWeight: 700, textDecoration: 'underline' }}>
+                              className="knopf schlicht">
                               {u.crm_company_name}
                             </button>
                             {u.company && u.company.trim() && u.company.trim() !== (u.crm_company_name || '').trim() && (
-                              <span title={`Bei der Registrierung angegeben: ${u.company}`} style={{ color: '#b45309', marginLeft: 4 }}>
-                                (angegeben: {u.company})
-                              </span>
+                              <span title={`Bei der Registrierung angegeben: ${u.company}`}> (angegeben: {u.company})</span>
                             )}
                           </>
                         ) : (
                           <button onClick={() => navigate(`/crm?q=${encodeURIComponent(u.company)}`)}
                             title="Noch nicht mit einem CRM-Unternehmen verknüpft. Klick sucht nach dem Namen."
-                            style={{ background: 'none', border: 'none', padding: 0, color: C.muted, cursor: 'pointer', fontSize: '0.7rem', textDecoration: 'underline dotted' }}>
+                            className="knopf schlicht" style={{ fontWeight: 400 }}>
                             {u.company}
                           </button>
                         )}
                       </div>
                     )}
                   </td>
-                  <td style={{ padding: '0.75rem 1rem' }}>
+                  <td>
                     <select
                       value={u.role}
                       onChange={e => changeRole(u, e.target.value)}
                       disabled={u.id === user?.id}
-                      title={u.id === user?.id ? 'Die eigene Rolle kann nicht geändert werden.' : 'Rolle ändern'}
-                      style={{
-                        background: '#fff', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 6,
-                        padding: '0.25rem 0.4rem', fontSize: '0.75rem', fontWeight: 700,
-                        cursor: u.id === user?.id ? 'default' : 'pointer',
-                      }}>
+                      title={u.id === user?.id ? 'Die eigene Rolle kann nicht geändert werden.' : 'Rolle ändern'}>
                       {(roleList.length
                         ? roleList.map(r => [r.key, r.label])
                         : [['super_admin', 'Administrator'], ['tenant_owner', 'Mandanten-Eigentümer'], ['advisor', 'Berater'],
@@ -2741,61 +2694,42 @@ export default function Admin() {
                       ).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </select>
                   </td>
-                  <td style={{ padding: '0.75rem 1rem' }}>
-                    {u.is_approved ? (
-                      <span style={{ background: '#d1fae5', color: '#065f46', padding: '0.2rem 0.55rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 600 }}>Freigegeben</span>
-                    ) : (
-                      <span style={{ background: '#fef3c7', color: '#92400e', padding: '0.2rem 0.55rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 600 }}>Ausstehend</span>
-                    )}
+                  <td>
+                    {u.is_approved
+                      ? <span className="kennzeichen gut">freigegeben</span>
+                      : <span className="kennzeichen warnt">wartet auf Freigabe</span>}
+                    {!u.is_active && <div style={{ marginTop: 3 }}><span className="kennzeichen ruhig">deaktiviert</span></div>}
                   </td>
-                  <td style={{ padding: '0.75rem 1rem', color: '#555', textAlign: 'center' }}>{u.nda_count}</td>
-                  <td style={{ padding: '0.75rem 1rem', color: C.muted, fontSize: '0.78rem' }}>{new Date(u.created_at).toLocaleDateString('de-DE')}</td>
-                  <td style={{ padding: '0.75rem 1rem' }}>
-                    <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                      <button onClick={() => openUserDetail(u.id)} style={{ background: C.bg, color: C.navy, border: `1px solid ${C.border}`, padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
-                        Details
-                      </button>
-                      <a href={`mailto:${u.email}`} title="E-Mail schreiben"
-                        style={{ background: '#fff', color: C.navy, border: `1px solid ${C.border}`, padding: '0.3rem 0.65rem', borderRadius: 5, fontSize: '0.72rem', fontWeight: 600, textDecoration: 'none' }}>
-                        Mail
-                      </a>
+                  <td className="zahl">{u.nda_count}</td>
+                  <td className="leise">{new Date(u.created_at).toLocaleDateString('de-DE')}</td>
+                  <td>
+                    <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                      <button onClick={() => openUserDetail(u.id)} className="knopf klein">Details</button>
+                      <a href={`mailto:${u.email}`} title="E-Mail schreiben" className="knopf klein" style={{ textDecoration: 'none' }}>Mail</a>
                       <button
                         onClick={() => navigate('/nachrichten', { state: { openPartner: u.id } })}
-                        title="Chat auf der Plattform öffnen"
-                        style={{ background: '#e0f2fe', color: '#0369a1', border: '1px solid #bae6fd', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
-                        Chat
-                      </button>
+                        title="Chat auf der Plattform öffnen" className="knopf klein">Chat</button>
                       {/* Birdview: Plattform mit den Augen dieses Nutzers sehen (schreibgeschützt) */}
                       {u.is_active === 1 && u.role !== 'super_admin' && (
                         <button
                           onClick={() => birdview(u)}
                           title="Ansicht als dieser Nutzer (schreibgeschützt, wird protokolliert)"
-                          style={{ background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
-                          Birdview
-                        </button>
+                          className="knopf klein">Birdview</button>
                       )}
                       {!u.is_approved && (
-                        <button onClick={() => approveUser(u.id)} style={{ background: '#d1fae5', color: '#065f46', border: 'none', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
-                          Freigeben
-                        </button>
+                        <button onClick={() => approveUser(u.id)} className="knopf erste klein">Freigeben</button>
                       )}
                       {u.nda_offen > 0 && (
                         <button onClick={() => approveUser(u.id, true)}
                           title={`Zugang freigeben und die Vereinbarung für ${u.nda_offen_mandate || 'das Mandat'} zur Unterschrift freigeben`}
-                          style={{ background: '#e0e7ff', color: '#3730a3', border: '1px solid #c7d2fe', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
-                          Freigeben und NDA ({u.nda_offen_mandate || u.nda_offen})
+                          className="knopf erste klein">
+                          Freigeben und Vereinbarung ({u.nda_offen_mandate || u.nda_offen})
                         </button>
                       )}
-                      {u.is_active ? (
-                        <button onClick={() => deactivateUser(u.id)} style={{ background: '#fef3c7', color: '#92400e', border: 'none', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
-                          Deaktivieren
-                        </button>
-                      ) : (
-                        <button onClick={() => approveUser(u.id)} style={{ background: '#dbeafe', color: '#1d4ed8', border: 'none', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
-                          Aktivieren
-                        </button>
-                      )}
-                      <button onClick={() => gdprDeleteUser(u.id, u.email)} title="DSGVO-Löschung (endgültig)" style={{ background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
+                      {u.is_active
+                        ? <button onClick={() => deactivateUser(u.id)} className="knopf klein">Deaktivieren</button>
+                        : <button onClick={() => approveUser(u.id)} className="knopf klein">Aktivieren</button>}
+                      <button onClick={() => gdprDeleteUser(u.id, u.email)} title="DSGVO-Löschung (endgültig)" className="knopf ernst klein">
                         Löschen
                       </button>
                     </div>
@@ -2803,7 +2737,9 @@ export default function Admin() {
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+            {users.length === 0 && <div className="nichts">Noch keine Nutzer.</div>}
+          </div>
         </div>
       )}
 
