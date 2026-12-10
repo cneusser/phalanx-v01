@@ -63,7 +63,7 @@ export default function DataRoomBrowser({ docs, C, renderDownload, onSearch }) {
   }, [docs, path]);
 
   const FileRow = (d) => (
-    <div key={d.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.7rem 0.9rem', background: C.bg, borderRadius: 8, marginBottom: '0.45rem', border: `1px solid ${d.is_new ? '#93c5fd' : C.border}` }}>
+    <div key={d.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.7rem 0.9rem', background: C.bg, borderRadius: 8, marginBottom: '0.45rem', border: `1px solid ${d.is_new ? 'var(--f-linie-stark)' : C.border}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
         <div style={{ width: 30, height: 30, background: `${C.navy}12`, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <FileText size={14} color={C.navy} />
@@ -71,7 +71,7 @@ export default function DataRoomBrowser({ docs, C, renderDownload, onSearch }) {
         <div style={{ minWidth: 0 }}>
           <div style={{ fontWeight: 600, fontSize: '0.83rem', color: C.text, display: 'flex', alignItems: 'center', gap: 6 }}>
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.description || d.filename}</span>
-            {d.is_new && <span style={{ background: '#2563eb', color: '#fff', fontSize: '0.6rem', fontWeight: 800, padding: '0.05rem 0.35rem', borderRadius: 10, flexShrink: 0 }}>NEU</span>}
+            {d.is_new && <span style={{ background: 'var(--f-primaer)', color: 'var(--f-papier)', fontSize: '0.6rem', fontWeight: 800, padding: '0.05rem 0.35rem', borderRadius: 10, flexShrink: 0 }}>NEU</span>}
           </div>
           <div style={{ fontSize: '0.72rem', color: C.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {query && d.folder ? `${d.folder} · ` : ''}{d.filename}{fmtMB(d.file_size)}
@@ -92,7 +92,7 @@ export default function DataRoomBrowser({ docs, C, renderDownload, onSearch }) {
       {/* Kopf: Neu-Hinweis + Suche */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.9rem', flexWrap: 'wrap' }}>
         {newCount > 0 && (
-          <span style={{ background: '#dbeafe', color: '#1e40af', fontSize: '0.72rem', fontWeight: 700, padding: '0.25rem 0.6rem', borderRadius: 20 }}>
+          <span style={{ background: 'var(--f-weich)', color: 'var(--f-primaer)', fontSize: '0.72rem', fontWeight: 700, padding: '0.25rem 0.6rem', borderRadius: 20 }}>
             {newCount} neu seit Ihrem letzten Besuch
           </span>
         )}
@@ -135,11 +135,11 @@ export default function DataRoomBrowser({ docs, C, renderDownload, onSearch }) {
           {/* Ordner */}
           {folders.map(f => (
             <button key={f.name} onClick={() => setPath([...path, f.name])}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', textAlign: 'left', padding: '0.7rem 0.9rem', background: '#fff', borderRadius: 8, marginBottom: '0.45rem', border: `1px solid ${C.border}`, cursor: 'pointer' }}>
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', textAlign: 'left', padding: '0.7rem 0.9rem', background: 'var(--f-papier)', borderRadius: 8, marginBottom: '0.45rem', border: `1px solid ${C.border}`, cursor: 'pointer' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                 <Folder size={17} color={C.accent || C.navy} />
                 <span style={{ fontWeight: 700, fontSize: '0.85rem', color: C.text }}>{f.name}</span>
-                {f.hasNew && <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#2563eb' }} title="Neue Unterlagen in diesem Ordner" />}
+                {f.hasNew && <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--f-primaer)' }} title="Neue Unterlagen in diesem Ordner" />}
               </span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: C.muted, fontSize: '0.75rem' }}>
                 {f.count} {f.count === 1 ? 'Datei' : 'Dateien'} <ChevronRight size={15} />

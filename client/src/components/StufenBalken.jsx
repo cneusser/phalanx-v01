@@ -31,8 +31,8 @@ export default function StufenBalken() {
   return (
     <div style={{
       position: 'sticky', top: 0, zIndex: 600,
-      background: 'repeating-linear-gradient(135deg, #7c2d12 0 14px, #9a3412 14px 28px)',
-      color: '#fff', padding: '0.5rem 1rem',
+      background: 'repeating-linear-gradient(135deg, var(--f-rot) 0 14px, var(--f-warn) 14px 28px)',
+      color: 'var(--f-papier)', padding: '0.5rem 1rem',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       gap: '0.8rem', flexWrap: 'wrap', boxShadow: '0 2px 10px rgba(0,0,0,0.2)',
     }}>

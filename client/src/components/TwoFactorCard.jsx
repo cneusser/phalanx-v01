@@ -9,7 +9,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../api/client';
 import { Shield, ShieldCheck, Copy, Check } from 'lucide-react';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#F8FAFC', border: '#E2E8F0', text: '#0F172A', muted: '#64748B' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-weich)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
 
 export default function TwoFactorCard() {
   const [status, setStatus] = useState(null);
@@ -58,12 +58,12 @@ export default function TwoFactorCard() {
   if (!status) return null;
 
   return (
-    <div style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 10, padding: '1.1rem 1.25rem' }}>
+    <div style={{ background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 10, padding: '1.1rem 1.25rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '0.5rem' }}>
-        {status.enabled ? <ShieldCheck size={18} color="#059669" /> : <Shield size={18} color={C.muted} />}
+        {status.enabled ? <ShieldCheck size={18} color="var(--f-gut)" /> : <Shield size={18} color={C.muted} />}
         <div style={{ fontWeight: 800, color: C.navy, fontSize: '0.95rem' }}>Zwei-Faktor-Authentifizierung</div>
         <span style={{
-          background: status.enabled ? '#d1fae5' : '#fef3c7', color: status.enabled ? '#065f46' : '#92400e',
+          background: status.enabled ? 'var(--f-gut-hell)' : 'var(--f-warn-hell)', color: status.enabled ? 'var(--f-gut)' : 'var(--f-warn)',
           padding: '0.1rem 0.5rem', borderRadius: 20, fontSize: '0.68rem', fontWeight: 700,
         }}>{status.enabled ? 'aktiv' : 'nicht aktiv'}</span>
       </div>
@@ -71,26 +71,26 @@ export default function TwoFactorCard() {
       <p style={{ fontSize: '0.83rem', color: C.muted, lineHeight: 1.6, margin: '0 0 0.9rem' }}>
         Ein zweiter Faktor schützt Ihr Konto auch dann, wenn Ihr Passwort in falsche Hände gerät.
         Sie brauchen dafür eine Authenticator-App (Google Authenticator, Microsoft Authenticator, 1Password, Authy).
-        {status.required && <strong style={{ color: '#92400e' }}> Für Ihre Rolle ist 2FA verpflichtend.</strong>}
+        {status.required && <strong style={{ color: 'var(--f-warn)' }}> Für Ihre Rolle ist 2FA verpflichtend.</strong>}
       </p>
 
       {msg && (
-        <div style={{ background: msg.startsWith('Fehler') ? '#fee2e2' : '#d1fae5', color: msg.startsWith('Fehler') ? '#991b1b' : '#065f46', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.82rem', marginBottom: '0.8rem' }}>{msg}</div>
+        <div style={{ background: msg.startsWith('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', color: msg.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.82rem', marginBottom: '0.8rem' }}>{msg}</div>
       )}
 
       {/* Backup-Codes: genau einmal sichtbar */}
       {codes && (
-        <div style={{ background: '#FFFBEB', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.9rem 1rem', marginBottom: '0.9rem' }}>
-          <div style={{ fontWeight: 800, color: '#92400e', fontSize: '0.85rem', marginBottom: 6 }}>
+        <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.9rem 1rem', marginBottom: '0.9rem' }}>
+          <div style={{ fontWeight: 800, color: 'var(--f-warn)', fontSize: '0.85rem', marginBottom: 6 }}>
             Backup-Codes: jetzt sichern, sie werden nicht wieder angezeigt
           </div>
-          <div style={{ fontSize: '0.78rem', color: '#92400e', marginBottom: 8 }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--f-warn)', marginBottom: 8 }}>
             Jeder Code funktioniert einmal. Nutzen Sie sie, wenn Sie keinen Zugriff auf Ihr Telefon haben.
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 6, fontFamily: 'monospace', fontSize: '0.85rem', color: C.navy }}>
-            {codes.map(c => <div key={c} style={{ background: '#fff', borderRadius: 5, padding: '0.35rem 0.5rem', textAlign: 'center', border: '1px solid #fde68a' }}>{c}</div>)}
+            {codes.map(c => <div key={c} style={{ background: 'var(--f-papier)', borderRadius: 5, padding: '0.35rem 0.5rem', textAlign: 'center', border: '1px solid var(--f-linie-stark)' }}>{c}</div>)}
           </div>
-          <button onClick={() => setCodes(null)} style={{ marginTop: 10, background: '#92400e', color: '#fff', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+          <button onClick={() => setCodes(null)} style={{ marginTop: 10, background: 'var(--f-warn)', color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
             Habe ich notiert
           </button>
         </div>
@@ -104,11 +104,11 @@ export default function TwoFactorCard() {
             Am Rechner: das Geheimnis manuell in der App hinterlegen.
           </div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 10 }}>
-            <code style={{ flex: 1, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.5rem 0.7rem', fontSize: '0.85rem', letterSpacing: '0.05em', wordBreak: 'break-all' }}>
+            <code style={{ flex: 1, background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.5rem 0.7rem', fontSize: '0.85rem', letterSpacing: '0.05em', wordBreak: 'break-all' }}>
               {setup.secret}
             </code>
-            <button onClick={copySecret} title="Kopieren" style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.5rem', cursor: 'pointer', color: C.navy }}>
-              {copied ? <Check size={15} color="#059669" /> : <Copy size={15} />}
+            <button onClick={copySecret} title="Kopieren" style={{ background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.5rem', cursor: 'pointer', color: C.navy }}>
+              {copied ? <Check size={15} color="var(--f-gut)" /> : <Copy size={15} />}
             </button>
           </div>
           <div style={{ fontSize: '0.82rem', color: C.text, marginBottom: 6 }}><strong>2.</strong> Code aus der App eingeben:</div>
@@ -116,7 +116,7 @@ export default function TwoFactorCard() {
             <input value={code} onChange={e => setCode(e.target.value)} placeholder="123456" inputMode="numeric"
               style={{ flex: 1, padding: '0.55rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '1rem', letterSpacing: '0.2em', textAlign: 'center', fontFamily: 'monospace', outline: 'none' }} />
             <button onClick={enable} disabled={busy || code.trim().length < 6} style={{
-              background: busy || code.trim().length < 6 ? '#cbd5e1' : C.navy, color: '#fff', border: 'none',
+              background: busy || code.trim().length < 6 ? 'var(--f-linie-stark)' : C.navy, color: 'var(--f-papier)', border: 'none',
               borderRadius: 8, padding: '0.55rem 1.2rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer',
             }}>Aktivieren</button>
           </div>
@@ -130,14 +130,14 @@ export default function TwoFactorCard() {
           </span>
           {!status.required && (
             <button onClick={disable} disabled={busy} style={{
-              background: '#fff', color: '#dc2626', border: '1px solid #fecaca', borderRadius: 8,
+              background: 'var(--f-papier)', color: 'var(--f-rot)', border: '1px solid var(--f-linie-stark)', borderRadius: 8,
               padding: '0.45rem 0.9rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
             }}>Deaktivieren</button>
           )}
         </div>
       ) : !setup && (
         <button onClick={start} disabled={busy} style={{
-          background: C.navy, color: '#fff', border: 'none', borderRadius: 8,
+          background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8,
           padding: '0.6rem 1.2rem', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer',
         }}>{busy ? 'Moment…' : 'Zwei-Faktor-Authentifizierung einrichten'}</button>
       )}

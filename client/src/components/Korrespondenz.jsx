@@ -58,16 +58,16 @@ export default function Korrespondenz({ C, pfad, mitWarnung = false }) {
       </div>
 
       {mitWarnung && (
-        <div style={{ display: 'flex', gap: 7, alignItems: 'flex-start', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.55rem 0.8rem', fontSize: '0.78rem', color: '#78350f', lineHeight: 1.55, marginBottom: '0.7rem' }}>
+        <div style={{ display: 'flex', gap: 7, alignItems: 'flex-start', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.55rem 0.8rem', fontSize: '0.78rem', color: 'var(--f-warn)', lineHeight: 1.55, marginBottom: '0.7rem' }}>
           <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: 2 }} />
           <span>Enthält Klarnamen. Nicht für Käufer oder Verkäufer sichtbar.</span>
         </div>
       )}
 
       {fehler && (
-        <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 8, padding: '0.6rem 0.85rem', fontSize: '0.8rem', color: '#991b1b', lineHeight: 1.55 }}>
+        <div style={{ background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.6rem 0.85rem', fontSize: '0.8rem', color: 'var(--f-rot)', lineHeight: 1.55 }}>
           {fehler}
-          <span style={{ display: 'block', marginTop: 4, color: '#7f1d1d' }}>
+          <span style={{ display: 'block', marginTop: 4, color: 'var(--f-rot)' }}>
             Die Korrespondenz liegt in Phalanx OS und wird hier nicht gespeichert. Es wird deshalb
             auch kein älterer Stand angezeigt.
           </span>
@@ -83,12 +83,12 @@ export default function Korrespondenz({ C, pfad, mitWarnung = false }) {
           {personen.length > 1 && (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: '0.6rem' }}>
               <button onClick={() => setNurPerson('')}
-                style={{ background: nurPerson === '' ? C.navy : '#fff', color: nurPerson === '' ? '#fff' : C.navy, border: `1px solid ${C.border}`, borderRadius: 20, padding: '0.18rem 0.7rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>
+                style={{ background: nurPerson === '' ? C.navy : 'var(--f-papier)', color: nurPerson === '' ? 'var(--f-papier)' : C.navy, border: `1px solid ${C.border}`, borderRadius: 20, padding: '0.18rem 0.7rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>
                 Alle ({alle.length})
               </button>
               {personen.map((p) => (
                 <button key={p} onClick={() => setNurPerson(p)}
-                  style={{ background: nurPerson === p ? C.navy : '#fff', color: nurPerson === p ? '#fff' : C.navy, border: `1px solid ${C.border}`, borderRadius: 20, padding: '0.18rem 0.7rem', fontSize: '0.72rem', cursor: 'pointer' }}>
+                  style={{ background: nurPerson === p ? C.navy : 'var(--f-papier)', color: nurPerson === p ? 'var(--f-papier)' : C.navy, border: `1px solid ${C.border}`, borderRadius: 20, padding: '0.18rem 0.7rem', fontSize: '0.72rem', cursor: 'pointer' }}>
                   {p}
                 </button>
               ))}
@@ -110,8 +110,8 @@ export default function Korrespondenz({ C, pfad, mitWarnung = false }) {
                        : <ChevronRight size={14} style={{ flexShrink: 0, marginTop: 3, color: C.muted }} />}
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
-                      <span style={{ fontSize: '0.7rem', fontWeight: 700, color: raus ? '#065f46' : '#1e40af',
-                        background: raus ? '#ecfdf5' : '#eff6ff', borderRadius: 20, padding: '1px 8px' }}>
+                      <span style={{ fontSize: '0.7rem', fontWeight: 700, color: raus ? 'var(--f-gut)' : 'var(--f-primaer)',
+                        background: raus ? 'var(--f-gut-hell)' : 'var(--f-weich)', borderRadius: 20, padding: '1px 8px' }}>
                         {raus ? 'ausgehend' : 'eingehend'}
                       </span>
                       <span style={{ fontSize: '0.72rem', color: C.muted }}>{zeit(m.wann)}</span>

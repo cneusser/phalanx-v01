@@ -19,15 +19,17 @@ import {
   Target, Briefcase, Globe, Lightbulb, PieChart, Phone, Mail, MessageSquare,
 } from 'lucide-react';
 
+// Die Farben dieser Seite zeigen seit v0.534 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Die Werte selbst stehen dort und nirgends sonst.
 const C = {
-  navy:   '#111820',
-  accent: '#1D4E89',
-  steel:  '#8AB4D4',
-  bg:     '#F8FAFC',
-  card:   '#FFFFFF',
-  border: '#E2E8F0',
-  text:   '#0F172A',
-  muted:  '#64748B',
+  navy:   'var(--f-tinte)',
+  accent: 'var(--f-primaer)',
+  steel:  'var(--f-leiser)',
+  bg:     'var(--f-weich)',
+  card:   'var(--f-papier)',
+  border: 'var(--f-linie)',
+  text:   'var(--f-tinte)',
+  muted:  'var(--f-leise)',
 };
 
 // Der Schlüssel steht neben dem deutschen Text. Übersetzt wird erst beim
@@ -35,13 +37,13 @@ const C = {
 const statusMap = {
   // v0.489: „Pruefung ausstehend" stimmte nicht. Es wird nichts geprueft,
   // die Vereinbarung liegt sofort bereit.
-  requested: { schluessel: 'pd.nda_bereit', label: 'Vertraulichkeitsvereinbarung liegt bereit', icon: PenLine, color: '#f59e0b', bg: '#fef3c7' },
-  sent:      { schluessel: 'pd.nda_versendet',   label: 'NDA versendet - bitte unterschreiben', icon: PenLine,     color: '#3b82f6', bg: '#dbeafe' },
+  requested: { schluessel: 'pd.nda_bereit', label: 'Vertraulichkeitsvereinbarung liegt bereit', icon: PenLine, color: 'var(--f-warn)', bg: 'var(--f-warn-hell)' },
+  sent:      { schluessel: 'pd.nda_versendet',   label: 'NDA versendet - bitte unterschreiben', icon: PenLine,     color: 'var(--f-primaer)', bg: 'var(--f-weich)' },
   // Seit v0.489 geht der Datenraum mit der Unterschrift auf, es ist also
   // keine Freigabe mehr ausstehend. Vertrauliches bleibt einzeln freizugeben.
-  signed:    { schluessel: 'pd.nda_unterschrieben', label: 'Unterzeichnet, Unterlagen freigeschaltet', icon: CheckCircle, color: '#10b981', bg: '#d1fae5' },
-  approved:  { schluessel: 'pd.zugang_frei',     label: 'Zugang freigeschaltet',                icon: CheckCircle, color: '#10b981', bg: '#d1fae5' },
-  rejected:  { schluessel: 'pd.zugang_abgelehnt', label: 'Zugang abgelehnt',                    icon: AlertCircle, color: '#ef4444', bg: '#fee2e2' },
+  signed:    { schluessel: 'pd.nda_unterschrieben', label: 'Unterzeichnet, Unterlagen freigeschaltet', icon: CheckCircle, color: 'var(--f-gut)', bg: 'var(--f-gut-hell)' },
+  approved:  { schluessel: 'pd.zugang_frei',     label: 'Zugang freigeschaltet',                icon: CheckCircle, color: 'var(--f-gut)', bg: 'var(--f-gut-hell)' },
+  rejected:  { schluessel: 'pd.zugang_abgelehnt', label: 'Zugang abgelehnt',                    icon: AlertCircle, color: 'var(--f-rot)', bg: 'var(--f-rot-hell)' },
 };
 
 // Die Sprache kommt als Parameter herein, damit die Funktion am Modulrand
@@ -120,7 +122,7 @@ function LockedTabPlaceholder({ onRequestNDA, onSign, user, ndaStatus, navigate 
       </p>
       {!user ? (
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-          <Link to="/registrieren" style={{ background: C.navy, color: '#fff', padding: '0.6rem 1.25rem', borderRadius: 6, textDecoration: 'none', fontWeight: 600, fontSize: '0.85rem' }}>
+          <Link to="/registrieren" style={{ background: C.navy, color: 'var(--f-papier)', padding: '0.6rem 1.25rem', borderRadius: 6, textDecoration: 'none', fontWeight: 600, fontSize: '0.85rem' }}>
             Registrieren
           </Link>
           <Link to="/login" style={{ background: 'transparent', border: `1px solid ${C.navy}`, color: C.navy, padding: '0.6rem 1.25rem', borderRadius: 6, textDecoration: 'none', fontWeight: 600, fontSize: '0.85rem' }}>
@@ -128,11 +130,11 @@ function LockedTabPlaceholder({ onRequestNDA, onSign, user, ndaStatus, navigate 
           </Link>
         </div>
       ) : needsSign ? (
-        <button onClick={onSign} style={{ background: '#3b82f6', color: '#fff', border: 'none', padding: '0.7rem 1.6rem', borderRadius: 6, cursor: 'pointer', fontWeight: 700, fontSize: '0.9rem' }}>
+        <button onClick={onSign} style={{ background: 'var(--f-primaer)', color: 'var(--f-papier)', border: 'none', padding: '0.7rem 1.6rem', borderRadius: 6, cursor: 'pointer', fontWeight: 700, fontSize: '0.9rem' }}>
           NDA jetzt digital zeichnen
         </button>
       ) : !ndaStatus ? (
-        <button onClick={onRequestNDA} style={{ background: C.navy, color: '#fff', border: 'none', padding: '0.65rem 1.5rem', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem' }}>
+        <button onClick={onRequestNDA} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', padding: '0.65rem 1.5rem', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem' }}>
           Zugang anfordern
         </button>
       ) : null}
@@ -334,7 +336,7 @@ export default function ProjectDetail() {
   );
   if (error) return (
     <div style={{ padding: '3rem', textAlign: 'center' }}>
-      <div style={{ color: '#c00', fontSize: '0.9rem', background: '#fee', padding: '1rem', borderRadius: 6, display: 'inline-block', border: '1px solid #fca5a5' }}>{error}</div>
+      <div style={{ color: 'var(--f-rot)', fontSize: '0.9rem', background: 'var(--f-rot-hell)', padding: '1rem', borderRadius: 6, display: 'inline-block', border: '1px solid var(--f-linie-stark)' }}>{error}</div>
     </div>
   );
   if (!teaser) return null;
@@ -366,7 +368,7 @@ export default function ProjectDetail() {
     if (activeTab === 'overview') {
       return (
         <div>
-          <p style={{ color: '#444', lineHeight: 1.8, marginBottom: '1.5rem', fontSize: '0.9rem' }}>
+          <p style={{ color: 'var(--f-tinte)', lineHeight: 1.8, marginBottom: '1.5rem', fontSize: '0.9rem' }}>
             {teaser.short_description}
           </p>
 
@@ -379,7 +381,7 @@ export default function ProjectDetail() {
               {teaser.highlights.map((h, i) => (
                 <div key={i} style={{ display: 'flex', gap: '0.6rem', marginBottom: '0.5rem', alignItems: 'flex-start' }}>
                   <div style={{ width: 5, height: 5, borderRadius: '50%', background: C.steel, marginTop: 8, flexShrink: 0 }} />
-                  <span style={{ fontSize: '0.875rem', color: '#444', lineHeight: 1.6 }}>{h}</span>
+                  <span style={{ fontSize: '0.875rem', color: 'var(--f-tinte)', lineHeight: 1.6 }}>{h}</span>
                 </div>
               ))}
             </div>
@@ -399,20 +401,20 @@ export default function ProjectDetail() {
 
           {/* Exposé: nach NDA (IM-Gate) bzw. für Pfleger */}
           {(imUnlocked || teaser.can_manage) && (
-            <Link to={`/projekte/${teaser.id}/expose`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', background: C.navy, color: '#fff', borderRadius: 8, padding: '0.9rem 1.1rem', textDecoration: 'none', marginBottom: '1.25rem' }}>
+            <Link to={`/projekte/${teaser.id}/expose`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', background: C.navy, color: 'var(--f-papier)', borderRadius: 8, padding: '0.9rem 1.1rem', textDecoration: 'none', marginBottom: '1.25rem' }}>
               <span style={{ display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>{t('pd.expose_ansehen', 'Vollständiges Exposé ansehen')}</span>
                 <span style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.7)' }}>{teaser.can_manage ? 'Editor / Vorschau des Verkaufs-Exposés' : 'Eckdaten, Unternehmensprofil & Kaufpreisvorstellung'}</span>
               </span>
-              <span style={{ background: '#c9a96e', color: '#10202c', borderRadius: 6, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700 }}>{t('pd.oeffnen', 'Öffnen')} →</span>
+              <span style={{ background: 'var(--pxl-gold)', color: 'var(--f-tinte)', borderRadius: 6, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700 }}>{t('pd.oeffnen', 'Öffnen')} →</span>
             </Link>
           )}
 
           {/* Hinweis für zugeordnete Betrachter ohne Pflegerecht */}
           {user && !teaser.can_manage && teaser.project_role === 'viewer' && (
-            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 6, padding: '0.9rem 1.1rem', marginTop: '1rem', display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}>
-              <Lock size={15} color="#92400e" style={{ marginTop: 2, flexShrink: 0 }} />
-              <div style={{ fontSize: '0.82rem', color: '#92400e', lineHeight: 1.55 }}>
+            <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.9rem 1.1rem', marginTop: '1rem', display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}>
+              <Lock size={15} color="var(--f-warn)" style={{ marginTop: 2, flexShrink: 0 }} />
+              <div style={{ fontSize: '0.82rem', color: 'var(--f-warn)', lineHeight: 1.55 }}>
                 Sie sind für dieses Mandat als Betrachter freigeschaltet, aber noch nicht als Pfleger. Zum Bearbeiten der Daten bitten wir Sie, sich an Ihren Ansprechpartner bei Phalanx zu wenden.
               </div>
             </div>
@@ -434,15 +436,15 @@ export default function ProjectDetail() {
               </p>
               {!user ? (
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <Link to="/registrieren" style={{ background: C.navy, color: '#fff', padding: '0.55rem 1rem', borderRadius: 6, textDecoration: 'none', fontWeight: 600, fontSize: '0.82rem' }}>Registrieren</Link>
+                  <Link to="/registrieren" style={{ background: C.navy, color: 'var(--f-papier)', padding: '0.55rem 1rem', borderRadius: 6, textDecoration: 'none', fontWeight: 600, fontSize: '0.82rem' }}>Registrieren</Link>
                   <Link to="/login" style={{ border: `1px solid ${C.navy}`, color: C.navy, padding: '0.55rem 1rem', borderRadius: 6, textDecoration: 'none', fontWeight: 600, fontSize: '0.82rem' }}>Anmelden</Link>
                 </div>
               ) : !ndaStatus ? (
-                <button onClick={requestNDA} disabled={requesting} style={{ background: C.navy, color: '#fff', border: 'none', padding: '0.55rem 1.25rem', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', opacity: requesting ? 0.7 : 1 }}>
+                <button onClick={requestNDA} disabled={requesting} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', padding: '0.55rem 1.25rem', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', opacity: requesting ? 0.7 : 1 }}>
                   {requesting ? 'Wird angefragt…' : (isStartup ? 'Unterlagen anfragen' : 'NDA anfordern')}
                 </button>
               ) : (
-                <div style={{ fontSize: '0.82rem', color: '#666' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--f-leise)' }}>
                   {isStartup && ndaStatus === 'requested'
                     ? t('pd.hinweis_angefragt', 'Angefragt. Wir prüfen kurz und geben die Unterlagen dann frei.')
                     : (statusMap[ndaStatus] ? t(statusMap[ndaStatus].schluessel, statusMap[ndaStatus].label) : 'NDA-Status: ' + ndaStatus)}
@@ -457,7 +459,7 @@ export default function ProjectDetail() {
               {fullData.details?.full_description && fullData.details.full_description !== teaser.short_description && (
                 <div style={{ marginTop: '1.25rem' }}>
                   <h4 style={{ fontWeight: 700, color: C.text, marginBottom: '0.6rem', fontSize: '0.88rem' }}>{t('pd.beschreibung_voll', 'Vollständige Beschreibung')}</h4>
-                  <p style={{ color: '#444', lineHeight: 1.8, fontSize: '0.9rem' }}>{fullData.details.full_description}</p>
+                  <p style={{ color: 'var(--f-tinte)', lineHeight: 1.8, fontSize: '0.9rem' }}>{fullData.details.full_description}</p>
                 </div>
               )}
 
@@ -467,14 +469,14 @@ export default function ProjectDetail() {
                     <Lightbulb size={14} color={C.navy} />
                     <span style={{ fontWeight: 700, color: C.text, fontSize: '0.85rem' }}>{t('pd.problem_loesung', 'Problem & Lösung')}</span>
                   </div>
-                  <p style={{ color: '#555', fontSize: '0.83rem', lineHeight: 1.65 }}>{fullData.details.problem_solution}</p>
+                  <p style={{ color: 'var(--f-leise)', fontSize: '0.83rem', lineHeight: 1.65 }}>{fullData.details.problem_solution}</p>
                 </div>
               )}
 
               {fullData.details?.key_risks && (
-                <div style={{ marginTop: '1rem', background: '#fff8e1', borderRadius: 6, padding: '0.9rem', border: '1px solid #ffe082' }}>
-                  <h4 style={{ fontWeight: 600, color: '#92400e', marginBottom: '0.35rem', fontSize: '0.8rem' }}>Wesentliche Risiken</h4>
-                  <p style={{ color: '#78350f', fontSize: '0.82rem', lineHeight: 1.5 }}>{fullData.details.key_risks}</p>
+                <div style={{ marginTop: '1rem', background: 'var(--f-papier)8e1', borderRadius: 6, padding: '0.9rem', border: '1px solid var(--f-linie-stark)' }}>
+                  <h4 style={{ fontWeight: 600, color: 'var(--f-warn)', marginBottom: '0.35rem', fontSize: '0.8rem' }}>Wesentliche Risiken</h4>
+                  <p style={{ color: 'var(--f-warn)', fontSize: '0.82rem', lineHeight: 1.5 }}>{fullData.details.key_risks}</p>
                 </div>
               )}
             </>
@@ -534,7 +536,7 @@ export default function ProjectDetail() {
                   {isStartup ? t('pd.gruenderteam', 'Gründerteam') : t('pd.management', 'Management')}
                 </h4>
               </div>
-              <p style={{ color: '#444', fontSize: '0.85rem', lineHeight: 1.75, whiteSpace: 'pre-line' }}>
+              <p style={{ color: 'var(--f-tinte)', fontSize: '0.85rem', lineHeight: 1.75, whiteSpace: 'pre-line' }}>
                 {fullData.details.team_description}
               </p>
             </div>
@@ -543,7 +545,7 @@ export default function ProjectDetail() {
           {!isStartup && fullData?.details?.growth_strategy && (
             <div>
               <h4 style={{ fontWeight: 600, color: C.text, marginBottom: '0.5rem', fontSize: '0.875rem' }}>Wachstumsstrategie</h4>
-              <p style={{ color: '#555', fontSize: '0.85rem', lineHeight: 1.6 }}>{fullData.details.growth_strategy}</p>
+              <p style={{ color: 'var(--f-leise)', fontSize: '0.85rem', lineHeight: 1.6 }}>{fullData.details.growth_strategy}</p>
             </div>
           )}
 
@@ -556,7 +558,7 @@ export default function ProjectDetail() {
                   {t.map((item, i) => (
                     <div key={i} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.4rem', alignItems: 'flex-start' }}>
                       <CheckCircle size={13} color={C.steel} style={{ marginTop: 3, flexShrink: 0 }} />
-                      <span style={{ fontSize: '0.83rem', color: '#444', lineHeight: 1.5 }}>{item}</span>
+                      <span style={{ fontSize: '0.83rem', color: 'var(--f-tinte)', lineHeight: 1.5 }}>{item}</span>
                     </div>
                   ))}
                 </div>
@@ -583,15 +585,15 @@ export default function ProjectDetail() {
                 { key: 'SAM', label: 'Serviceable Addressable Market', value: 'k. A.', accent: false },
                 { key: 'SOM', label: 'Serviceable Obtainable Market', value: 'k. A.', accent: true },
               ].map(({ key, label, value, accent }) => (
-                <div key={key} style={{ background: accent ? '#f0fdf4' : C.bg, borderRadius: 6, padding: '1rem', textAlign: 'center', border: `1px solid ${accent ? '#bbf7d0' : C.border}` }}>
+                <div key={key} style={{ background: accent ? 'var(--f-gut-hell)' : C.bg, borderRadius: 6, padding: '1rem', textAlign: 'center', border: `1px solid ${accent ? 'var(--f-linie-stark)' : C.border}` }}>
                   <div style={{ fontSize: '0.62rem', color: C.muted, letterSpacing: '0.09em', fontWeight: 700, marginBottom: '0.35rem' }}>{key}</div>
-                  <div style={{ fontWeight: 800, color: accent ? '#166534' : C.text, fontSize: '1.1rem' }}>{value}</div>
+                  <div style={{ fontWeight: 800, color: accent ? 'var(--f-gut)' : C.text, fontSize: '1.1rem' }}>{value}</div>
                   <div style={{ fontSize: '0.68rem', color: C.muted, marginTop: '0.2rem' }}>{label}</div>
                 </div>
               ))}
             </div>
           )}
-          <p style={{ color: '#555', fontSize: '0.83rem', lineHeight: 1.7 }}>
+          <p style={{ color: 'var(--f-leise)', fontSize: '0.83rem', lineHeight: 1.7 }}>
             Vollständige Marktanalyse und Wettbewerbslandschaft im Confidential Information Memorandum (CIM).
           </p>
         </div>
@@ -619,17 +621,17 @@ export default function ProjectDetail() {
                   <PieChart size={13} color={C.navy} />
                   <span style={{ fontWeight: 700, color: C.text, fontSize: '0.85rem' }}>Mittelverwendung</span>
                 </div>
-                <p style={{ color: '#555', fontSize: '0.83rem', lineHeight: 1.7 }}>{fullData.details.use_of_funds}</p>
+                <p style={{ color: 'var(--f-leise)', fontSize: '0.83rem', lineHeight: 1.7 }}>{fullData.details.use_of_funds}</p>
               </div>
             )}
 
             {fullData?.details?.milestones && (
-              <div style={{ background: '#f0fdf4', borderRadius: 6, padding: '1.1rem', border: '1px solid #bbf7d0' }}>
+              <div style={{ background: 'var(--f-gut-hell)', borderRadius: 6, padding: '1.1rem', border: '1px solid var(--f-linie-stark)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.5rem' }}>
-                  <Target size={13} color="#166534" />
-                  <span style={{ fontWeight: 700, color: '#166534', fontSize: '0.85rem' }}>Meilensteine (12 Monate)</span>
+                  <Target size={13} color="var(--f-gut)" />
+                  <span style={{ fontWeight: 700, color: 'var(--f-gut)', fontSize: '0.85rem' }}>Meilensteine (12 Monate)</span>
                 </div>
-                <p style={{ color: '#166534', fontSize: '0.83rem', lineHeight: 1.65 }}>{fullData.details.milestones}</p>
+                <p style={{ color: 'var(--f-gut)', fontSize: '0.83rem', lineHeight: 1.65 }}>{fullData.details.milestones}</p>
               </div>
             )}
 
@@ -656,7 +658,7 @@ export default function ProjectDetail() {
               </div>
             ))}
           </div>
-          <div style={{ background: '#f0f4ff', borderRadius: 6, padding: '0.9rem', fontSize: '0.8rem', color: '#555', border: '1px solid #c7d2fe' }}>
+          <div style={{ background: 'var(--f-weich)', borderRadius: 6, padding: '0.9rem', fontSize: '0.8rem', color: 'var(--f-leise)', border: '1px solid var(--f-linie-stark)' }}>
             Detaillierte Jahresabschlüsse stehen im Bereich <strong>Dokumente</strong> zur Verfügung.
           </div>
         </div>
@@ -706,11 +708,11 @@ export default function ProjectDetail() {
           return (
             <div style={{ display: 'flex', gap: '0.4rem' }}>
               <Link to={`/projekte/${id}/expose`}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '0.4rem 0.8rem', background: C.navy, color: '#fff', borderRadius: 6, fontSize: '0.76rem', fontWeight: 700, textDecoration: 'none' }}>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '0.4rem 0.8rem', background: C.navy, color: 'var(--f-papier)', borderRadius: 6, fontSize: '0.76rem', fontWeight: 700, textDecoration: 'none' }}>
                 Ansehen
               </Link>
               <button onClick={exposePdf}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '0.4rem 0.8rem', background: '#fff', color: C.navy, border: `1px solid ${C.navy}`, borderRadius: 6, fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '0.4rem 0.8rem', background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.navy}`, borderRadius: 6, fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
                 PDF
               </button>
             </div>
@@ -724,8 +726,8 @@ export default function ProjectDetail() {
             title={fileMissing ? t('pd.datei_folgt', 'Die Datei wird vom Berater in Kürze bereitgestellt') : 'Herunterladen'}
             style={{
               display: 'flex', alignItems: 'center', gap: '0.35rem',
-              background: fileMissing ? '#e2e8f0' : C.navy,
-              color: fileMissing ? '#94a3b8' : '#fff',
+              background: fileMissing ? 'var(--f-linie)' : C.navy,
+              color: fileMissing ? 'var(--f-leiser)' : 'var(--f-papier)',
               border: 'none', padding: '0.4rem 0.85rem', borderRadius: 6,
               cursor: fileMissing ? 'not-allowed' : 'pointer', fontSize: '0.75rem', fontWeight: 600,
             }}
@@ -742,7 +744,7 @@ export default function ProjectDetail() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
               <Globe size={15} color={C.navy} />
               <h4 style={{ fontWeight: 700, color: C.text, fontSize: '0.9rem', margin: 0 }}>{t('pd.dok_oeffentlich', 'Öffentliche Dokumente')}</h4>
-              <span style={{ background: '#dcfce7', color: '#166534', padding: '0.1rem 0.4rem', borderRadius: 4, fontSize: '0.65rem', fontWeight: 700 }}>{t('pd.ohne_nda', 'Ohne NDA verfügbar')}</span>
+              <span style={{ background: 'var(--f-gut-hell)', color: 'var(--f-gut)', padding: '0.1rem 0.4rem', borderRadius: 4, fontSize: '0.65rem', fontWeight: 700 }}>{t('pd.ohne_nda', 'Ohne NDA verfügbar')}</span>
             </div>
 
             {publicDocs.length === 0 ? (
@@ -770,21 +772,21 @@ export default function ProjectDetail() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
               <Lock size={15} color={C.navy} />
               <h4 style={{ fontWeight: 700, color: C.text, fontSize: '0.9rem', margin: 0 }}>Vertrauliche Dokumente</h4>
-              <span style={{ background: imUnlocked ? '#d1fae5' : '#fef3c7', color: imUnlocked ? '#065f46' : '#92400e', padding: '0.1rem 0.4rem', borderRadius: 4, fontSize: '0.65rem', fontWeight: 700 }}>
+              <span style={{ background: imUnlocked ? 'var(--f-gut-hell)' : 'var(--f-warn-hell)', color: imUnlocked ? 'var(--f-gut)' : 'var(--f-warn)', padding: '0.1rem 0.4rem', borderRadius: 4, fontSize: '0.65rem', fontWeight: 700 }}>
                 {approved ? 'NDA freigegeben' : imUnlocked ? 'IM freigeschaltet (NDA signiert)' : 'NDA erforderlich'}
               </span>
             </div>
 
             {!imUnlocked ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem 1.25rem', background: C.bg, borderRadius: 6, border: `1px solid ${C.border}` }}>
-                <div style={{ width: 36, height: 36, background: '#fef3c7', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <Lock size={16} color='#92400e' />
+                <div style={{ width: 36, height: 36, background: 'var(--f-warn-hell)', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Lock size={16} color='var(--f-warn)' />
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600, fontSize: '0.83rem', color: C.text }}>Informationsmemorandum (IM/CIM)</div>
                   <div style={{ fontSize: '0.72rem', color: C.muted }}>{t('pd.unterlagen_nach_nda', 'Vollständige Unterlagen nach NDA-Freigabe')}</div>
                 </div>
-                <span style={{ fontSize: '0.75rem', color: '#92400e', fontWeight: 600 }}>NDA erforderlich</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--f-warn)', fontWeight: 600 }}>NDA erforderlich</span>
               </div>
             ) : approved ? (
               /* Nach persönlicher Freigabe: der echte Datenraum (Safe) mit Ordnerbaum,
@@ -843,7 +845,7 @@ export default function ProjectDetail() {
       const darfFragen = isAdmin || ['signed', 'approved'].includes(ndaStatus);
       if (!darfFragen) {
         return (
-          <div style={{ color: '#555', fontSize: '0.875rem', lineHeight: 1.7 }}>
+          <div style={{ color: 'var(--f-leise)', fontSize: '0.875rem', lineHeight: 1.7 }}>
             Das Q&A steht Ihnen zur Verfügung, sobald die Vertraulichkeitsvereinbarung unterschrieben ist.
             Danach beantwortet der Transaktionsberater Ihre Fragen hier direkt.
           </div>
@@ -852,7 +854,7 @@ export default function ProjectDetail() {
 
       return (
         <div>
-          <p style={{ color: '#555', fontSize: '0.875rem', lineHeight: 1.7, marginBottom: '1rem' }}>
+          <p style={{ color: 'var(--f-leise)', fontSize: '0.875rem', lineHeight: 1.7, marginBottom: '1rem' }}>
             Stellen Sie hier Ihre Fragen zum Mandat: der Transaktionsberater antwortet direkt in diesem Bereich.
             Häufige Fragen beantworten wir für alle Interessenten sichtbar; der Fragesteller bleibt dabei anonym.
           </p>
@@ -863,24 +865,24 @@ export default function ProjectDetail() {
               placeholder={t('pd.frage_platzhalter', 'Ihre Frage zum Mandat…')}
               style={{ flex: 1, padding: '0.6rem 0.8rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.85rem', outline: 'none' }}
             />
-            <button onClick={askQuestion} style={{ padding: '0.6rem 1.25rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.82rem', fontWeight: 600 }}>
+            <button onClick={askQuestion} style={{ padding: '0.6rem 1.25rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.82rem', fontWeight: 600 }}>
               Frage stellen
             </button>
           </div>
-          {qaMsg && <div style={{ background: qaMsg.startsWith('Fehler') ? '#fee2e2' : '#d1fae5', borderRadius: 6, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: qaMsg.startsWith('Fehler') ? '#991b1b' : '#065f46' }}>{qaMsg}</div>}
+          {qaMsg && <div style={{ background: qaMsg.startsWith('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', borderRadius: 6, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: qaMsg.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{qaMsg}</div>}
 
           {questions.length === 0 ? (
             <p style={{ color: C.muted, fontSize: '0.83rem' }}>{t('pd.keine_fragen', 'Noch keine Fragen gestellt.')}</p>
           ) : questions.map(q => (
             <div key={q.id} style={{
-              background: q.is_public === 1 && !q.is_mine ? '#f4f6f7' : C.bg,
-              border: `1px solid ${q.is_public === 1 && !q.is_mine ? '#bfdbfe' : C.border}`,
+              background: q.is_public === 1 && !q.is_mine ? 'var(--f-grund)' : C.bg,
+              border: `1px solid ${q.is_public === 1 && !q.is_mine ? 'var(--f-linie-stark)' : C.border}`,
               borderRadius: 6, padding: '0.9rem 1rem', marginBottom: '0.75rem',
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
                 <div style={{ fontSize: '0.85rem', fontWeight: 600, color: C.text, marginBottom: '0.3rem' }}>{q.question}</div>
                 {q.is_public === 1 && (
-                  <span style={{ background: '#dbeafe', color: '#1e40af', padding: '0.1rem 0.45rem', borderRadius: 20, fontSize: '0.64rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                  <span style={{ background: 'var(--f-weich)', color: 'var(--f-primaer)', padding: '0.1rem 0.45rem', borderRadius: 20, fontSize: '0.64rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
                     {q.is_mine === false || q.is_mine === 0 ? t('pd.haeufige_frage', 'Häufige Frage') : t('pd.fuer_alle_sichtbar', 'Für alle sichtbar')}
                   </span>
                 )}
@@ -894,14 +896,14 @@ export default function ProjectDetail() {
                 <div style={{ fontSize: '0.68rem', color: C.muted, marginBottom: '0.4rem' }}>Von: {q.buyer_name}</div>
               )}
               {q.answer && (
-                <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 6, padding: '0.6rem 0.8rem', fontSize: '0.83rem', color: '#166534' }}>
+                <div style={{ background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.6rem 0.8rem', fontSize: '0.83rem', color: 'var(--f-gut)' }}>
                   {q.answer}
                 </div>
               )}
               {isAdmin && !q.answer && (
                 <div style={{ marginTop: '0.5rem' }}>
                   <textarea value={qaDrafts[q.id] || ''} onChange={e => setQaDrafts(s => ({ ...s, [q.id]: e.target.value }))} rows={2} placeholder="Antwort verfassen…" style={{ width: '100%', padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.83rem', outline: 'none', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }} />
-                  <button onClick={() => answerQuestion(q.id)} style={{ marginTop: '0.4rem', padding: '0.45rem 1rem', background: '#166534', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem', fontWeight: 700 }}>Antworten & zusenden</button>
+                  <button onClick={() => answerQuestion(q.id)} style={{ marginTop: '0.4rem', padding: '0.45rem 1rem', background: 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem', fontWeight: 700 }}>Antworten & zusenden</button>
                 </div>
               )}
             </div>
@@ -914,11 +916,11 @@ export default function ProjectDetail() {
     if (activeTab === 'contact') {
       return (
         <div>
-          <p style={{ color: '#555', fontSize: '0.875rem', lineHeight: 1.7, marginBottom: '1.25rem' }}>
+          <p style={{ color: 'var(--f-leise)', fontSize: '0.875rem', lineHeight: 1.7, marginBottom: '1.25rem' }}>
             Sie haben Fragen zu diesem Mandat? Nehmen Sie direkt und diskret über die Plattform Kontakt mit Ihrem Berater auf.
           </p>
           <button onClick={contactAdvisor} disabled={contacting} style={{
-            display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: C.navy, color: '#fff',
+            display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: C.navy, color: 'var(--f-papier)',
             border: 'none', borderRadius: 8, padding: '0.7rem 1.2rem', fontSize: '0.9rem', fontWeight: 700,
             cursor: contacting ? 'default' : 'pointer', marginBottom: '1.25rem',
           }}>
@@ -944,7 +946,7 @@ export default function ProjectDetail() {
   };
 
   return (
-    <div style={{ background: C.bg, minHeight: '100vh' }}>
+    <div className="flaeche" style={{ minHeight: '100vh' }}>
       <div style={{ maxWidth: 1060, margin: '0 auto', padding: '2.5rem 1.5rem' }}>
         {/* Breadcrumb */}
         <div style={{ fontSize: '0.8rem', color: C.muted, marginBottom: '1.5rem', display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
@@ -965,8 +967,8 @@ export default function ProjectDetail() {
                   title={watched ? t('pd.nicht_mehr_folgen', 'Diesem Mandat nicht mehr folgen') : t('pd.folgen', 'Diesem Mandat folgen, Sie werden über Änderungen informiert')}
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer',
-                    background: watched ? '#fef3c7' : C.bg, color: watched ? '#92400e' : C.muted,
-                    border: `1px solid ${watched ? '#fcd34d' : C.border}`, borderRadius: 20,
+                    background: watched ? 'var(--f-warn-hell)' : C.bg, color: watched ? 'var(--f-warn)' : C.muted,
+                    border: `1px solid ${watched ? 'var(--f-linie-stark)' : C.border}`, borderRadius: 20,
                     padding: '0.3rem 0.75rem', fontSize: '0.75rem', fontWeight: 700,
                   }}>
                   {watched ? t('pd.sie_folgen', '★ Sie folgen') : t('pd.folgen_kurz', '☆ Folgen')}
@@ -978,8 +980,8 @@ export default function ProjectDetail() {
                   onClick={() => navigate(`/projekte?mandate_type=${encodeURIComponent(teaser.mandate_type || 'ma')}`)}
                   title={t('pd.aehnliche_anzeigen', 'Ähnliche Mandate anzeigen')}
                   style={{
-                    background: teaser.mandate_type === 'fundraising' ? '#EDE9FE' : '#EDF4FA',
-                    color: teaser.mandate_type === 'fundraising' ? '#5B21B6' : C.navy,
+                    background: teaser.mandate_type === 'fundraising' ? 'var(--f-weich)' : 'var(--f-weich)',
+                    color: teaser.mandate_type === 'fundraising' ? 'var(--f-primaer)' : C.navy,
                     padding: '0.22rem 0.6rem', borderRadius: 6, fontSize: '0.68rem', fontWeight: 700,
                     cursor: 'pointer',
                   }}>
@@ -989,7 +991,7 @@ export default function ProjectDetail() {
                   <span
                     onClick={() => teaser.deal_type && navigate(`/projekte?deal_type=${encodeURIComponent(teaser.deal_type)}`)}
                     title={t('pd.dealtyp_anzeigen', 'Mandate mit diesem Deal-Typ anzeigen')}
-                    style={{ background: '#fef3c7', color: '#92400e', padding: '0.22rem 0.6rem', borderRadius: 6, fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer' }}>
+                    style={{ background: 'var(--f-warn-hell)', color: 'var(--f-warn)', padding: '0.22rem 0.6rem', borderRadius: 6, fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer' }}>
                     {teaser.stage || teaser.deal_type}
                   </span>
                 )}
@@ -1010,7 +1012,7 @@ export default function ProjectDetail() {
                   </span>
                 )}
                 {teaser.status === 'active' && (
-                  <span style={{ background: '#d1fae5', color: '#065f46', padding: '0.22rem 0.6rem', borderRadius: 6, fontSize: '0.68rem', fontWeight: 700 }}>
+                  <span style={{ background: 'var(--f-gut-hell)', color: 'var(--f-gut)', padding: '0.22rem 0.6rem', borderRadius: 6, fontSize: '0.68rem', fontWeight: 700 }}>
                     Aktiv
                   </span>
                 )}
@@ -1028,8 +1030,8 @@ export default function ProjectDetail() {
                   <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                     <button onClick={() => setShowTeam(true)} style={{ padding: '0.5rem 0.9rem', borderRadius: 6, border: `1px solid ${C.border}`, background: C.bg, color: C.navy, cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600, whiteSpace: 'nowrap' }}>👥 Team</button>
                     <button onClick={() => setShowEdit(true)} style={{ padding: '0.5rem 0.9rem', borderRadius: 6, border: `1px solid ${C.border}`, background: C.bg, color: C.navy, cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600, whiteSpace: 'nowrap' }}>✎ Pflegen</button>
-                    <Link to={`/mandat/${teaser.id}/expose`} style={{ padding: '0.5rem 0.9rem', borderRadius: 6, border: 'none', background: C.accent, color: '#fff', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600, whiteSpace: 'nowrap', textDecoration: 'none' }}>📄 Exposé</Link>
-                    <Link to={`/mandat/${teaser.id}/safe`} style={{ padding: '0.5rem 0.9rem', borderRadius: 6, border: 'none', background: C.navy, color: '#fff', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600, whiteSpace: 'nowrap', textDecoration: 'none' }}>🔒 Safe</Link>
+                    <Link to={`/mandat/${teaser.id}/expose`} style={{ padding: '0.5rem 0.9rem', borderRadius: 6, border: 'none', background: C.accent, color: 'var(--f-papier)', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600, whiteSpace: 'nowrap', textDecoration: 'none' }}>📄 Exposé</Link>
+                    <Link to={`/mandat/${teaser.id}/safe`} style={{ padding: '0.5rem 0.9rem', borderRadius: 6, border: 'none', background: C.navy, color: 'var(--f-papier)', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600, whiteSpace: 'nowrap', textDecoration: 'none' }}>🔒 Safe</Link>
                   </div>
                 )}
               </div>
@@ -1063,7 +1065,7 @@ export default function ProjectDetail() {
               )}
 
               {/* Kurzbeschreibung */}
-              <p style={{ color: '#555', lineHeight: 1.75, marginBottom: teaser.highlights?.length ? '1.5rem' : 0, fontSize: '0.9rem' }}>
+              <p style={{ color: 'var(--f-leise)', lineHeight: 1.75, marginBottom: teaser.highlights?.length ? '1.5rem' : 0, fontSize: '0.9rem' }}>
                 {teaser.short_description}
               </p>
 
@@ -1076,7 +1078,7 @@ export default function ProjectDetail() {
                   {teaser.highlights.map((h, i) => (
                     <div key={i} style={{ display: 'flex', gap: '0.6rem', marginBottom: '0.5rem', alignItems: 'flex-start' }}>
                       <div style={{ width: 5, height: 5, borderRadius: '50%', background: C.steel, marginTop: 8, flexShrink: 0 }} />
-                      <span style={{ fontSize: '0.875rem', color: '#444', lineHeight: 1.6 }}>{h}</span>
+                      <span style={{ fontSize: '0.875rem', color: 'var(--f-tinte)', lineHeight: 1.6 }}>{h}</span>
                     </div>
                   ))}
                 </div>
@@ -1138,7 +1140,7 @@ export default function ProjectDetail() {
                   <p style={{ color: C.muted, fontSize: '0.83rem', lineHeight: 1.6, marginBottom: '1.25rem' }}>
                     Registrieren Sie sich kostenlos, um eine NDA anzufordern und Detailinformationen zu erhalten.
                   </p>
-                  <Link to="/registrieren" style={{ display: 'block', background: C.navy, color: '#fff', padding: '0.75rem', borderRadius: 6, textDecoration: 'none', fontWeight: 600, fontSize: '0.875rem', textAlign: 'center', marginBottom: '0.65rem' }}>
+                  <Link to="/registrieren" style={{ display: 'block', background: C.navy, color: 'var(--f-papier)', padding: '0.75rem', borderRadius: 6, textDecoration: 'none', fontWeight: 600, fontSize: '0.875rem', textAlign: 'center', marginBottom: '0.65rem' }}>
                     Jetzt registrieren
                   </Link>
                   <Link to="/login" style={{ display: 'block', border: `1px solid ${C.navy}`, color: C.navy, padding: '0.65rem', borderRadius: 6, textDecoration: 'none', fontWeight: 600, fontSize: '0.875rem', textAlign: 'center' }}>
@@ -1146,9 +1148,9 @@ export default function ProjectDetail() {
                   </Link>
                 </>
               ) : ndaStatus === 'admin' ? (
-                <div style={{ background: '#d1fae5', borderRadius: 6, padding: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  <Shield size={15} color="#065f46" />
-                  <span style={{ fontSize: '0.82rem', color: '#065f46', fontWeight: 600 }}>Admin-Vollzugriff</span>
+                <div style={{ background: 'var(--f-gut-hell)', borderRadius: 6, padding: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                  <Shield size={15} color="var(--f-gut)" />
+                  <span style={{ fontSize: '0.82rem', color: 'var(--f-gut)', fontWeight: 600 }}>Admin-Vollzugriff</span>
                 </div>
               ) : ndaStatus ? (
                 <>
@@ -1158,7 +1160,7 @@ export default function ProjectDetail() {
                     return (
                       <div style={{ background: s.bg, borderRadius: 6, padding: '0.9rem', display: 'flex', alignItems: 'flex-start', gap: '0.6rem', marginBottom: '1rem' }}>
                         <Icon size={15} color={s.color} style={{ flexShrink: 0, marginTop: 2 }} />
-                        <span style={{ fontSize: '0.82rem', color: '#333', fontWeight: 500, lineHeight: 1.5 }}>{s.label}</span>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--f-tinte)', fontWeight: 500, lineHeight: 1.5 }}>{s.label}</span>
                       </div>
                     );
                   })()}
@@ -1175,17 +1177,17 @@ export default function ProjectDetail() {
                       nachgefragt, ob noch etwas fehle. Es fehlte die
                       Unterschrift. */}
                   {!isStartup && nachweis && !nachweis.belegt && (
-                    <div style={{ background: '#FFFBEB', border: '1px solid #fcd34d', borderRadius: 6, padding: '0.8rem', marginBottom: '0.75rem' }}>
-                      <div style={{ fontSize: '0.8rem', color: '#92400e', fontWeight: 700, marginBottom: 4 }}>
+                    <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.8rem', marginBottom: '0.75rem' }}>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--f-warn)', fontWeight: 700, marginBottom: 4 }}>
                         Die Vertraulichkeitsvereinbarung fehlt noch
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: '#92400e', lineHeight: 1.55 }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--f-warn)', lineHeight: 1.55 }}>
                         Uns liegt von Ihnen keine unterschriebene Vereinbarung vor, weder online
                         unterzeichnet noch zurückgeschickt. Sie können sie hier in zwei Minuten
                         unterzeichnen.
                       </div>
                       <button onClick={() => setShowNDAModal(true)} style={{
-                        marginTop: 9, width: '100%', background: '#b45309', color: '#fff', border: 'none',
+                        marginTop: 9, width: '100%', background: 'var(--f-warn)', color: 'var(--f-papier)', border: 'none',
                         padding: '0.6rem', borderRadius: 6, fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
                       }}>
@@ -1194,15 +1196,15 @@ export default function ProjectDetail() {
                     </div>
                   )}
                   {!isStartup && nachweis && nachweis.belegt && nachweis.art === 'datei' && (
-                    <div style={{ fontSize: '0.75rem', color: '#065f46', marginBottom: '0.75rem', lineHeight: 1.5 }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--f-gut)', marginBottom: '0.75rem', lineHeight: 1.5 }}>
                       Ihre unterschriebene Vereinbarung liegt uns vor
                       {nachweis.zeitpunkt ? ` (vom ${new Date(nachweis.zeitpunkt).toLocaleDateString('de-DE')})` : ''}.
                     </div>
                   )}
                   {!isStartup && (ndaStatus === 'sent' || ndaStatus === 'requested') && !(nachweis && !nachweis.belegt) && (
                     <button onClick={() => setShowNDAModal(true)} style={{
-                      width: '100%', background: ndaStatus === 'sent' ? '#3b82f6' : '#f59e0b',
-                      color: '#fff', border: 'none', padding: '0.75rem', borderRadius: 6,
+                      width: '100%', background: ndaStatus === 'sent' ? 'var(--f-primaer)' : 'var(--f-warn)',
+                      color: 'var(--f-papier)', border: 'none', padding: '0.75rem', borderRadius: 6,
                       fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer', marginBottom: '0.75rem',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
                     }}>
@@ -1251,7 +1253,7 @@ export default function ProjectDetail() {
                       : t('pd.nda_anfordern_zugang', 'Fordern Sie eine Vertraulichkeitsvereinbarung (NDA) an, um Zugang zu erhalten.')}
                   </p>
                   <button onClick={requestNDA} disabled={requesting} style={{
-                    width: '100%', background: C.navy, color: '#fff', border: 'none',
+                    width: '100%', background: C.navy, color: 'var(--f-papier)', border: 'none',
                     padding: '0.75rem', borderRadius: 6, fontWeight: 600, fontSize: '0.875rem',
                     cursor: requesting ? 'not-allowed' : 'pointer', opacity: requesting ? 0.7 : 1,
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
@@ -1262,7 +1264,7 @@ export default function ProjectDetail() {
               )}
 
               <div style={{ marginTop: '1.25rem', padding: '0.9rem', background: C.bg, borderRadius: 6, border: `1px solid ${C.border}` }}>
-                <div style={{ fontSize: '0.75rem', color: '#555', lineHeight: 1.7 }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--f-leise)', lineHeight: 1.7 }}>
                   <strong style={{ color: C.text, display: 'block', marginBottom: '0.35rem', fontSize: '0.8rem' }}>Ansprechpartner</strong>
                   <div style={{ fontWeight: 600, color: C.text, marginBottom: '0.2rem', fontSize: '0.82rem' }}>Christian Neusser</div>
                   <a href="mailto:neusser@phalanx.de" style={{ color: C.navy, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.3rem', marginBottom: '0.2rem' }}>

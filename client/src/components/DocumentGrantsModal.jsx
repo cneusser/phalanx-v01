@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { X, Lock, Unlock, Plus, Trash2, Eye, Download, Users } from 'lucide-react';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-grund)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
 const SUBJECTS = [['user', 'Person'], ['buyer_group', 'Käufergruppe'], ['party_all', 'Alle Beteiligten'], ['group', 'Eigene Gruppe']];
-const sel = { padding: '0.5rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.82rem', background: '#fff' };
+const sel = { padding: '0.5rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.82rem', background: 'var(--f-papier)' };
 
 // Feingranulare Zugriffsstruktur je Dokument (Drooms-Modell): beschränken und
 // gezielt an Personen, Käufergruppen, alle Beteiligten oder eigene Gruppen
@@ -69,23 +69,23 @@ export default function DocumentGrantsModal({ projectId, doc, onClose, onChanged
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: '1rem' }}>
-      <div style={{ background: '#fff', borderRadius: 10, padding: '1.5rem', width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto' }}>
+      <div style={{ background: 'var(--f-papier)', borderRadius: 10, padding: '1.5rem', width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
           <h2 style={{ fontWeight: 700, color: C.text, fontSize: '1.05rem', margin: 0 }}>Freigaben je Dokument</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999' }}><X size={20} /></button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-leiser)' }}><X size={20} /></button>
         </div>
         <div style={{ fontSize: '0.82rem', color: C.muted, marginBottom: '1rem' }}>{doc.filename}</div>
 
-        {msg && <div style={{ background: '#fee2e2', color: '#991b1b', borderRadius: 6, padding: '0.5rem 0.8rem', fontSize: '0.8rem', marginBottom: '0.8rem' }}>{msg}</div>}
+        {msg && <div style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', borderRadius: 6, padding: '0.5rem 0.8rem', fontSize: '0.8rem', marginBottom: '0.8rem' }}>{msg}</div>}
 
         {/* Beschränkung an/aus */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', background: data?.restricted ? '#fffbeb' : C.bg, border: `1px solid ${data?.restricted ? '#fde68a' : C.border}`, borderRadius: 8, padding: '0.7rem 0.9rem', marginBottom: '1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', background: data?.restricted ? 'var(--f-warn-hell)' : C.bg, border: `1px solid ${data?.restricted ? 'var(--f-linie-stark)' : C.border}`, borderRadius: 8, padding: '0.7rem 0.9rem', marginBottom: '1rem' }}>
           <div style={{ fontSize: '0.83rem', color: C.text }}>
             {data?.restricted
               ? <><Lock size={14} style={{ verticalAlign: -2 }} /> Beschränkt: nur freigegebene Subjekte sehen dieses Dokument.</>
               : <><Unlock size={14} style={{ verticalAlign: -2 }} /> Offen: alle datenraumberechtigten Interessenten sehen es.</>}
           </div>
-          <button onClick={() => setRestricted(!data?.restricted)} style={{ flexShrink: 0, background: data?.restricted ? '#fff' : C.navy, color: data?.restricted ? C.navy : '#fff', border: `1px solid ${C.navy}`, borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
+          <button onClick={() => setRestricted(!data?.restricted)} style={{ flexShrink: 0, background: data?.restricted ? 'var(--f-papier)' : C.navy, color: data?.restricted ? C.navy : 'var(--f-papier)', border: `1px solid ${C.navy}`, borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
             {data?.restricted ? 'Öffnen' : 'Beschränken'}
           </button>
         </div>
@@ -123,7 +123,7 @@ export default function DocumentGrantsModal({ projectId, doc, onClose, onChanged
               <option value="read">Nur Ansicht</option>
               <option value="download">Download</option>
             </select>
-            <button onClick={addGrant} disabled={subjectType !== 'party_all' && !subjectRef} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer', opacity: (subjectType === 'party_all' || subjectRef) ? 1 : 0.5 }}><Plus size={14} /> Freigeben</button>
+            <button onClick={addGrant} disabled={subjectType !== 'party_all' && !subjectRef} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer', opacity: (subjectType === 'party_all' || subjectRef) ? 1 : 0.5 }}><Plus size={14} /> Freigeben</button>
           </div>
         </div>
 
@@ -135,12 +135,12 @@ export default function DocumentGrantsModal({ projectId, doc, onClose, onChanged
               <div key={g.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.7rem', background: C.bg }}>
                 <div style={{ minWidth: 0, fontWeight: 600, fontSize: '0.82rem', color: C.text }}>{g.label}</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexShrink: 0 }}>
-                  <select value={g.level} onChange={e => changeLevel(g, e.target.value)} style={{ padding: '0.3rem 0.45rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.76rem', fontWeight: 600, background: '#fff' }}>
+                  <select value={g.level} onChange={e => changeLevel(g, e.target.value)} style={{ padding: '0.3rem 0.45rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.76rem', fontWeight: 600, background: 'var(--f-papier)' }}>
                     <option value="read">Ansicht</option>
                     <option value="download">Download</option>
                   </select>
-                  {g.level === 'download' ? <Download size={14} color="#166534" /> : <Eye size={14} color={C.accent} />}
-                  <button onClick={() => remove(g.id)} title="Entfernen" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#991b1b' }}><Trash2 size={14} /></button>
+                  {g.level === 'download' ? <Download size={14} color="var(--f-gut)" /> : <Eye size={14} color={C.accent} />}
+                  <button onClick={() => remove(g.id)} title="Entfernen" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-rot)' }}><Trash2 size={14} /></button>
                 </div>
               </div>
             ))}
@@ -156,19 +156,19 @@ export default function DocumentGrantsModal({ projectId, doc, onClose, onChanged
             <div style={{ marginTop: '0.6rem' }}>
               <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.7rem' }}>
                 <input value={newGroup} onChange={e => setNewGroup(e.target.value)} placeholder="Neue Gruppe, z. B. Bieterkonsortium A" style={{ ...sel, flex: 1 }} />
-                <button onClick={createGroup} disabled={!newGroup.trim()} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.5rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>Anlegen</button>
+                <button onClick={createGroup} disabled={!newGroup.trim()} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.5rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>Anlegen</button>
               </div>
               {groups.length === 0 ? <div style={{ fontSize: '0.8rem', color: C.muted }}>Noch keine eigenen Gruppen.</div> : groups.map(g => (
                 <div key={g.id} style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.6rem 0.7rem', marginBottom: '0.5rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ fontWeight: 700, fontSize: '0.83rem', color: C.navy }}>{g.name}</div>
-                    <button onClick={() => deleteGroup(g.id)} title="Gruppe löschen" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#991b1b' }}><Trash2 size={13} /></button>
+                    <button onClick={() => deleteGroup(g.id)} title="Gruppe löschen" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-rot)' }}><Trash2 size={13} /></button>
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '0.4rem 0' }}>
                     {(g.members || []).length === 0 ? <span style={{ fontSize: '0.74rem', color: C.muted }}>Keine Mitglieder</span> : g.members.map(m => (
                       <span key={m.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: C.bg, border: `1px solid ${C.border}`, borderRadius: 20, padding: '0.1rem 0.5rem', fontSize: '0.72rem' }}>
                         {m.name}
-                        <button onClick={() => removeMember(g.id, m.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#991b1b', padding: 0, lineHeight: 1 }}>×</button>
+                        <button onClick={() => removeMember(g.id, m.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-rot)', padding: 0, lineHeight: 1 }}>×</button>
                       </span>
                     ))}
                   </div>

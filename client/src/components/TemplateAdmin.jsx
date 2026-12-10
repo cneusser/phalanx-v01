@@ -7,8 +7,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../api/client';
 import { Save, Plus, Trash2, Eye, Lock } from 'lucide-react';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#F8FAFC', card: '#FFFFFF', border: '#E2E8F0', text: '#0F172A', muted: '#64748B' };
-const IN = { width: '100%', padding: '0.5rem 0.65rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.83rem', outline: 'none', background: '#fff', boxSizing: 'border-box' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-weich)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
+const IN = { width: '100%', padding: '0.5rem 0.65rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.83rem', outline: 'none', background: 'var(--f-papier)', boxSizing: 'border-box' };
 const LBL = { fontSize: '0.7rem', fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: 3 };
 
 const CTA_LABELS = { project: 'Mandatsseite', consent: 'Einwilligung (Double-Opt-in)', profile: 'Selbstpflege-Portal', none: 'kein Button' };
@@ -98,7 +98,7 @@ export default function TemplateAdmin({ show }) {
         {templates.map(t => (
           <div key={t.id} onClick={() => pick(t)} style={{
             padding: '0.6rem 0.9rem', borderBottom: `1px solid ${C.border}`, cursor: 'pointer',
-            background: sel?.id === t.id ? '#EEF4FB' : '#fff',
+            background: sel?.id === t.id ? 'var(--f-weich)' : 'var(--f-papier)',
             opacity: t.is_active === 1 ? 1 : 0.5,
           }}>
             <div style={{ fontSize: '0.8rem', fontWeight: 700, color: C.navy, display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -155,7 +155,7 @@ export default function TemplateAdmin({ show }) {
             {placeholders.map(([p]) => (
               <code key={p} onClick={() => setForm(f => ({ ...f, body: (f.body || '') + ' ' + p }))}
                 title="Klicken, um an den Text anzuhängen"
-                style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 5, padding: '0.05rem 0.3rem', marginRight: 4, cursor: 'pointer', color: C.accent }}>{p}</code>
+                style={{ background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 5, padding: '0.05rem 0.3rem', marginRight: 4, cursor: 'pointer', color: C.accent }}>{p}</code>
             ))}
             <div style={{ marginTop: 6 }}>Anrede, Eckdaten-Tabelle des Mandats, Unterschrift und DSGVO-Hinweis werden beim Versand automatisch ergänzt.</div>
           </div>
@@ -166,31 +166,31 @@ export default function TemplateAdmin({ show }) {
           </label>
 
           {preview && (
-            <div style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 10, padding: '0.9rem 1rem', marginBottom: '0.9rem' }}>
+            <div style={{ background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 10, padding: '0.9rem 1rem', marginBottom: '0.9rem' }}>
               <div style={{ ...LBL, marginBottom: 6 }}>Vorschau (Beispieldaten)</div>
               <div style={{ fontSize: '0.82rem', fontWeight: 700, color: C.navy, marginBottom: 6 }}>{preview.subject}</div>
               <div style={{ fontSize: '0.8rem', color: C.text, marginBottom: 5 }}>{preview.salutation}</div>
-              <div style={{ fontSize: '0.8rem', color: '#334155', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{preview.body}</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--f-leise)', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{preview.body}</div>
             </div>
           )}
 
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             <button onClick={save} disabled={saving} style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6, background: C.navy, color: '#fff', border: 'none',
+              display: 'inline-flex', alignItems: 'center', gap: 6, background: C.navy, color: 'var(--f-papier)', border: 'none',
               borderRadius: 8, padding: '0.55rem 1.2rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
             }}>
               <Save size={14} /> {saving ? 'Speichern…' : 'Speichern'}
             </button>
             <button onClick={doPreview} style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', color: C.navy,
+              display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-papier)', color: C.navy,
               border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
             }}>
               <Eye size={14} /> Vorschau
             </button>
             {sel.is_system !== 1 && (
               <button onClick={remove} style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', color: '#dc2626',
-                border: '1.5px solid #fecaca', borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
+                display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-papier)', color: 'var(--f-rot)',
+                border: '1.5px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
               }}>
                 <Trash2 size={14} /> Löschen
               </button>

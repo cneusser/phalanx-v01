@@ -38,7 +38,7 @@ export default function Fassung({ hell = false }) {
   }, []);
 
   const veraltet = Boolean(GELADEN && server && server.version && server.version !== GELADEN);
-  const farbe = hell ? 'rgba(255,255,255,0.55)' : '#5d6670';
+  const farbe = hell ? 'rgba(255,255,255,0.55)' : 'var(--f-leise)';
 
   const titel = [
     `Im Browser: ${kurz(GELADEN)}`,
@@ -60,7 +60,7 @@ export default function Fassung({ hell = false }) {
         <button
           onClick={() => window.location.reload(true)}
           style={{
-            background: '#c9a96e', color: '#10202c', border: 'none', borderRadius: 3,
+            background: 'var(--pxl-gold)', color: 'var(--f-tinte)', border: 'none', borderRadius: 3,
             padding: '0.15rem 0.5rem', fontSize: '0.7rem', fontWeight: 700, cursor: 'pointer',
           }}
         >

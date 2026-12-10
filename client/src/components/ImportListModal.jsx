@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { Upload, X, CheckCircle, Circle } from 'lucide-react';
 
-const C = { navy: '#111820', accent: '#1D4E89', border: '#E2E8F0', text: '#0F172A', muted: '#64748B', bg: '#F8FAFC' };
-const IN = { width: '100%', padding: '0.5rem 0.6rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.85rem', boxSizing: 'border-box', background: '#fff' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)', bg: 'var(--f-weich)' };
+const IN = { width: '100%', padding: '0.5rem 0.6rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.85rem', boxSizing: 'border-box', background: 'var(--f-papier)' };
 
 // Rechercheliste (Excel/CSV) einlesen: Dubletten-Abgleich, Mandat zuordnen, optional einladen.
 export default function ImportListModal({ onClose, onDone, show }) {
@@ -47,7 +47,7 @@ export default function ImportListModal({ onClose, onDone, show }) {
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 14, width: 'min(760px, 97vw)', maxHeight: '92vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 14, width: 'min(760px, 97vw)', maxHeight: '92vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.2rem', borderBottom: `1px solid ${C.border}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, color: C.navy }}>
             <Upload size={18} /> Rechercheliste importieren (Excel oder CSV)
@@ -59,14 +59,14 @@ export default function ImportListModal({ onClose, onDone, show }) {
           {result ? (
             <div>
               <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-                <Pill n={result.created} label="neu angelegt" color="#065f46" />
+                <Pill n={result.created} label="neu angelegt" color="var(--f-gut)" />
                 <Pill n={result.reused} label="bereits vorhanden" color={C.accent} />
                 {projectId ? <Pill n={result.attached} label="dem Mandat zugeordnet" color={C.navy} /> : null}
-                {sendInvite ? <Pill n={result.invited} label="eingeladen" color="#7c3aed" /> : null}
+                {sendInvite ? <Pill n={result.invited} label="eingeladen" color="var(--f-primaer)" /> : null}
               </div>
-              {result.blocked > 0 && <div style={{ fontSize: '0.8rem', color: '#92400e' }}>{result.blocked} übersprungen (Widerspruch/Sperre).</div>}
+              {result.blocked > 0 && <div style={{ fontSize: '0.8rem', color: 'var(--f-warn)' }}>{result.blocked} übersprungen (Widerspruch/Sperre).</div>}
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
-                <button onClick={onClose} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.55rem 1.2rem', fontWeight: 700, cursor: 'pointer' }}>Fertig</button>
+                <button onClick={onClose} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.55rem 1.2rem', fontWeight: 700, cursor: 'pointer' }}>Fertig</button>
               </div>
             </div>
           ) : !report ? (
@@ -86,7 +86,7 @@ export default function ImportListModal({ onClose, onDone, show }) {
             <>
               <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
                 <Pill n={s.total} label="in der Datei" color={C.navy} />
-                <Pill n={s.neu} label="neu" color="#065f46" />
+                <Pill n={s.neu} label="neu" color="var(--f-gut)" />
                 <Pill n={s.vorhanden} label="schon im CRM" color={C.accent} />
                 <Pill n={s.ohne_email} label="ohne E-Mail" color={C.muted} />
               </div>
@@ -101,9 +101,9 @@ export default function ImportListModal({ onClose, onDone, show }) {
                   </tr></thead>
                   <tbody>
                     {report.contacts.map((c, i) => (
-                      <tr key={i} style={{ borderTop: '1px solid #F1F5F9' }}>
+                      <tr key={i} style={{ borderTop: '1px solid var(--f-weich)' }}>
                         <td style={{ padding: '0.35rem 0.6rem' }}>
-                          <span style={{ fontSize: '0.66rem', fontWeight: 700, padding: '0.05rem 0.4rem', borderRadius: 10, background: c.status === 'new' ? '#d1fae5' : '#e0e7ff', color: c.status === 'new' ? '#065f46' : '#3730a3' }}>
+                          <span style={{ fontSize: '0.66rem', fontWeight: 700, padding: '0.05rem 0.4rem', borderRadius: 10, background: c.status === 'new' ? 'var(--f-gut-hell)' : 'var(--f-weich)', color: c.status === 'new' ? 'var(--f-gut)' : 'var(--f-primaer)' }}>
                             {c.status === 'new' ? 'neu' : 'vorhanden'}
                           </span>
                         </td>
@@ -134,8 +134,8 @@ export default function ImportListModal({ onClose, onDone, show }) {
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <button onClick={() => setReport(null)} style={{ background: '#fff', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontWeight: 700, cursor: 'pointer' }}>Andere Datei</button>
-                <button onClick={apply} disabled={busy} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.55rem 1.3rem', fontWeight: 700, cursor: busy ? 'default' : 'pointer' }}>
+                <button onClick={() => setReport(null)} style={{ background: 'var(--f-papier)', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontWeight: 700, cursor: 'pointer' }}>Andere Datei</button>
+                <button onClick={apply} disabled={busy} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.55rem 1.3rem', fontWeight: 700, cursor: busy ? 'default' : 'pointer' }}>
                   {busy ? 'Wird übernommen…' : `${s.neu} neu anlegen${projectId ? ' und zuordnen' : ''}${sendInvite ? ' und einladen' : ''}`}
                 </button>
               </div>

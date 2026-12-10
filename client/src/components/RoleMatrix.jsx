@@ -10,7 +10,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../api/client';
 import { Check, Minus, Save, Plus, Trash2, Lock } from 'lucide-react';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#F8FAFC', card: '#FFFFFF', border: '#E2E8F0', text: '#0F172A', muted: '#64748B' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-weich)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
 
 // Rechte nach Bereich gruppieren: sonst ist die Matrix eine Bleiwüste
 const GROUP_OF = (key) => key.split('.')[0];
@@ -85,14 +85,14 @@ export default function RoleMatrix({ show }) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-        <div style={{ background: '#EDF4FA', border: '1px solid #bfdbfe', borderRadius: 8, padding: '0.8rem 1rem', fontSize: '0.82rem', color: '#475569', lineHeight: 1.6, flex: 1, minWidth: 300 }}>
+        <div style={{ background: 'var(--f-weich)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.8rem 1rem', fontSize: '0.82rem', color: 'var(--f-leise)', lineHeight: 1.6, flex: 1, minWidth: 300 }}>
           Ihre Rolle: <strong>{data.roles.find(r => r.key === data.my_role)?.label || data.my_role}</strong>.
           Häkchen setzen oder entfernen und je Rolle speichern. Der <strong>Administrator</strong> behält immer alle Rechte
           (Sicherheitsanker), Systemrollen sind änderbar, aber nicht löschbar. Jede Änderung landet im Audit-Trail.
         </div>
         {data.can_edit && (
           <button onClick={addRole} style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6, background: C.navy, color: '#fff', border: 'none',
+            display: 'inline-flex', alignItems: 'center', gap: 6, background: C.navy, color: 'var(--f-papier)', border: 'none',
             borderRadius: 8, padding: '0.6rem 1.1rem', fontSize: '0.83rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
           }}>
             <Plus size={15} /> Eigene Rolle
@@ -119,7 +119,7 @@ export default function RoleMatrix({ show }) {
                         title="Rechte dieser Rolle speichern"
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: 3,
-                          background: dirty[r.key] ? C.navy : '#f1f5f9', color: dirty[r.key] ? '#fff' : '#cbd5e1',
+                          background: dirty[r.key] ? C.navy : 'var(--f-weich)', color: dirty[r.key] ? 'var(--f-papier)' : 'var(--f-linie-stark)',
                           border: 'none', borderRadius: 5, padding: '0.15rem 0.4rem', fontSize: '0.65rem',
                           fontWeight: 700, cursor: dirty[r.key] ? 'pointer' : 'default',
                         }}>
@@ -127,7 +127,7 @@ export default function RoleMatrix({ show }) {
                       </button>
                       {!r.is_system && (
                         <button onClick={() => removeRole(r)} title="Rolle löschen" style={{
-                          background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', padding: 0,
+                          background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-rot)', padding: 0,
                         }}><Trash2 size={11} /></button>
                       )}
                     </div>
@@ -141,13 +141,13 @@ export default function RoleMatrix({ show }) {
               <React.Fragment key={g}>
                 <tr>
                   <td colSpan={data.roles.length + 1} style={{
-                    padding: '0.45rem 1rem', background: '#F1F5F9', color: C.navy,
+                    padding: '0.45rem 1rem', background: 'var(--f-weich)', color: C.navy,
                     fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em',
                   }}>{GROUP_LABEL[g] || g}</td>
                 </tr>
                 {list.map(p => (
                   <tr key={p.key} style={{ borderTop: `1px solid ${C.border}` }}>
-                    <td style={{ padding: '0.5rem 1rem', color: C.text, position: 'sticky', left: 0, background: '#fff' }}>
+                    <td style={{ padding: '0.5rem 1rem', color: C.text, position: 'sticky', left: 0, background: 'var(--f-papier)' }}>
                       {p.label}
                       <div style={{ fontSize: '0.66rem', color: C.muted, fontFamily: 'monospace' }}>{p.key}</div>
                     </td>
@@ -158,8 +158,8 @@ export default function RoleMatrix({ show }) {
                         <td key={r.key} style={{ padding: '0.5rem', textAlign: 'center' }}>
                           {locked ? (
                             r.key === 'super_admin' || on
-                              ? <Check size={15} color="#059669" />
-                              : <Minus size={14} color="#cbd5e1" />
+                              ? <Check size={15} color="var(--f-gut)" />
+                              : <Minus size={14} color="var(--f-linie-stark)" />
                           ) : (
                             <input
                               type="checkbox"

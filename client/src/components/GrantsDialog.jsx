@@ -73,7 +73,7 @@ export default function GrantsDialog({ projectId, item, C, onClose, onChanged })
       : typ === 'group' ? (daten?.groups || []).map((g) => [String(g.id), `${g.name} (${g.members} Mitglied(er))`])
         : (daten?.buyer_groups || []).map((b) => [b[0], b[1]]);
     if (!opts.length) {
-      return <p style={{ fontSize: '0.78rem', color: '#b45309', margin: 0 }}>
+      return <p style={{ fontSize: '0.78rem', color: 'var(--f-warn)', margin: 0 }}>
         {typ === 'user' ? 'Für dieses Mandat sind noch keine Interessenten erfasst.' : 'Noch keine Gruppen angelegt.'}
       </p>;
     }
@@ -87,26 +87,26 @@ export default function GrantsDialog({ projectId, item, C, onClose, onChanged })
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 60, padding: '1rem' }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, width: '100%', maxWidth: 620, maxHeight: '86vh', overflowY: 'auto', padding: '1.2rem' }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, width: '100%', maxWidth: 620, maxHeight: '86vh', overflowY: 'auto', padding: '1.2rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.9rem' }}>
           <div>
             <strong style={{ color: C.navy, fontSize: '1rem' }}>Freigaben für „{item.name}"</strong>
             <div style={{ fontSize: '0.78rem', color: C.muted, marginTop: 2 }}>
               {item.is_folder ? 'Ordner' : 'Datei'}
-              {item.confidential && <span style={{ marginLeft: 8, background: '#fef3c7', color: '#92400e', borderRadius: 20, padding: '1px 8px', fontSize: '0.7rem', fontWeight: 700 }}>Clean Team</span>}
+              {item.confidential && <span style={{ marginLeft: 8, background: 'var(--f-warn-hell)', color: 'var(--f-warn)', borderRadius: 20, padding: '1px 8px', fontSize: '0.7rem', fontWeight: 700 }}>Clean Team</span>}
             </div>
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.muted }}><X size={20} /></button>
         </div>
 
         {!item.confidential && (
-          <p style={{ background: '#eff6ff', color: '#1e40af', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.79rem', margin: '0 0 0.9rem' }}>
+          <p style={{ background: 'var(--f-weich)', color: 'var(--f-primaer)', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.79rem', margin: '0 0 0.9rem' }}>
             Dieses Objekt ist nicht als vertraulich gekennzeichnet. Freigegebene Käufer sehen es ohnehin. Einzelfreigaben wirken vor allem bei vertraulichen Bereichen.
           </p>
         )}
 
-        {fehler && <p style={{ background: '#fef2f2', color: '#991b1b', borderRadius: 8, padding: '0.5rem 0.8rem', fontSize: '0.8rem' }}>{fehler}</p>}
-        {msg && <p style={{ background: '#f0fdf4', color: '#166534', borderRadius: 8, padding: '0.5rem 0.8rem', fontSize: '0.8rem' }}>{msg}</p>}
+        {fehler && <p style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', borderRadius: 8, padding: '0.5rem 0.8rem', fontSize: '0.8rem' }}>{fehler}</p>}
+        {msg && <p style={{ background: 'var(--f-gut-hell)', color: 'var(--f-gut)', borderRadius: 8, padding: '0.5rem 0.8rem', fontSize: '0.8rem' }}>{msg}</p>}
 
         {/* Bestehende Freigaben */}
         <div style={{ marginBottom: '1.1rem' }}>
@@ -119,11 +119,11 @@ export default function GrantsDialog({ projectId, item, C, onClose, onChanged })
                     <div key={g.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.5rem 0.7rem', borderBottom: `1px solid ${C.border}` }}>
                       <div style={{ flex: 1, fontSize: '0.83rem', color: C.text }}>{bezeichnung(g)}</div>
                       <span title={g.level === 'download' ? 'Ansehen und herunterladen' : 'Nur ansehen'}
-                        style={{ display: 'flex', alignItems: 'center', gap: 4, background: g.level === 'download' ? '#dcfce7' : '#e0f2fe', color: g.level === 'download' ? '#166534' : '#0369a1', borderRadius: 20, padding: '2px 9px', fontSize: '0.7rem', fontWeight: 700 }}>
+                        style={{ display: 'flex', alignItems: 'center', gap: 4, background: g.level === 'download' ? 'var(--f-gut-hell)' : 'var(--f-weich)', color: g.level === 'download' ? 'var(--f-gut)' : 'var(--f-primaer)', borderRadius: 20, padding: '2px 9px', fontSize: '0.7rem', fontWeight: 700 }}>
                         {g.level === 'download' ? <Download size={10} /> : <Eye size={10} />}
                         {g.level === 'download' ? 'laden' : 'ansehen'}
                       </span>
-                      <button onClick={() => entfernen(g)} title="Freigabe entfernen" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#b91c1c', display: 'flex' }}><Trash2 size={15} /></button>
+                      <button onClick={() => entfernen(g)} title="Freigabe entfernen" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-rot)', display: 'flex' }}><Trash2 size={15} /></button>
                     </div>
                   ))}
                 </div>
@@ -149,7 +149,7 @@ export default function GrantsDialog({ projectId, item, C, onClose, onChanged })
               </select>
             </div>
             <button onClick={hinzufuegen} disabled={busy}
-              style={{ background: busy ? '#9ca3af' : C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.85rem', fontWeight: 700, cursor: busy ? 'default' : 'pointer' }}>
+              style={{ background: busy ? 'var(--f-leiser)' : C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.85rem', fontWeight: 700, cursor: busy ? 'default' : 'pointer' }}>
               {busy ? 'Bitte warten…' : 'Freigabe erteilen'}
             </button>
           </div>

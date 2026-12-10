@@ -19,7 +19,7 @@
 //     Seiten aus.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -35,11 +35,17 @@ const ok = (name, bedingung, zusatz) => {
 
 console.log('\n══ Das Regelwerk ══');
 {
-  ok('es hängt vollständig unter .flaeche',
-    css.split('\n')
-      .filter((z) => /^[.:@a-z]/.test(z.trim()) && z.includes('{'))
-      .every((z) => z.trim().startsWith('.flaeche') || z.trim().startsWith('@media')),
-    css.split('\n').filter((z) => /^[.:a-z]/.test(z.trim()) && z.includes('{') && !z.trim().startsWith('.flaeche')).slice(0, 3).join(' | '));
+  // Die Gestalt haengt unter .flaeche und laeuft nicht in die oeffentlichen
+  // Seiten aus. Einzige Ausnahme ist der Block an der Wurzel, der nur Werte
+  // setzt und nichts zeichnet (v0.534).
+  const regeln = css.split('\n').filter((z) => /^[.:@a-z]/.test(z.trim()) && z.includes('{')).map((z) => z.trim());
+  const fremd = regeln.filter((z) => !z.startsWith('.flaeche') && !z.startsWith('@media') && !z.startsWith(':root'));
+  ok('es zeichnet nur unter .flaeche', fremd.length === 0, fremd.slice(0, 3).join(' | '));
+  const wurzel = css.slice(css.indexOf(':root {') + 7, css.indexOf('}', css.indexOf(':root {')));
+  const eigenschaften = (wurzel.replace(/\/\*[\s\S]*?\*\//g, '').match(/^\s*([a-z-]+)\s*:/gm) || [])
+    .map((z) => z.trim()).filter((z) => !z.startsWith('--'));
+  ok('und die Wurzel setzt nur Werte, zeichnet aber nichts',
+    eigenschaften.length === 0, eigenschaften.join(' '));
 
   for (const name of ['tafel', 'liste', 'knopf', 'kennzeichen', 'zahlen', 'meldung', 'feld', 'nichts', 'werkzeuge', 'seitentitel', 'bereichsname'])
     ok(`die Regel kennt .${name}`, css.includes(`.${name}`), name);
@@ -131,6 +137,39 @@ console.log('\n══ Der Datenraum (v0.533) ══');
   ok('die Pflegeseite haengt unter der Regel', /className="flaeche"/.test(pflege));
   ok('die Kaeufersicht nimmt keine Farben mehr von aussen entgegen',
     !/SafeDataRoom\(\{[^}]*\bC\b/.test(kaeufer));
+}
+
+console.log('\n══ Der ganze angemeldete Bereich (v0.534) ══');
+{
+  // Zum Schluss die Gegenprobe ueber alle Seiten und Bausteine, die hinter der
+  // Anmeldung liegen. Ausgenommen sind die Marke selbst und die Bauteile, die
+  // auch ohne Anmeldung erscheinen: Dort gilt marke.css, nicht diese Regel.
+  const ausgenommen = new Set([
+    'PhalanxLogo.jsx', 'CapitalMatchLogo.jsx', 'CookieNotice.jsx', 'Turnstile.jsx',
+    'ErrorBoundary.jsx', 'RechtsHinweis.jsx', 'Navbar.jsx',
+  ]);
+  const seiten = ['Admin.jsx', 'ProjectSafe.jsx', 'ProjectDetail.jsx', 'Dashboard.jsx', 'Crm.jsx', 'Messages.jsx'];
+  const schuldig = [];
+  for (const name of seiten) {
+    const text = readFileSync(join(hier, '../../client/src/pages/', name), 'utf8');
+    const hexe = (text.match(/#[0-9a-fA-F]{3,6}\b/g) || []);
+    if (hexe.length) schuldig.push(`${name}: ${hexe.slice(0, 4).join(' ')}`);
+  }
+  ok('keine der sechs grossen Seiten fuehrt eigene Farben', schuldig.length === 0, schuldig.join(' | '));
+
+  const bausteine = readdirSync(join(hier, '../../client/src/components/')).filter((n) => n.endsWith('.jsx') && !ausgenommen.has(n));
+  const schuldigeBausteine = [];
+  for (const name of bausteine) {
+    const text = readFileSync(join(hier, '../../client/src/components/', name), 'utf8');
+    const hexe = (text.match(/#[0-9a-fA-F]{3,6}\b/g) || []);
+    if (hexe.length) schuldigeBausteine.push(`${name}: ${hexe.slice(0, 3).join(' ')}`);
+  }
+  ok(`auch keiner der ${bausteine.length} Bausteine`, schuldigeBausteine.length === 0, schuldigeBausteine.join(' | '));
+
+  // Die Werte stehen an der Wurzel, sonst waere ein Dialog auf einer Seite
+  // ohne Flaeche farblos.
+  ok('die Werte stehen an der Wurzel', /^:root \{/m.test(css));
+  ok('die Gestalt bleibt an der Flaeche', /^\.flaeche \{/m.test(css));
 }
 
 console.log('\n══ Der Rahmen ══');

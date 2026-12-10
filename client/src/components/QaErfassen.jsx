@@ -102,7 +102,7 @@ export default function QaErfassen({ C, onFertig, onAbbrechen }) {
             ))}
           </select>
           {projectId && interessenten.length === 0 && (
-            <div style={{ fontSize: '0.7rem', color: '#92400e', marginTop: 3, lineHeight: 1.45 }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--f-warn)', marginTop: 3, lineHeight: 1.45 }}>
               Zu diesem Mandat ist niemand als Interessent geführt. Eine Frage hängt am
               Nutzerkonto, nicht am CRM-Kontakt.
             </div>
@@ -126,7 +126,7 @@ export default function QaErfassen({ C, onFertig, onAbbrechen }) {
             <span style={{ ...LBL, margin: 0 }}>Frage {i + 1}</span>
             {zeilen.length > 1 && (
               <button onClick={() => setZeilen((r) => r.filter((_, n) => n !== i))}
-                style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', padding: 0 }}>
+                style={{ background: 'none', border: 'none', color: 'var(--f-rot)', cursor: 'pointer', padding: 0 }}>
                 <Trash2 size={14} />
               </button>
             )}
@@ -162,11 +162,11 @@ export default function QaErfassen({ C, onFertig, onAbbrechen }) {
 
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
         <button onClick={() => setZeilen((z) => [...z, leer()])}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: '#fff', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.45rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.45rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
           <Plus size={13} /> Weitere Frage
         </button>
         <button onClick={speichern} disabled={laeuft || !projectId || !buyerId}
-          style={{ background: (!projectId || !buyerId) ? '#cbd5e1' : C.navy, color: '#fff', border: 'none', borderRadius: 6, padding: '0.45rem 1.1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+          style={{ background: (!projectId || !buyerId) ? 'var(--f-linie-stark)' : C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.45rem 1.1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
           {laeuft ? 'Wird gespeichert…' : 'Erfassen, ohne zu senden'}
         </button>
         {onAbbrechen && (
@@ -178,15 +178,15 @@ export default function QaErfassen({ C, onFertig, onAbbrechen }) {
       </div>
 
       {fehler && (
-        <div style={{ marginTop: '0.7rem', background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 7, padding: '0.55rem 0.75rem', fontSize: '0.8rem', color: '#991b1b', lineHeight: 1.5 }}>
+        <div style={{ marginTop: '0.7rem', background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.55rem 0.75rem', fontSize: '0.8rem', color: 'var(--f-rot)', lineHeight: 1.5 }}>
           {fehler}
         </div>
       )}
       {ergebnis && (
-        <div style={{ marginTop: '0.7rem', background: '#ECFDF5', border: '1px solid #a7f3d0', borderRadius: 7, padding: '0.55rem 0.75rem', fontSize: '0.8rem', color: '#065f46', lineHeight: 1.55 }}>
+        <div style={{ marginTop: '0.7rem', background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.55rem 0.75rem', fontSize: '0.8rem', color: 'var(--f-gut)', lineHeight: 1.55 }}>
           {ergebnis.angelegt.length} Frage(n) angelegt. {ergebnis.hinweis}
           {ergebnis.abgelehnt && ergebnis.abgelehnt.length > 0 && (
-            <div style={{ marginTop: 5, color: '#92400e' }}>
+            <div style={{ marginTop: 5, color: 'var(--f-warn)' }}>
               Nicht angelegt: {ergebnis.abgelehnt.map((a) => `${a.frage} (${a.grund})`).join('; ')}
             </div>
           )}

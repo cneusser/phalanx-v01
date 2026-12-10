@@ -19,7 +19,7 @@ export default function BirdviewBanner() {
   return (
     <div style={{
       position: 'sticky', top: 0, zIndex: 500,
-      background: 'linear-gradient(90deg, #b45309, #d97706)', color: '#fff',
+      background: 'linear-gradient(90deg, var(--f-warn), var(--f-warn))', color: 'var(--f-papier)',
       padding: '0.6rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'center',
       gap: '1rem', flexWrap: 'wrap', boxShadow: '0 2px 10px rgba(0,0,0,0.18)',
     }}>
@@ -35,7 +35,7 @@ export default function BirdviewBanner() {
         disabled={busy}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-          background: '#fff', color: '#b45309', border: 'none', borderRadius: 7,
+          background: 'var(--f-papier)', color: 'var(--f-warn)', border: 'none', borderRadius: 7,
           padding: '0.4rem 0.9rem', fontSize: '0.8rem', fontWeight: 800, cursor: 'pointer',
         }}>
         <LogOut size={14} /> {busy ? 'Wird beendet…' : 'Zurück zu meinem Konto'}

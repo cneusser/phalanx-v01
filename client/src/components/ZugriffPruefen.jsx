@@ -19,10 +19,10 @@ import { Eye, ChevronDown, ChevronRight } from 'lucide-react';
 import { api } from '../api/client';
 
 const URTEIL = {
-  laden: { text: 'Ansicht und Download', farbe: '#065f46', hg: '#ECFDF5', rand: '#a7f3d0' },
-  nur_ansicht: { text: 'nur Ansicht', farbe: '#92400e', hg: '#FFFBEB', rand: '#fcd34d' },
-  gesperrt: { text: 'gesperrt', farbe: '#9a3412', hg: '#FFF7ED', rand: '#fdba74' },
-  unsichtbar: { text: 'unsichtbar', farbe: '#991b1b', hg: '#FEF2F2', rand: '#fca5a5' },
+  laden: { text: 'Ansicht und Download', farbe: 'var(--f-gut)', hg: 'var(--f-gut-hell)', rand: 'var(--f-linie-stark)' },
+  nur_ansicht: { text: 'nur Ansicht', farbe: 'var(--f-warn)', hg: 'var(--f-warn-hell)', rand: 'var(--f-linie-stark)' },
+  gesperrt: { text: 'gesperrt', farbe: 'var(--f-warn)', hg: 'var(--f-papier)7ED', rand: 'var(--f-linie-stark)' },
+  unsichtbar: { text: 'unsichtbar', farbe: 'var(--f-rot)', hg: 'var(--f-rot-hell)', rand: 'var(--f-linie-stark)' },
 };
 
 export default function ZugriffPruefen({ C, contactId, onBirdview }) {
@@ -51,8 +51,8 @@ export default function ZugriffPruefen({ C, contactId, onBirdview }) {
   // vorhanden" las sich wie das Gegenteil dessen, was gemeint war.
   const pille = (gut, text) => (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.7rem', fontWeight: 600,
-      color: gut ? '#065f46' : '#92400e', background: gut ? '#ECFDF5' : '#FFFBEB',
-      border: `1px solid ${gut ? '#a7f3d0' : '#fcd34d'}`, borderRadius: 20, padding: '2px 9px' }}>
+      color: gut ? 'var(--f-gut)' : 'var(--f-warn)', background: gut ? 'var(--f-gut-hell)' : 'var(--f-warn-hell)',
+      border: `1px solid ${gut ? 'var(--f-linie-stark)' : 'var(--f-linie-stark)'}`, borderRadius: 20, padding: '2px 9px' }}>
       {gut ? `✓ ${text}` : `✗ ${text}: nein`}
     </span>
   );
@@ -64,7 +64,7 @@ export default function ZugriffPruefen({ C, contactId, onBirdview }) {
           <Eye size={13} /> Zugriff prüfen
         </span>
         <button onClick={pruefen} disabled={laeuft}
-          style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
+          style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
           {laeuft ? 'Wird geprüft…' : 'Mit seinen Augen ansehen'}
         </button>
       </div>
@@ -75,7 +75,7 @@ export default function ZugriffPruefen({ C, contactId, onBirdview }) {
       </div>
 
       {fehler && (
-        <div style={{ marginTop: '0.6rem', fontSize: '0.78rem', color: '#991b1b', background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 8, padding: '0.55rem 0.7rem' }}>
+        <div style={{ marginTop: '0.6rem', fontSize: '0.78rem', color: 'var(--f-rot)', background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.55rem 0.7rem' }}>
           {fehler}
         </div>
       )}
@@ -84,7 +84,7 @@ export default function ZugriffPruefen({ C, contactId, onBirdview }) {
         <div style={{ marginTop: '0.7rem' }}>
           {/* Das Konto. Ohne Konto endet die Prüfung hier, und das ist die Antwort. */}
           {!daten.konto ? (
-            <div style={{ fontSize: '0.78rem', color: '#92400e', background: '#FFFBEB', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.6rem 0.75rem', lineHeight: 1.6 }}>
+            <div style={{ fontSize: '0.78rem', color: 'var(--f-warn)', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.6rem 0.75rem', lineHeight: 1.6 }}>
               {/* Eine gescheiterte Suche ist kein Befund über die Person. Sie
                   darf deshalb auch nicht so überschrieben werden. */}
               <strong>
@@ -93,7 +93,7 @@ export default function ZugriffPruefen({ C, contactId, onBirdview }) {
                     : 'Kein Nutzerkonto.'}
               </strong> {daten.befund}
               {(daten.einladungen || []).length > 0 && (
-                <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid #fcd34d', fontSize: '0.74rem' }}>
+                <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--f-linie-stark)', fontSize: '0.74rem' }}>
                   <div style={{ fontWeight: 700, marginBottom: 2 }}>Einladungen</div>
                   {daten.einladungen.map((e) => (
                     <div key={e.id}>
@@ -110,25 +110,25 @@ export default function ZugriffPruefen({ C, contactId, onBirdview }) {
               {(daten.einladungen || []).length > 0 && (
                 <div style={{ marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                   <button onClick={() => erinnern(true)} disabled={erinnertLaeuft}
-                    style={{ background: '#92400e', color: '#fff', border: 'none', borderRadius: 7, padding: '0.32rem 0.8rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
+                    style={{ background: 'var(--f-warn)', color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.32rem 0.8rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                     {erinnertLaeuft ? 'Läuft…' : 'Erinnerung senden'}
                   </button>
                   <button onClick={() => erinnern(false)} disabled={erinnertLaeuft}
-                    style={{ background: '#fff', color: '#92400e', border: '1px solid #fcd34d', borderRadius: 7, padding: '0.32rem 0.8rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
+                    style={{ background: 'var(--f-papier)', color: 'var(--f-warn)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.32rem 0.8rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                     Nur Link zeigen
                   </button>
-                  <span style={{ fontSize: '0.72rem', color: '#78350f' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--f-warn)' }}>
                     Die Einwilligung bleibt bestehen und wird nicht erneut abgefragt.
                   </span>
                 </div>
               )}
 
               {erinnerung && erinnerung.fehler && (
-                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#991b1b' }}>{erinnerung.fehler}</div>
+                <div style={{ marginTop: 6, fontSize: '0.75rem', color: 'var(--f-rot)' }}>{erinnerung.fehler}</div>
               )}
               {erinnerung && erinnerung.link && (
-                <div style={{ marginTop: 6, background: '#fff', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.5rem 0.6rem' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#78350f', marginBottom: 4 }}>
+                <div style={{ marginTop: 6, background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.5rem 0.6rem' }}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--f-warn)', marginBottom: 4 }}>
                     {erinnerung.versendet ? 'Erinnerung versendet. ' : 'Nicht versendet. '}
                     Link zum Weitergeben, gültig bis {new Date(erinnerung.gueltig_bis).toLocaleDateString('de-DE')}:
                   </div>
@@ -136,7 +136,7 @@ export default function ZugriffPruefen({ C, contactId, onBirdview }) {
                     <input readOnly value={erinnerung.link} onFocus={(e) => e.target.select()}
                       style={{ flex: 1, fontSize: '0.74rem', padding: '0.3rem 0.45rem', border: `1px solid ${C.border}`, borderRadius: 6 }} />
                     <button onClick={() => navigator.clipboard?.writeText(erinnerung.link)}
-                      style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 6, padding: '0.3rem 0.65rem', fontSize: '0.73rem', fontWeight: 700, cursor: 'pointer' }}>
+                      style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.3rem 0.65rem', fontSize: '0.73rem', fontWeight: 700, cursor: 'pointer' }}>
                       Kopieren
                     </button>
                   </div>
@@ -149,7 +149,7 @@ export default function ZugriffPruefen({ C, contactId, onBirdview }) {
               {daten.konto.gefunden_ueber ? ` · ${daten.konto.gefunden_ueber}` : ''}
               {onBirdview && (
                 <button onClick={() => onBirdview(daten.konto.id)}
-                  style={{ marginLeft: 8, background: 'none', border: 'none', padding: 0, color: '#b45309', fontWeight: 700, fontSize: '0.74rem', textDecoration: 'underline', cursor: 'pointer' }}>
+                  style={{ marginLeft: 8, background: 'none', border: 'none', padding: 0, color: 'var(--f-warn)', fontWeight: 700, fontSize: '0.74rem', textDecoration: 'underline', cursor: 'pointer' }}>
                   Als diese Person ansehen
                 </button>
               )}
@@ -190,7 +190,7 @@ export default function ZugriffPruefen({ C, contactId, onBirdview }) {
                       const ersteLuecke = kette.find((s) => !s.erfuellt);
                       if (!kette.length) return null;
                       return (
-                        <div style={{ fontSize: '0.74rem', color: ersteLuecke ? '#92400e' : '#065f46', lineHeight: 1.55, marginBottom: '0.5rem' }}>
+                        <div style={{ fontSize: '0.74rem', color: ersteLuecke ? 'var(--f-warn)' : 'var(--f-gut)', lineHeight: 1.55, marginBottom: '0.5rem' }}>
                           {ersteLuecke ? ersteLuecke.hinweis : 'Diese Person kommt vollständig hinein.'}
                         </div>
                       );
@@ -234,7 +234,7 @@ export default function ZugriffPruefen({ C, contactId, onBirdview }) {
                             <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                               {d.name} <span style={{ color: C.muted }}>· {d.kategorie}{d.beschraenkt ? ', beschränkt' : ''}</span>
                             </span>
-                            <span style={{ flexShrink: 0, color: d.erlaubt ? '#065f46' : '#991b1b', fontWeight: 600, maxWidth: '55%', textAlign: 'right' }}>
+                            <span style={{ flexShrink: 0, color: d.erlaubt ? 'var(--f-gut)' : 'var(--f-rot)', fontWeight: 600, maxWidth: '55%', textAlign: 'right' }}>
                               {d.erlaubt ? 'Download erlaubt' : d.grund}
                             </span>
                           </div>

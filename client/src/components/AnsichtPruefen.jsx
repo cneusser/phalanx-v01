@@ -55,7 +55,7 @@ export default function AnsichtPruefen({ C }) {
   }
 
   return (
-    <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: offen ? '0.9rem 1.1rem' : '0.5rem 0.9rem', marginBottom: '1rem', background: '#fff' }}>
+    <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: offen ? '0.9rem 1.1rem' : '0.5rem 0.9rem', marginBottom: '1rem', background: 'var(--f-papier)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem', flexWrap: 'wrap' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', fontWeight: 700, color: C.navy }}>
           <Eye size={15} /> Ansicht prüfen
@@ -80,7 +80,7 @@ export default function AnsichtPruefen({ C }) {
               beenden oder das Fenster schließen.
             </div>
             <button onClick={starteGastansicht}
-              style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 7, padding: '0.35rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+              style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.35rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
               Als Besucher ansehen
             </button>
           </div>
@@ -97,7 +97,7 @@ export default function AnsichtPruefen({ C }) {
               {ROLLEN.map(([w, l]) => <option key={w} value={w}>{l}</option>)}
             </select>
 
-            {fehler && <div style={{ fontSize: '0.78rem', color: '#991b1b' }}>{fehler}</div>}
+            {fehler && <div style={{ fontSize: '0.78rem', color: 'var(--f-rot)' }}>{fehler}</div>}
             {!leute && !fehler && <div style={{ fontSize: '0.78rem', color: C.muted }}>Wird geladen…</div>}
             {leute && leute.length === 0 && <div style={{ fontSize: '0.78rem', color: C.muted }}>Niemand mit dieser Rolle.</div>}
 
@@ -116,7 +116,7 @@ export default function AnsichtPruefen({ C }) {
                     </div>
                   </div>
                   <button onClick={() => startBirdview(p.id)}
-                    style={{ flexShrink: 0, background: '#fff', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
+                    style={{ flexShrink: 0, background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                     Ansehen
                   </button>
                 </div>
@@ -135,13 +135,13 @@ export function GastBalken() {
   if (!gastansicht) return null;
   return (
     <div style={{
-      position: 'sticky', top: 0, zIndex: 1300, background: '#92400e', color: '#fff',
+      position: 'sticky', top: 0, zIndex: 1300, background: 'var(--f-warn)', color: 'var(--f-papier)',
       padding: '0.5rem 1rem', fontSize: '0.82rem', fontWeight: 600,
       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.8rem', flexWrap: 'wrap',
     }}>
       <span>Sie sehen die Seite gerade so, wie sie ein nicht angemeldeter Besucher sieht.</span>
       <button onClick={beendeGastansicht}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'rgba(255,255,255,0.15)', color: '#fff', border: '1px solid rgba(255,255,255,0.4)', borderRadius: 7, padding: '0.2rem 0.7rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'rgba(255,255,255,0.15)', color: 'var(--f-papier)', border: '1px solid rgba(255,255,255,0.4)', borderRadius: 7, padding: '0.2rem 0.7rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
         <X size={12} /> Ansicht beenden
       </button>
     </div>

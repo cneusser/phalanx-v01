@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { X, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-grund)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
 
 // Kontaktoffenlegung je Mandat (v0.468).
 //
@@ -52,7 +52,7 @@ export default function KontaktFreigabeModal({ projectId, onClose }) {
         </div>
 
         {fehler && (
-          <div style={{ margin: '0 1.25rem 1rem', padding: '.75rem .9rem', borderRadius: 10, background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', fontSize: '.84rem' }}>
+          <div style={{ margin: '0 1.25rem 1rem', padding: '.75rem .9rem', borderRadius: 10, background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', color: 'var(--f-rot)', fontSize: '.84rem' }}>
             {fehler}
           </div>
         )}
@@ -75,14 +75,14 @@ export default function KontaktFreigabeModal({ projectId, onClose }) {
               </div>
               {z.freigegeben ? (
                 <button onClick={() => widerrufen(z)} disabled={laeuft === z.interessent_id}
-                  style={{ display: 'flex', alignItems: 'center', gap: '.4rem', padding: '.45rem .8rem', borderRadius: 8, border: `1px solid ${C.border}`, background: '#fff', color: C.text, cursor: 'pointer', fontSize: '.82rem' }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: '.4rem', padding: '.45rem .8rem', borderRadius: 8, border: `1px solid ${C.border}`, background: 'var(--f-papier)', color: C.text, cursor: 'pointer', fontSize: '.82rem' }}>
                   <EyeOff size={15} /> Widerrufen
                 </button>
               ) : (
                 <button onClick={() => freigeben(z)} disabled={!z.darf_freigegeben_werden || laeuft === z.interessent_id}
                   title={z.darf_freigegeben_werden ? 'Kontaktdaten beider Seiten offenlegen' : z.fehlend.join(' ')}
                   style={{ display: 'flex', alignItems: 'center', gap: '.4rem', padding: '.45rem .8rem', borderRadius: 8, border: 'none',
-                    background: z.darf_freigegeben_werden ? C.accent : '#e2e8f0', color: z.darf_freigegeben_werden ? '#fff' : C.muted,
+                    background: z.darf_freigegeben_werden ? C.accent : 'var(--f-linie)', color: z.darf_freigegeben_werden ? 'var(--f-papier)' : C.muted,
                     cursor: z.darf_freigegeben_werden ? 'pointer' : 'not-allowed', fontSize: '.82rem' }}>
                   {z.darf_freigegeben_werden ? <Eye size={15} /> : <ShieldCheck size={15} />} Offenlegen
                 </button>

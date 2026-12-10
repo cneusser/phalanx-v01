@@ -7,8 +7,8 @@ import { api } from '../api/client';
 import { Plus, Check, Trash2, AlertTriangle } from 'lucide-react';
 import ContactDrawer from './ContactDrawer';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#F8FAFC', card: '#FFFFFF', border: '#E2E8F0', text: '#0F172A', muted: '#64748B' };
-const IN = { padding: '0.5rem 0.65rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.83rem', outline: 'none', background: '#fff', boxSizing: 'border-box' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-weich)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
+const IN = { padding: '0.5rem 0.65rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.83rem', outline: 'none', background: 'var(--f-papier)', boxSizing: 'border-box' };
 
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('de-DE') : 'k. A.';
 
@@ -50,7 +50,7 @@ export default function TaskBoard({ show }) {
     <div>
       {/* Kennzahlen */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.7rem', marginBottom: '1rem' }}>
-        {[['Offen', counts.open, C.navy], ['Heute fällig', counts.today, '#0891b2'], ['Überfällig', counts.overdue, counts.overdue ? '#dc2626' : C.muted]].map(([l, v, col]) => (
+        {[['Offen', counts.open, C.navy], ['Heute fällig', counts.today, 'var(--f-primaer)'], ['Überfällig', counts.overdue, counts.overdue ? 'var(--f-rot)' : C.muted]].map(([l, v, col]) => (
           <div key={l} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: '0.8rem 1rem' }}>
             <div style={{ fontSize: '1.4rem', fontWeight: 800, color: col }}>{v || 0}</div>
             <div style={{ fontSize: '0.75rem', color: C.muted, fontWeight: 600 }}>{l}</div>
@@ -65,7 +65,7 @@ export default function TaskBoard({ show }) {
         <input type="date" value={due} onChange={e => setDue(e.target.value)} style={IN} />
         <button onClick={add} disabled={!title.trim()} style={{
           display: 'inline-flex', alignItems: 'center', gap: 5,
-          background: title.trim() ? C.navy : '#cbd5e1', color: '#fff', border: 'none', borderRadius: 8,
+          background: title.trim() ? C.navy : 'var(--f-linie-stark)', color: 'var(--f-papier)', border: 'none', borderRadius: 8,
           padding: '0.5rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: title.trim() ? 'pointer' : 'default',
         }}>
           <Plus size={14} /> Anlegen
@@ -81,11 +81,11 @@ export default function TaskBoard({ show }) {
         {tasks.map(t => (
           <div key={t.id} style={{
             display: 'flex', alignItems: 'center', gap: '0.7rem', padding: '0.7rem 1rem',
-            borderTop: `1px solid ${C.border}`, background: t.overdue ? '#FFF7F7' : '#fff',
+            borderTop: `1px solid ${C.border}`, background: t.overdue ? 'var(--f-papier)7F7' : 'var(--f-papier)',
           }}>
             {t.status === 'open' && (
               <button onClick={() => done(t.id)} title="Erledigt" style={{
-                width: 20, height: 20, borderRadius: 5, border: `1.5px solid ${C.border}`, background: '#fff',
+                width: 20, height: 20, borderRadius: 5, border: `1.5px solid ${C.border}`, background: 'var(--f-papier)',
                 cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}><Check size={12} color={C.muted} /></button>
             )}
@@ -105,7 +105,7 @@ export default function TaskBoard({ show }) {
               </div>
             </div>
             {t.overdue && (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#dc2626', fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: 'var(--f-rot)', fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
                 <AlertTriangle size={12} /> überfällig
               </span>
             )}
@@ -116,7 +116,7 @@ export default function TaskBoard({ show }) {
             ) : (
               <span style={{ fontSize: '0.75rem', color: C.muted, whiteSpace: 'nowrap' }}>erledigt {fmtDate(t.done_at)}</span>
             )}
-            <button onClick={() => remove(t.id)} title="Löschen" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#cbd5e1' }}>
+            <button onClick={() => remove(t.id)} title="Löschen" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-linie-stark)' }}>
               <Trash2 size={14} />
             </button>
           </div>

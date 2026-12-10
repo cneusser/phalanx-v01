@@ -31,7 +31,12 @@
    mehr als Haltung.
    ───────────────────────────────────────────────────────────────────────── */
 
-.flaeche {
+:root {
+  /* Die Werte stehen an der Wurzel, nicht nur unter .flaeche: Einzelne
+     Bausteine werden auch auf Seiten gezeichnet, die noch keine Flaeche sind,
+     etwa ein Dialog im Profil. Ein Baustein, dem dort die Werte fehlen, wuerde
+     farblos (v0.534). Die Gestalt selbst bleibt an .flaeche gebunden. */
+
   /* Flächen und Linien, aus der Marke abgeleitet und für den Schirm
      abgedunkelt: Papier ist hier Weiss, der Grund dahinter leicht grau. */
   --f-grund: #f4f6f7;
@@ -58,7 +63,9 @@
 
   --f-radius: 3px;
   --f-zeile: 1.55;
+}
 
+.flaeche {
   color: var(--f-tinte);
   font-family: Arial, Helvetica, sans-serif;
   font-size: 14px;

@@ -20,7 +20,7 @@ export default function GroupedSelect({ value, onChange, groups, style, required
   const allOptions = groupList.flatMap(g => g.options);
   const zeige = (o) => naceLabel(o, lang);
   return (
-    <select value={value || ''} onChange={onChange} required={required} style={{ background: '#fff', ...style }}>
+    <select value={value || ''} onChange={onChange} required={required} style={{ background: 'var(--f-papier)', ...style }}>
       <option value="">{t('allgemein.bitte_waehlen', 'Bitte wählen…')}</option>
       {value && !allOptions.includes(value) && (
         <option value={value}>{value} {t('allgemein.bisheriger_wert', '(bisheriger Wert)')}</option>

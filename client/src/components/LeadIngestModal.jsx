@@ -3,7 +3,7 @@ import { api } from '../api/client';
 import { Inbox, X, AlertCircle, UserCheck } from 'lucide-react';
 import { ladeVokabular, KAEUFERTYPEN_FALLBACK, LAENDER_FALLBACK } from '../constants/vokabular';
 
-const C = { navy: '#111820', accent: '#1D4E89', border: '#E2E8F0', text: '#0F172A', muted: '#64748B', bg: '#F8FAFC' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)', bg: 'var(--f-weich)' };
 const IN = { width: '100%', padding: '0.5rem 0.6rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.85rem', boxSizing: 'border-box' };
 const LBL = { fontSize: '0.68rem', fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: 3 };
 
@@ -64,7 +64,7 @@ export default function LeadIngestModal({ deals = [], activeProjectId, onClose, 
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 14, width: 'min(680px, 96vw)', maxHeight: '92vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 14, width: 'min(680px, 96vw)', maxHeight: '92vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.2rem', borderBottom: `1px solid ${C.border}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, color: C.navy }}>
             <Inbox size={18} /> Anfrage aus einem Marktplatz einfügen
@@ -86,20 +86,20 @@ export default function LeadIngestModal({ deals = [], activeProjectId, onClose, 
               />
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
                 <button onClick={parse} disabled={busy || text.trim().length < 20} style={{
-                  background: text.trim().length < 20 ? '#cbd5e1' : C.navy, color: '#fff', border: 'none', borderRadius: 8,
+                  background: text.trim().length < 20 ? 'var(--f-linie-stark)' : C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8,
                   padding: '0.6rem 1.2rem', fontWeight: 700, fontSize: '0.85rem', cursor: busy ? 'default' : 'pointer',
                 }}>{busy ? 'Wird gelesen…' : 'Anfrage lesen'}</button>
               </div>
             </>
           ) : (
             <>
-              <div style={{ background: '#FFFBEB', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.6rem 0.8rem', marginBottom: 12, fontSize: '0.8rem', color: '#92400e' }}>
+              <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.6rem 0.8rem', marginBottom: 12, fontSize: '0.8rem', color: 'var(--f-warn)' }}>
                 Herkunft: <strong>{lead.sourceLabel}</strong>{lead.inserat ? ` · Inserat ${lead.inserat}` : ''}{lead.ref ? ` · Ref. ${lead.ref}` : ''}
-                <div style={{ marginTop: 2, color: '#78350f' }}>Diese Herkunft wird beim Kontakt gespeichert und in der späteren Ansprache genannt.</div>
+                <div style={{ marginTop: 2, color: 'var(--f-warn)' }}>Diese Herkunft wird beim Kontakt gespeichert und in der späteren Ansprache genannt.</div>
               </div>
 
               {bekannt && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, background: '#ECFDF5', border: '1px solid #a7f3d0', borderRadius: 8, padding: '0.6rem 0.8rem', marginBottom: 12, fontSize: '0.8rem', color: '#065f46' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.6rem 0.8rem', marginBottom: 12, fontSize: '0.8rem', color: 'var(--f-gut)' }}>
                   <UserCheck size={15} style={{ flex: 'none', marginTop: 1 }} />
                   <div>
                     <strong>{[bekannt.first_name, bekannt.last_name].filter(Boolean).join(' ') || bekannt.email}</strong> liegt bereits im CRM.
@@ -142,7 +142,7 @@ export default function LeadIngestModal({ deals = [], activeProjectId, onClose, 
                   </div>
                 </div>
                 {c.rest && (
-                  <div style={{ gridColumn: '1 / span 2', display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.72rem', color: '#92400e' }}>
+                  <div style={{ gridColumn: '1 / span 2', display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.72rem', color: 'var(--f-warn)' }}>
                     <AlertCircle size={13} /> Nicht zugeordnet: „{c.rest}". Bitte oben einsortieren, sonst geht es verloren.
                   </div>
                 )}
@@ -151,7 +151,7 @@ export default function LeadIngestModal({ deals = [], activeProjectId, onClose, 
                     <option value="">Kein Mandat</option>
                     {deals.map(d => <option key={d.id} value={d.id}>{d.codename}</option>)}
                   </select>
-                  {matched && <div style={{ fontSize: '0.7rem', color: '#059669', marginTop: 3 }}>Automatisch erkannt: {matched.codename}</div>}
+                  {matched && <div style={{ fontSize: '0.7rem', color: 'var(--f-gut)', marginTop: 3 }}>Automatisch erkannt: {matched.codename}</div>}
                 </div>
               </div>
 
@@ -161,9 +161,9 @@ export default function LeadIngestModal({ deals = [], activeProjectId, onClose, 
               </label>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14 }}>
-                <button onClick={() => setLead(null)} style={{ background: '#fff', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Zurück</button>
+                <button onClick={() => setLead(null)} style={{ background: 'var(--f-papier)', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Zurück</button>
                 <button onClick={ingest} disabled={busy || (!c.last_name && !c.email)} style={{
-                  background: (!c.last_name && !c.email) ? '#cbd5e1' : C.navy, color: '#fff', border: 'none', borderRadius: 8,
+                  background: (!c.last_name && !c.email) ? 'var(--f-linie-stark)' : C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8,
                   padding: '0.55rem 1.3rem', fontWeight: 700, fontSize: '0.85rem', cursor: busy ? 'default' : 'pointer',
                 }}>{busy ? 'Wird übernommen…' : 'In den Funnel übernehmen'}</button>
               </div>

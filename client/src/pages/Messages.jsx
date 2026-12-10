@@ -6,7 +6,9 @@ import { Send, UserPlus, Check, X, MessageSquare, ShieldCheck, ArrowUpRight, Pen
 import { useT } from '../i18n';
 import { ordnen, GRENZE } from '../utils/konversationen';
 
-const C = { navy: '#111820', accent: '#1D4E89', steel: '#174a6a', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.534 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Die Werte selbst stehen dort und nirgends sonst.
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', steel: 'var(--f-primaer)', bg: 'var(--f-grund)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
 
 export default function Messages() {
   const t = useT();
@@ -274,31 +276,31 @@ export default function Messages() {
   const zeile = (k) => (
     <div key={k.partner_id} onClick={() => openThread(k.partner_id)} style={{
       padding: '0.7rem 1rem', borderTop: `1px solid ${C.border}`, cursor: 'pointer',
-      background: active === k.partner_id ? C.bg : '#fff',
+      background: active === k.partner_id ? C.bg : 'var(--f-papier)',
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
         <span style={{ fontWeight: k.unread > 0 ? 700 : 500, color: C.text, fontSize: '0.85rem' }}>{k.name}</span>
         <span style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
           {offenJeKontakt[k.partner_id] > 0 && (
-            <span title="Offene Frage aus dem Q&A" style={{ background: '#92400e', color: '#fff', borderRadius: 20, fontSize: '0.66rem', fontWeight: 700, padding: '0.05rem 0.4rem' }}>
+            <span title="Offene Frage aus dem Q&A" style={{ background: 'var(--f-warn)', color: 'var(--f-papier)', borderRadius: 20, fontSize: '0.66rem', fontWeight: 700, padding: '0.05rem 0.4rem' }}>
               Q&A {offenJeKontakt[k.partner_id]}
             </span>
           )}
-          {k.unread > 0 && <span style={{ background: C.accent, color: '#fff', borderRadius: 20, fontSize: '0.66rem', fontWeight: 700, padding: '0.05rem 0.4rem' }}>{k.unread}</span>}
+          {k.unread > 0 && <span style={{ background: C.accent, color: 'var(--f-papier)', borderRadius: 20, fontSize: '0.66rem', fontWeight: 700, padding: '0.05rem 0.4rem' }}>{k.unread}</span>}
         </span>
       </div>
       <div style={{ fontSize: '0.75rem', color: C.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k.last || k.company || 'k. A.'}</div>
     </div>
   );
   const ueberschrift = (text) => (
-    <div style={{ fontSize: '0.68rem', fontWeight: 700, color: C.muted, letterSpacing: '0.06em', padding: '0.7rem 1rem 0.35rem', borderTop: `1px solid ${C.border}`, background: '#fafbfc' }}>
+    <div style={{ fontSize: '0.68rem', fontWeight: 700, color: C.muted, letterSpacing: '0.06em', padding: '0.7rem 1rem 0.35rem', borderTop: `1px solid ${C.border}`, background: 'var(--f-weich)' }}>
       {text}
     </div>
   );
 
   return (
-    <div style={{ background: C.bg, minHeight: '100vh' }}>
-      <div style={{ background: C.navy, color: '#fff', padding: '1.5rem' }}>
+    <div className="flaeche" style={{ minHeight: '100vh' }}>
+      <div style={{ background: C.navy, color: 'var(--f-papier)', padding: '1.5rem' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}><MessageSquare size={20} /> Nachrichten</h1>
           <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '0.85rem', marginTop: 2 }}>{t('msg.intro', 'Diskreter Austausch mit Ihren bestätigten Kontakten.')}</p>
@@ -312,9 +314,9 @@ export default function Messages() {
             <div style={{ fontSize: '0.75rem', fontWeight: 700, color: C.muted, marginBottom: '0.5rem' }}>{t('msg.kontakt_hinzufuegen', 'KONTAKT HINZUFÜGEN')}</div>
             <div style={{ display: 'flex', gap: '0.4rem' }}>
               <input value={addEmail} onChange={e => setAddEmail(e.target.value)} placeholder="E-Mail-Adresse" style={{ flex: 1, padding: '0.5rem 0.6rem', border: `1px solid ${C.border}`, borderRadius: 7, fontSize: '0.82rem', outline: 'none' }} />
-              <button onClick={addContact} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 7, padding: '0 0.7rem', cursor: 'pointer' }}><UserPlus size={15} /></button>
+              <button onClick={addContact} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0 0.7rem', cursor: 'pointer' }}><UserPlus size={15} /></button>
             </div>
-            {msg && <div style={{ marginTop: '0.5rem', fontSize: '0.78rem', color: msg.startsWith('Fehler') ? '#991b1b' : '#065f46' }}>{msg}</div>}
+            {msg && <div style={{ marginTop: '0.5rem', fontSize: '0.78rem', color: msg.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{msg}</div>}
           </div>
 
           {incoming.length > 0 && (
@@ -324,8 +326,8 @@ export default function Messages() {
                 <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                   <span style={{ fontSize: '0.82rem', color: C.text }}>{c.other.name}<div style={{ fontSize: '0.7rem', color: C.muted }}>{c.other.company}</div></span>
                   <span style={{ display: 'flex', gap: 4 }}>
-                    <button onClick={() => decide(c.id, 'accept')} style={{ background: '#166534', color: '#fff', border: 'none', borderRadius: 6, padding: '0.3rem', cursor: 'pointer' }}><Check size={14} /></button>
-                    <button onClick={() => decide(c.id, 'decline')} style={{ background: '#fff', color: '#991b1b', border: '1px solid #fca5a5', borderRadius: 6, padding: '0.3rem', cursor: 'pointer' }}><X size={14} /></button>
+                    <button onClick={() => decide(c.id, 'accept')} style={{ background: 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.3rem', cursor: 'pointer' }}><Check size={14} /></button>
+                    <button onClick={() => decide(c.id, 'decline')} style={{ background: 'var(--f-papier)', color: 'var(--f-rot)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.3rem', cursor: 'pointer' }}><X size={14} /></button>
                   </span>
                 </div>
               ))}
@@ -371,12 +373,12 @@ export default function Messages() {
               </>
             )}
             {versteckt > 0 && (
-              <button onClick={() => setAlleZeigen(true)} style={{ width: '100%', border: 'none', borderTop: `1px solid ${C.border}`, background: '#fafbfc', color: C.navy, padding: '0.6rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+              <button onClick={() => setAlleZeigen(true)} style={{ width: '100%', border: 'none', borderTop: `1px solid ${C.border}`, background: 'var(--f-weich)', color: C.navy, padding: '0.6rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
                 {t('msg.weitere', 'Weitere anzeigen')} ({versteckt})
               </button>
             )}
             {alleZeigen && gelesen.length > GRENZE && (
-              <button onClick={() => setAlleZeigen(false)} style={{ width: '100%', border: 'none', borderTop: `1px solid ${C.border}`, background: '#fafbfc', color: C.muted, padding: '0.6rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+              <button onClick={() => setAlleZeigen(false)} style={{ width: '100%', border: 'none', borderTop: `1px solid ${C.border}`, background: 'var(--f-weich)', color: C.muted, padding: '0.6rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
                 {t('msg.weniger', 'Weniger anzeigen')}
               </button>
             )}
@@ -385,29 +387,29 @@ export default function Messages() {
 
         {/* Vorgemerkt für das Q&A: zweiter Schritt, bewusst getrennt vom Vormerken */}
         {isAdmin && vorgemerkt.length > 0 && (
-          <div style={{ gridColumn: '1 / -1', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 10, padding: '0.9rem 1.1rem', marginBottom: '1rem' }}>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>
+          <div style={{ gridColumn: '1 / -1', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 10, padding: '0.9rem 1.1rem', marginBottom: '1rem' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--f-warn)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>
               {vorgemerkt.length === 1 ? 'Eine Nachricht für das Q&A vorgemerkt' : `${vorgemerkt.length} Nachrichten für das Q&A vorgemerkt`}
             </div>
             {vorgemerkt.map((v) => (
               <div key={v.id} style={{ borderTop: '1px solid rgba(146,64,14,0.15)', padding: '0.5rem 0' }}>
                 <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'flex-start' }}>
-                  <div style={{ flex: 1, fontSize: '0.82rem', color: '#1f2937', lineHeight: 1.5 }}>
-                    <span style={{ fontWeight: 700, color: '#92400e' }}>{v.codename || (v.project_id ? `Mandat #${v.project_id}` : 'ohne Mandat')}: </span>
+                  <div style={{ flex: 1, fontSize: '0.82rem', color: 'var(--f-tinte)', lineHeight: 1.5 }}>
+                    <span style={{ fontWeight: 700, color: 'var(--f-warn)' }}>{v.codename || (v.project_id ? `Mandat #${v.project_id}` : 'ohne Mandat')}: </span>
                     {String(v.body || '').slice(0, 220)}{String(v.body || '').length > 220 ? '…' : ''}
                   </div>
                   <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                    <button onClick={() => beginneQa(v)} style={{ background: '#92400e', color: '#fff', border: 'none', borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                    <button onClick={() => beginneQa(v)} style={{ background: 'var(--f-warn)', color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
                       Aufbereiten
                     </button>
-                    <button onClick={() => vormerken(v, false)} style={{ background: 'none', border: '1px solid #92400e', color: '#92400e', borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.74rem', cursor: 'pointer' }}>
+                    <button onClick={() => vormerken(v, false)} style={{ background: 'none', border: '1px solid var(--f-warn)', color: 'var(--f-warn)', borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.74rem', cursor: 'pointer' }}>
                       Verwerfen
                     </button>
                   </div>
                 </div>
 
                 {qaEntwurf && qaEntwurf.id === v.id && (
-                  <div style={{ marginTop: '0.7rem', background: '#fff', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.8rem' }}>
+                  <div style={{ marginTop: '0.7rem', background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.8rem' }}>
                     <div style={{ fontSize: '0.74rem', color: C.muted, marginBottom: '0.5rem', lineHeight: 1.55 }}>
                       Schreiben Sie die Frage so um, dass niemand den Fragesteller erkennt, und entfernen Sie Namen,
                       Orte und Zahlen, die auf eine Person oder ein Unternehmen zeigen. Veröffentlicht sieht das jeder
@@ -431,7 +433,7 @@ export default function Messages() {
                       </label>
                     </div>
                     {qaFunde && qaFunde.length > 0 && (
-                      <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 7, padding: '0.6rem 0.8rem', fontSize: '0.79rem', color: '#991b1b', marginBottom: '0.5rem', lineHeight: 1.5 }}>
+                      <div style={{ background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.6rem 0.8rem', fontSize: '0.79rem', color: 'var(--f-rot)', marginBottom: '0.5rem', lineHeight: 1.5 }}>
                         <strong>Mögliche Namen im Text.</strong> Geändert wird nichts automatisch.
                         <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.1rem' }}>
                           {qaFunde.slice(0, 8).map((f, i) => <li key={i}>{f.feld}: „{f.treffer}" ({f.hinweis})</li>)}
@@ -439,16 +441,16 @@ export default function Messages() {
                       </div>
                     )}
                     {qaFunde && qaFunde.length === 0 && (
-                      <div style={{ fontSize: '0.78rem', color: '#065f46', marginBottom: '0.5rem' }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--f-gut)', marginBottom: '0.5rem' }}>
                         Keine Namen gefunden. Das ist ein Hinweis, keine Gewähr: Umschreibungen erkennt die Prüfung nicht.
                       </div>
                     )}
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
-                      <button onClick={pruefeNamen} style={{ background: '#fff', border: `1px solid ${C.border}`, color: C.navy, borderRadius: 7, padding: '0.4rem 0.9rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
+                      <button onClick={pruefeNamen} style={{ background: 'var(--f-papier)', border: `1px solid ${C.border}`, color: C.navy, borderRadius: 7, padding: '0.4rem 0.9rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
                         Auf Namen prüfen
                       </button>
                       <button onClick={veroeffentliche} disabled={!qaEntwurf.project_id || qaEntwurf.frage.trim().length < 5}
-                        style={{ background: '#065f46', color: '#fff', border: 'none', borderRadius: 7, padding: '0.4rem 1rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer', opacity: (!qaEntwurf.project_id || qaEntwurf.frage.trim().length < 5) ? 0.5 : 1 }}>
+                        style={{ background: 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.4rem 1rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer', opacity: (!qaEntwurf.project_id || qaEntwurf.frage.trim().length < 5) ? 0.5 : 1 }}>
                         {qaEntwurf.fuer_alle ? 'Veröffentlichen' : 'Im Q&A hinterlegen'}
                       </button>
                       <button onClick={() => { setQaEntwurf(null); setQaFunde(null); }} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: '0.8rem' }}>Abbrechen</button>
@@ -474,7 +476,7 @@ export default function Messages() {
                   blieb zu. Die Liste kommt jetzt vom Server, Mandat für
                   Mandat, mit Stand und Hindernis. */}
               {isAdmin && datenraeume.length > 0 && (
-                <div style={{ padding: '0.55rem 1.1rem', borderBottom: `1px solid ${C.border}`, background: '#f8fbff' }}>
+                <div style={{ padding: '0.55rem 1.1rem', borderBottom: `1px solid ${C.border}`, background: 'var(--f-weich)' }}>
                   <div style={{ fontSize: '0.72rem', color: C.muted, fontWeight: 600, marginBottom: '0.4rem' }}>
                     Datenraum für {thread.partner.name}:
                   </div>
@@ -488,8 +490,8 @@ export default function Messages() {
                           ? `Datenraum ${d.codename} für diesen Kontakt freigeben`
                           : `${d.codename}: ${d.hindernis}`}
                         style={{ display: 'inline-flex', alignItems: 'center', gap: 4,
-                          background: d.moeglich ? '#065f46' : '#f1f5f9',
-                          color: d.moeglich ? '#fff' : C.muted,
+                          background: d.moeglich ? 'var(--f-gut)' : 'var(--f-weich)',
+                          color: d.moeglich ? 'var(--f-papier)' : C.muted,
                           border: d.moeglich ? 'none' : `1px solid ${C.border}`,
                           borderRadius: 7, padding: '0.35rem 0.75rem', fontSize: '0.76rem', fontWeight: 700,
                           cursor: d.moeglich ? 'pointer' : 'not-allowed' }}>
@@ -501,36 +503,36 @@ export default function Messages() {
                 </div>
               )}
               {isAdmin && mandateCtx && (
-                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center', padding: '0.55rem 1.1rem', borderBottom: `1px solid ${C.border}`, background: '#f8fbff' }}>
+                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center', padding: '0.55rem 1.1rem', borderBottom: `1px solid ${C.border}`, background: 'var(--f-weich)' }}>
                   <span style={{ fontSize: '0.72rem', color: C.muted, fontWeight: 600 }}>Mandat {mandateCtx.project_codename || `#${mandateCtx.project_id}`}:</span>
-                  <button onClick={() => navigate(`/projekte/${mandateCtx.project_id}`)} title="Zum Mandat" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#fff', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.35rem 0.75rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
+                  <button onClick={() => navigate(`/projekte/${mandateCtx.project_id}`)} title="Zum Mandat" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.35rem 0.75rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
                     <ArrowUpRight size={13} /> Zum Mandat
                   </button>
-                  <button onClick={() => navigate('/funnel')} title="Zum Deal-Funnel" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#fff', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.35rem 0.75rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
+                  <button onClick={() => navigate('/funnel')} title="Zum Deal-Funnel" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.35rem 0.75rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
                     <ArrowUpRight size={13} /> Deal-Funnel
                   </button>
                 </div>
               )}
               {isAdmin && fragen.length > 0 && (
-                <div style={{ padding: '0.7rem 1.1rem', borderBottom: `1px solid ${C.border}`, background: '#fffbeb' }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.45rem' }}>
+                <div style={{ padding: '0.7rem 1.1rem', borderBottom: `1px solid ${C.border}`, background: 'var(--f-warn-hell)' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--f-warn)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.45rem' }}>
                     {fragen.length === 1 ? 'Eine offene Frage aus dem Q&A' : `${fragen.length} offene Fragen aus dem Q&A`}
                   </div>
                   {fragen.map((f) => (
                     <div key={f.id} style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start', padding: '0.4rem 0', borderTop: antwortAuf && antwortAuf.id === f.id ? 'none' : `1px solid rgba(146,64,14,0.15)` }}>
-                      <div style={{ flex: 1, fontSize: '0.82rem', color: '#1f2937', lineHeight: 1.5 }}>
-                        <span style={{ fontWeight: 700, color: '#92400e' }}>{f.codename || `Mandat #${f.project_id}`}: </span>
+                      <div style={{ flex: 1, fontSize: '0.82rem', color: 'var(--f-tinte)', lineHeight: 1.5 }}>
+                        <span style={{ fontWeight: 700, color: 'var(--f-warn)' }}>{f.codename || `Mandat #${f.project_id}`}: </span>
                         {f.question}
                       </div>
                       <button onClick={() => { setAntwortAuf(antwortAuf && antwortAuf.id === f.id ? null : f); }}
-                        style={{ flexShrink: 0, background: antwortAuf && antwortAuf.id === f.id ? '#92400e' : '#fff', color: antwortAuf && antwortAuf.id === f.id ? '#fff' : '#92400e', border: '1px solid #92400e', borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                        style={{ flexShrink: 0, background: antwortAuf && antwortAuf.id === f.id ? 'var(--f-warn)' : 'var(--f-papier)', color: antwortAuf && antwortAuf.id === f.id ? 'var(--f-papier)' : 'var(--f-warn)', border: '1px solid var(--f-warn)', borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
                         {antwortAuf && antwortAuf.id === f.id ? 'Antwort abbrechen' : 'Hier beantworten'}
                       </button>
                     </div>
                   ))}
                 </div>
               )}
-              {isAdmin && msg && <div style={{ padding: '0.4rem 1.1rem', fontSize: '0.78rem', color: msg.includes('Fehler') ? '#991b1b' : '#065f46' }}>{msg}</div>}
+              {isAdmin && msg && <div style={{ padding: '0.4rem 1.1rem', fontSize: '0.78rem', color: msg.includes('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{msg}</div>}
               <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', maxHeight: 440 }}>
                 {thread.messages.length === 0 ? <div style={{ color: C.muted, fontSize: '0.83rem', textAlign: 'center', marginTop: '2rem' }}>{t('msg.keine_nachrichten', 'Noch keine Nachrichten. Schreiben Sie die erste.')}</div>
                   : thread.messages.map(m => {
@@ -538,7 +540,7 @@ export default function Messages() {
                     if (m.type === 'system') {
                       return (
                         <div key={m.id} style={{ display: 'flex', justifyContent: 'center', margin: '0.6rem 0' }}>
-                          <div style={{ maxWidth: '85%', background: '#EEF4FB', color: C.accent, border: `1px solid ${C.border}`, padding: '0.4rem 0.8rem', borderRadius: 20, fontSize: '0.76rem', lineHeight: 1.4, textAlign: 'center' }}>
+                          <div style={{ maxWidth: '85%', background: 'var(--f-weich)', color: C.accent, border: `1px solid ${C.border}`, padding: '0.4rem 0.8rem', borderRadius: 20, fontSize: '0.76rem', lineHeight: 1.4, textAlign: 'center' }}>
                             {m.body}
                             <span style={{ opacity: 0.6, marginLeft: 6 }}>· {new Date(m.created_at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</span>
                           </div>
@@ -550,15 +552,15 @@ export default function Messages() {
                     const inArbeit = bearbeitet === m.id;
                     return (
                       <div key={m.id} style={{ display: 'flex', flexDirection: 'column', alignItems: mine ? 'flex-end' : 'flex-start', marginBottom: '0.5rem' }}>
-                        <div style={{ maxWidth: '75%', background: mine ? C.navy : C.bg, color: mine ? '#fff' : C.text, padding: '0.5rem 0.8rem', borderRadius: 10, fontSize: '0.85rem', lineHeight: 1.45, opacity: offen ? 0.82 : 1, border: offen ? '1px dashed rgba(255,255,255,0.45)' : 'none' }}>
+                        <div style={{ maxWidth: '75%', background: mine ? C.navy : C.bg, color: mine ? 'var(--f-papier)' : C.text, padding: '0.5rem 0.8rem', borderRadius: 10, fontSize: '0.85rem', lineHeight: 1.45, opacity: offen ? 0.82 : 1, border: offen ? '1px dashed rgba(255,255,255,0.45)' : 'none' }}>
                           {m.project_codename && <div style={{ fontSize: '0.64rem', fontWeight: 700, opacity: 0.75, marginBottom: 2, textTransform: 'uppercase', letterSpacing: '0.03em' }}>{m.project_codename}</div>}
                           {inArbeit ? (
                             <>
                               <textarea value={entwurf} onChange={e => setEntwurf(e.target.value)} rows={Math.min(8, entwurf.split('\n').length + 1)}
-                                style={{ width: 'min(420px, 60vw)', background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.35)', borderRadius: 7, padding: '0.45rem 0.6rem', fontSize: '0.85rem', lineHeight: 1.45, resize: 'vertical', fontFamily: 'inherit' }} />
+                                style={{ width: 'min(420px, 60vw)', background: 'rgba(255,255,255,0.12)', color: 'var(--f-papier)', border: '1px solid rgba(255,255,255,0.35)', borderRadius: 7, padding: '0.45rem 0.6rem', fontSize: '0.85rem', lineHeight: 1.45, resize: 'vertical', fontFamily: 'inherit' }} />
                               <div style={{ display: 'flex', gap: 6, marginTop: 6, justifyContent: 'flex-end' }}>
-                                <button onClick={() => { setBearbeitet(null); setEntwurf(''); }} style={{ background: 'transparent', color: '#cbd5e1', border: '1px solid rgba(255,255,255,0.3)', borderRadius: 6, padding: '0.22rem 0.6rem', fontSize: '0.72rem', cursor: 'pointer' }}>Abbrechen</button>
-                                <button onClick={() => speichereAenderung(m.id)} style={{ background: '#fff', color: C.navy, border: 'none', borderRadius: 6, padding: '0.22rem 0.7rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>{t('msg.uebernehmen', 'Übernehmen')}</button>
+                                <button onClick={() => { setBearbeitet(null); setEntwurf(''); }} style={{ background: 'transparent', color: 'var(--f-linie-stark)', border: '1px solid rgba(255,255,255,0.3)', borderRadius: 6, padding: '0.22rem 0.6rem', fontSize: '0.72rem', cursor: 'pointer' }}>Abbrechen</button>
+                                <button onClick={() => speichereAenderung(m.id)} style={{ background: 'var(--f-papier)', color: C.navy, border: 'none', borderRadius: 6, padding: '0.22rem 0.7rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>{t('msg.uebernehmen', 'Übernehmen')}</button>
                               </div>
                             </>
                           ) : (
@@ -582,7 +584,7 @@ export default function Messages() {
                             {isAdmin && !m.qa_thread_id && (
                               <button onClick={() => vormerken(m, !vorgemerkt.some((v) => v.id === m.id))}
                                 title="Diese Frage für das Q&A vormerken. Veröffentlicht wird erst im zweiten Schritt."
-                                style={{ background: 'none', border: 'none', color: vorgemerkt.some((v) => v.id === m.id) ? '#92400e' : C.muted, fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
+                                style={{ background: 'none', border: 'none', color: vorgemerkt.some((v) => v.id === m.id) ? 'var(--f-warn)' : C.muted, fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
                                 {vorgemerkt.some((v) => v.id === m.id) ? 'Vorgemerkt' : 'Für Q&A vormerken'}
                               </button>
                             )}
@@ -592,7 +594,7 @@ export default function Messages() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3, fontSize: '0.68rem', color: C.muted }}>
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Clock size={11} /> wird in {mmss(offen)} zugestellt</span>
                             <button onClick={() => { setBearbeitet(m.id); setEntwurf(m.body); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: 'none', border: 'none', color: C.accent, fontSize: '0.68rem', fontWeight: 600, cursor: 'pointer', padding: 0 }}><Pencil size={11} /> Bearbeiten</button>
-                            <button onClick={() => nimmZurueck(m.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: 'none', border: 'none', color: '#991b1b', fontSize: '0.68rem', fontWeight: 600, cursor: 'pointer', padding: 0 }}><Trash2 size={11} /> {t('msg.zuruecknehmen', 'Zurücknehmen')}</button>
+                            <button onClick={() => nimmZurueck(m.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: 'none', border: 'none', color: 'var(--f-rot)', fontSize: '0.68rem', fontWeight: 600, cursor: 'pointer', padding: 0 }}><Trash2 size={11} /> {t('msg.zuruecknehmen', 'Zurücknehmen')}</button>
                           </div>
                         )}
                       </div>
@@ -614,7 +616,7 @@ export default function Messages() {
                     </div>
                   )}
                   {antwortAuf && (
-                    <div style={{ background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.5rem 0.7rem', marginBottom: '0.5rem', fontSize: '0.78rem', color: '#78350f' }}>
+                    <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.5rem 0.7rem', marginBottom: '0.5rem', fontSize: '0.78rem', color: 'var(--f-warn)' }}>
                       Antwort auf die Q&A-Frage zu <strong>{antwortAuf.codename || `Mandat #${antwortAuf.project_id}`}</strong>.
                       Sie geht als Nachricht hinaus und wird zugleich im Q&A des Mandats hinterlegt.
                     </div>
@@ -622,7 +624,7 @@ export default function Messages() {
                   {isAdmin && (
                     <div style={{ marginBottom: '0.5rem' }}>
                       <button onClick={starteVerweis}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: '#fff', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.32rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.32rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                         <FileText size={13} /> Auf ein Dokument verweisen
                       </button>
                     </div>
@@ -669,7 +671,7 @@ export default function Messages() {
                       placeholder={t('msg.platzhalter', 'Nachricht…  Enter macht eine neue Zeile.')}
                       style={{ flex: 1, padding: '0.6rem 0.8rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.85rem', lineHeight: 1.45, outline: 'none', resize: 'none', overflowY: 'auto', maxHeight: 200, fontFamily: 'inherit' }} />
                     <button onClick={antwortAuf ? beantworte : send} disabled={!body.trim()} title={antwortAuf ? 'Antworten und im Q&A hinterlegen' : t('msg.senden_tastatur', 'Senden (Cmd oder Strg + Enter)')}
-                      style={{ background: body.trim() ? (antwortAuf ? '#92400e' : C.navy) : '#94a3b8', color: '#fff', border: 'none', borderRadius: 8, padding: '0.62rem 1rem', cursor: body.trim() ? 'pointer' : 'default' }}><Send size={16} /></button>
+                      style={{ background: body.trim() ? (antwortAuf ? 'var(--f-warn)' : C.navy) : 'var(--f-leiser)', color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.62rem 1rem', cursor: body.trim() ? 'pointer' : 'default' }}><Send size={16} /></button>
                   </div>
                   <div style={{ fontSize: '0.68rem', color: C.muted, marginTop: 5 }}>
                     Enter macht eine neue Zeile. Senden mit dem Knopf oder Cmd beziehungsweise Strg und Enter. Nach dem Senden bleiben einige Minuten, um den Text noch zu ändern.

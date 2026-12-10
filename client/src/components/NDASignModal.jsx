@@ -5,7 +5,7 @@ import { X, FileText, CheckCircle, Download, Shield, AlertTriangle, Loader } fro
 import { useT } from '../i18n';
 import RechtsHinweis from './RechtsHinweis';
 
-const C = { navy: '#14314F', steel: '#A5C8E4', bg: '#F3F7FB' };
+const C = { navy: 'var(--f-tinte)', steel: 'var(--f-leiser)', bg: 'var(--f-grund)' };
 
 // Die Angaben, mit denen die Vereinbarung die Vertragspartei benennt (v0.490).
 // Beschriftung, Erklärung und Beispiel, damit niemand raten muss, was gemeint ist.
@@ -154,7 +154,7 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
     }}>
       <div style={{
         // Zweisprachig braucht zwei Spalten, und zwei Spalten brauchen Platz.
-        background: '#fff', borderRadius: 16, width: '100%', maxWidth: fassung?.zweisprachig ? 920 : 680,
+        background: 'var(--f-papier)', borderRadius: 16, width: '100%', maxWidth: fassung?.zweisprachig ? 920 : 680,
         maxHeight: '92vh', display: 'flex', flexDirection: 'column',
         boxShadow: '0 24px 60px rgba(0,0,0,0.35)',
       }}>
@@ -165,11 +165,11 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
               <FileText size={16} color={C.navy} />
             </div>
             <div>
-              <div style={{ color: '#fff', fontWeight: 700, fontSize: '0.95rem' }}>Vertraulichkeitsvereinbarung</div>
+              <div style={{ color: 'var(--f-papier)', fontWeight: 700, fontSize: '0.95rem' }}>Vertraulichkeitsvereinbarung</div>
               <div style={{ color: 'rgba(255,255,255,0.65)', fontSize: '0.75rem' }}>Projekt: {projectName}</div>
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: 6, padding: '0.4rem', cursor: 'pointer', color: '#fff' }}>
+          <button onClick={onClose} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: 6, padding: '0.4rem', cursor: 'pointer', color: 'var(--f-papier)' }}>
             <X size={18} />
           </button>
         </div>
@@ -178,15 +178,15 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
         {step === 'read' && (
           <>
             {/* Progress indicator */}
-            <div style={{ padding: '0.75rem 1.5rem', background: '#f8f7f5', borderBottom: '1px solid #dce8f2', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <div style={{ padding: '0.75rem 1.5rem', background: 'var(--f-weich)', borderBottom: '1px solid var(--f-weich)', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem' }}>
-                <div style={{ width: 22, height: 22, borderRadius: '50%', background: C.navy, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700 }}>1</div>
+                <div style={{ width: 22, height: 22, borderRadius: '50%', background: C.navy, color: 'var(--f-papier)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700 }}>1</div>
                 <span style={{ fontWeight: 600, color: C.navy }}>NDA lesen</span>
               </div>
-              <div style={{ flex: 1, height: 2, background: '#ddd', borderRadius: 1 }} />
+              <div style={{ flex: 1, height: 2, background: 'var(--f-linie-stark)', borderRadius: 1 }} />
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem' }}>
-                <div style={{ width: 22, height: 22, borderRadius: '50%', background: '#e0ddd6', color: '#999', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700 }}>2</div>
-                <span style={{ color: '#999' }}>Unterzeichnen</span>
+                <div style={{ width: 22, height: 22, borderRadius: '50%', background: 'var(--f-linie-stark)', color: 'var(--f-leiser)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700 }}>2</div>
+                <span style={{ color: 'var(--f-leiser)' }}>Unterzeichnen</span>
               </div>
             </div>
 
@@ -201,7 +201,7 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
                   zeigt, ist schlimmer als einer, der sagt, dass er gerade
                   nichts zeigen kann (v0.466). */}
               {fassungFehler && (
-                <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 10, padding: '1rem', marginBottom: '1.25rem', fontSize: '0.84rem', color: '#991b1b', lineHeight: 1.6 }}>
+                <div style={{ background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 10, padding: '1rem', marginBottom: '1.25rem', fontSize: '0.84rem', color: 'var(--f-rot)', lineHeight: 1.6 }}>
                   <strong>{t('nda.fassung_fehlt', 'Die Vereinbarung lässt sich gerade nicht laden.')}</strong>
                   <span style={{ display: 'block', marginTop: 4 }}>{fassungFehler}</span>
                   <span style={{ display: 'block', marginTop: 4 }}>
@@ -210,24 +210,24 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
                 </div>
               )}
               {!fassung && !fassungFehler && (
-                <div style={{ color: '#888', fontSize: '0.85rem', padding: '1rem 0' }}>
+                <div style={{ color: 'var(--f-leise)', fontSize: '0.85rem', padding: '1rem 0' }}>
                   {t('nda.fassung_laedt', 'Die Vereinbarung wird geladen …')}
                 </div>
               )}
 
               {/* Parties */}
-              <div style={{ background: C.bg, borderRadius: 10, padding: '1.1rem', marginBottom: '1.5rem', border: '1px solid #e0ddd6' }}>
-                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#999', letterSpacing: '0.08em', marginBottom: '0.6rem' }}>VERTRAGSPARTEIEN</div>
+              <div style={{ background: C.bg, borderRadius: 10, padding: '1.1rem', marginBottom: '1.5rem', border: '1px solid var(--f-linie-stark)' }}>
+                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--f-leiser)', letterSpacing: '0.08em', marginBottom: '0.6rem' }}>VERTRAGSPARTEIEN</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: '0.85rem', color: C.navy }}>{user?.first_name} {user?.last_name}</div>
-                    {user?.company && <div style={{ fontSize: '0.8rem', color: '#555' }}>{user.company}</div>}
-                    <div style={{ fontSize: '0.75rem', color: '#888' }}>{user?.email}</div>
+                    {user?.company && <div style={{ fontSize: '0.8rem', color: 'var(--f-leise)' }}>{user.company}</div>}
+                    <div style={{ fontSize: '0.75rem', color: 'var(--f-leise)' }}>{user?.email}</div>
                     {/* v0.490: So, wie die Vereinbarung die Vertragspartei nennt.
                         Was noch fehlt, steht als Lücke da und wird im nächsten
                         Schritt abgefragt. */}
                     {FELDER.map(([k, name]) => (
-                      <div key={k} style={{ fontSize: '0.75rem', color: vertrag[k] ? '#888' : '#b45309' }}>
+                      <div key={k} style={{ fontSize: '0.75rem', color: vertrag[k] ? 'var(--f-leise)' : 'var(--f-warn)' }}>
                         {name}: {vertrag[k] || t('nda.wird_erfragt', 'wird im nächsten Schritt erfragt')}
                       </div>
                     ))}
@@ -237,9 +237,9 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
                     {/* Aus der Vorlage, nicht aus dem Quelltext (v0.466). */}
                     <div style={{ fontWeight: 700, fontSize: '0.85rem', color: C.navy }}>{fassung?.parteien.berater.name || '…'}</div>
                     {fassung?.parteien.berater.ansprechpartner && (
-                      <div style={{ fontSize: '0.8rem', color: '#555' }}>{fassung.parteien.berater.ansprechpartner}</div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--f-leise)' }}>{fassung.parteien.berater.ansprechpartner}</div>
                     )}
-                    <div style={{ fontSize: '0.75rem', color: '#888' }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--f-leise)' }}>
                       {[fassung?.parteien.berater.strasse, fassung?.parteien.berater.ort, fassung?.parteien.berater.land]
                         .filter(Boolean).join(', ')}
                     </div>
@@ -262,7 +262,7 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
                 ]} />
               )}
               {fassung?.zweisprachig && (
-                <div style={{ fontSize: '0.75rem', color: '#777', marginBottom: '1rem', lineHeight: 1.6 }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--f-leise)', marginBottom: '1rem', lineHeight: 1.6 }}>
                   {t('nda.zweisprachig_hinweis', 'Links die deutsche, rechts die englische Fassung. Bei Abweichungen ist nach § 10 Absatz 4 die deutsche Fassung maßgeblich.')}
                 </div>
               )}
@@ -271,14 +271,14 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
                 <div style={{ display: 'grid', gridTemplateColumns: fassung?.zweisprachig ? '1fr 1fr' : '1fr', gap: '1.25rem' }}>
                   <div>
                     <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.88rem', marginBottom: '0.4rem' }}>Präambel</div>
-                    <p style={{ fontSize: '0.83rem', color: '#444', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
+                    <p style={{ fontSize: '0.83rem', color: 'var(--f-tinte)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
                       {fassung?.praeambel || ''}
                     </p>
                   </div>
                   {fassung?.zweisprachig && (
                     <div>
-                      <div style={{ fontWeight: 700, color: '#777', fontSize: '0.88rem', marginBottom: '0.4rem' }}>Preamble</div>
-                      <p style={{ fontSize: '0.83rem', color: '#777', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
+                      <div style={{ fontWeight: 700, color: 'var(--f-leise)', fontSize: '0.88rem', marginBottom: '0.4rem' }}>Preamble</div>
+                      <p style={{ fontSize: '0.83rem', color: 'var(--f-leise)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
                         {fassung?.praeambel_en || ''}
                       </p>
                     </div>
@@ -290,20 +290,20 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
               {(fassung?.paragraphen || []).map((p) => {
                 const online = /online/i.test(p.titel);
                 return (
-                  <div key={p.nummer} style={{ marginBottom: '1rem', paddingLeft: '0.75rem', borderLeft: `3px solid ${online ? C.steel : '#e0ddd6'}` }}>
+                  <div key={p.nummer} style={{ marginBottom: '1rem', paddingLeft: '0.75rem', borderLeft: `3px solid ${online ? C.steel : 'var(--f-linie-stark)'}` }}>
                     <div style={{ fontWeight: 700, color: online ? C.steel : C.navy, fontSize: '0.82rem', marginBottom: '0.3rem' }}>
                       {p.nummer} – {p.titel}
-                      {online && <span style={{ fontSize: '0.7rem', background: '#fef3c7', color: '#92400e', padding: '0.1rem 0.4rem', borderRadius: 10, marginLeft: '0.5rem' }}>{t('nda.online', 'Gilt für Online-Abschluss')}</span>}
+                      {online && <span style={{ fontSize: '0.7rem', background: 'var(--f-warn-hell)', color: 'var(--f-warn)', padding: '0.1rem 0.4rem', borderRadius: 10, marginLeft: '0.5rem' }}>{t('nda.online', 'Gilt für Online-Abschluss')}</span>}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: fassung?.zweisprachig ? '1fr 1fr' : '1fr', gap: '1.25rem' }}>
                       <div>
                         {p.absaetze.map((a, i) => (
-                          <p key={i} style={{ fontSize: '0.8rem', color: '#555', lineHeight: 1.65, marginBottom: '0.35rem' }}>{a}</p>
+                          <p key={i} style={{ fontSize: '0.8rem', color: 'var(--f-leise)', lineHeight: 1.65, marginBottom: '0.35rem' }}>{a}</p>
                         ))}
                         {p.punkte.length > 0 && (
                           <ul style={{ margin: '0.2rem 0 0 1rem', padding: 0 }}>
                             {p.punkte.map((b, i) => (
-                              <li key={i} style={{ fontSize: '0.8rem', color: '#555', lineHeight: 1.6 }}>{b}</li>
+                              <li key={i} style={{ fontSize: '0.8rem', color: 'var(--f-leise)', lineHeight: 1.6 }}>{b}</li>
                             ))}
                           </ul>
                         )}
@@ -311,17 +311,17 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
                       {fassung?.zweisprachig && (
                         <div>
                           {p.titel_en && (
-                            <div style={{ fontWeight: 700, color: '#777', fontSize: '0.8rem', marginBottom: '0.3rem' }}>
+                            <div style={{ fontWeight: 700, color: 'var(--f-leise)', fontSize: '0.8rem', marginBottom: '0.3rem' }}>
                               {p.nummer} – {p.titel_en}
                             </div>
                           )}
                           {(p.absaetze_en || []).map((a, i) => (
-                            <p key={i} style={{ fontSize: '0.8rem', color: '#888', lineHeight: 1.65, marginBottom: '0.35rem' }}>{a}</p>
+                            <p key={i} style={{ fontSize: '0.8rem', color: 'var(--f-leise)', lineHeight: 1.65, marginBottom: '0.35rem' }}>{a}</p>
                           ))}
                           {(p.punkte_en || []).length > 0 && (
                             <ul style={{ margin: '0.2rem 0 0 1rem', padding: 0 }}>
                               {(p.punkte_en || []).map((b, i) => (
-                                <li key={i} style={{ fontSize: '0.8rem', color: '#888', lineHeight: 1.6 }}>{b}</li>
+                                <li key={i} style={{ fontSize: '0.8rem', color: 'var(--f-leise)', lineHeight: 1.6 }}>{b}</li>
                               ))}
                             </ul>
                           )}
@@ -335,7 +335,7 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
               {/* Woran man diese Fassung wiedererkennt. Steht auch im
                   Nachweis und im Prüfprotokoll (v0.466). */}
               {fassung && (
-                <div style={{ marginTop: '1rem', paddingTop: '0.7rem', borderTop: '1px solid #f0ede7', fontSize: '0.72rem', color: '#999', lineHeight: 1.6 }}>
+                <div style={{ marginTop: '1rem', paddingTop: '0.7rem', borderTop: '1px solid var(--f-weich)', fontSize: '0.72rem', color: 'var(--f-leiser)', lineHeight: 1.6 }}>
                   {t('nda.fassung_kennung', 'Fassung')}
                   {fassung.version ? ` ${fassung.version}` : ''} · {fassung.hash.slice(0, 16)}
                   <br />
@@ -345,24 +345,24 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
 
               {/* Scroll hint */}
               {!scrolled && (
-                <div style={{ textAlign: 'center', padding: '0.75rem', color: '#aaa', fontSize: '0.78rem', borderTop: '1px solid #f0ede7' }}>
+                <div style={{ textAlign: 'center', padding: '0.75rem', color: 'var(--f-leiser)', fontSize: '0.78rem', borderTop: '1px solid var(--f-weich)' }}>
                   ↓ Bitte scrollen Sie bis zum Ende, um fortzufahren
                 </div>
               )}
             </div>
 
             {/* Footer */}
-            <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid #dce8f2', background: '#fafaf9', borderRadius: '0 0 16px 16px' }}>
+            <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid var(--f-weich)', background: 'var(--f-weich)', borderRadius: '0 0 16px 16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button onClick={onClose} style={{ padding: '0.6rem 1.25rem', border: '1px solid #ddd', borderRadius: 8, background: '#fff', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 500, color: '#555' }}>
+                <button onClick={onClose} style={{ padding: '0.6rem 1.25rem', border: '1px solid var(--f-linie-stark)', borderRadius: 8, background: 'var(--f-papier)', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 500, color: 'var(--f-leise)' }}>
                   Abbrechen
                 </button>
                 <button
                   onClick={() => setStep('sign')}
                   disabled={!scrolled || !fassung}
                   style={{
-                    padding: '0.65rem 1.5rem', background: (scrolled && fassung) ? C.navy : '#ccc',
-                    color: '#fff', border: 'none', borderRadius: 8,
+                    padding: '0.65rem 1.5rem', background: (scrolled && fassung) ? C.navy : 'var(--f-leiser)',
+                    color: 'var(--f-papier)', border: 'none', borderRadius: 8,
                     cursor: (scrolled && fassung) ? 'pointer' : 'not-allowed',
                     fontWeight: 700, fontSize: '0.875rem',
                     display: 'flex', alignItems: 'center', gap: '0.4rem',
@@ -380,24 +380,24 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
         {step === 'sign' && (
           <>
             {/* Progress indicator */}
-            <div style={{ padding: '0.75rem 1.5rem', background: '#f8f7f5', borderBottom: '1px solid #dce8f2', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <div style={{ padding: '0.75rem 1.5rem', background: 'var(--f-weich)', borderBottom: '1px solid var(--f-weich)', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem' }}>
-                <div style={{ width: 22, height: 22, borderRadius: '50%', background: '#10b981', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem' }}>✓</div>
-                <span style={{ color: '#10b981', fontWeight: 600 }}>NDA gelesen</span>
+                <div style={{ width: 22, height: 22, borderRadius: '50%', background: 'var(--f-gut)', color: 'var(--f-papier)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem' }}>✓</div>
+                <span style={{ color: 'var(--f-gut)', fontWeight: 600 }}>NDA gelesen</span>
               </div>
               <div style={{ flex: 1, height: 2, background: C.navy, borderRadius: 1 }} />
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem' }}>
-                <div style={{ width: 22, height: 22, borderRadius: '50%', background: C.navy, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700 }}>2</div>
+                <div style={{ width: 22, height: 22, borderRadius: '50%', background: C.navy, color: 'var(--f-papier)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700 }}>2</div>
                 <span style={{ fontWeight: 600, color: C.navy }}>Unterzeichnen</span>
               </div>
             </div>
 
             <div style={{ flex: 1, overflowY: 'auto', padding: '1.5rem' }}>
               {/* Legal info box */}
-              <div style={{ background: '#eff6ff', borderRadius: 10, padding: '1rem 1.1rem', marginBottom: '1.5rem', border: '1px solid #bfdbfe' }}>
+              <div style={{ background: 'var(--f-weich)', borderRadius: 10, padding: '1rem 1.1rem', marginBottom: '1.5rem', border: '1px solid var(--f-linie-stark)' }}>
                 <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start' }}>
-                  <Shield size={16} color="#1d4ed8" style={{ flexShrink: 0, marginTop: 2 }} />
-                  <div style={{ fontSize: '0.8rem', color: '#1e3a8a', lineHeight: 1.65 }}>
+                  <Shield size={16} color="var(--f-primaer)" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <div style={{ fontSize: '0.8rem', color: 'var(--f-primaer)', lineHeight: 1.65 }}>
                     <strong>{t('nda.online_par10', 'Online-Unterzeichnung gemäß §10 dieser Vereinbarung')}</strong><br />
                     Durch Eingabe Ihres Namens und Bestätigung erkennen Sie die Verbindlichkeit dieser NDA an. Gemäß §10 hat Ihre Online-Zustimmung die gleiche rechtliche Wirkung wie eine handschriftliche Unterschrift. Ihre IP-Adresse, der Zeitstempel und Ihr Name werden im Audit Trail aufgezeichnet. Sie erhalten das unterzeichnete PDF als Nachweis.
                   </div>
@@ -405,8 +405,8 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
               </div>
 
               {/* Summary card */}
-              <div style={{ background: C.bg, borderRadius: 10, padding: '1.1rem', marginBottom: '1.5rem', border: '1px solid #e0ddd6' }}>
-                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#999', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>ZUSAMMENFASSUNG DER VEREINBARUNG</div>
+              <div style={{ background: C.bg, borderRadius: 10, padding: '1.1rem', marginBottom: '1.5rem', border: '1px solid var(--f-linie-stark)' }}>
+                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--f-leiser)', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>ZUSAMMENFASSUNG DER VEREINBARUNG</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem', fontSize: '0.8rem' }}>
                   {[
                     ['Projekt', projectName],
@@ -416,7 +416,7 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
                     ['Berater', fassung?.parteien.berater.name || 'wird geladen'],
                   ].map(([k, v]) => (
                     <div key={k}>
-                      <span style={{ color: '#999', fontSize: '0.72rem' }}>{k}:</span>
+                      <span style={{ color: 'var(--f-leiser)', fontSize: '0.72rem' }}>{k}:</span>
                       <span style={{ color: C.navy, fontWeight: 600, marginLeft: '0.4rem' }}>{v}</span>
                     </div>
                   ))}
@@ -430,34 +430,34 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
                     nirgends hatten. Sie stehen hier und nicht im Profil, weil
                     sie hier gebraucht werden und hier erklärbar sind. Beim
                     nächsten Mandat sind sie schon ausgefüllt. */}
-                <div style={{ marginBottom: '1.25rem', padding: '1rem 1.1rem', background: '#fff', border: '1px solid #e0ddd6', borderRadius: 10 }}>
-                  <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#999', letterSpacing: '0.08em', marginBottom: '0.3rem' }}>
+                <div style={{ marginBottom: '1.25rem', padding: '1rem 1.1rem', background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 10 }}>
+                  <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--f-leiser)', letterSpacing: '0.08em', marginBottom: '0.3rem' }}>
                     {t('nda.vertragspartei', 'IHRE ANGABEN ALS VERTRAGSPARTEI')}
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: '#777', marginBottom: '0.8rem', lineHeight: 1.6 }}>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--f-leise)', marginBottom: '0.8rem', lineHeight: 1.6 }}>
                     {t('nda.vertragspartei_warum', 'Diese drei Angaben erscheinen im Kopf der Vereinbarung. Wir merken sie uns für Ihr Profil, beim nächsten Mandat müssen Sie sie nicht erneut eintragen.')}
                   </div>
                   {FELDER.map(([k, name, erklaerung, beispiel]) => (
                     <div key={k} style={{ marginBottom: '0.7rem' }}>
-                      <label style={{ display: 'block', fontWeight: 600, color: '#333', fontSize: '0.82rem', marginBottom: '0.2rem' }}>
+                      <label style={{ display: 'block', fontWeight: 600, color: 'var(--f-tinte)', fontSize: '0.82rem', marginBottom: '0.2rem' }}>
                         {name} *
                       </label>
-                      <div style={{ fontSize: '0.72rem', color: '#999', marginBottom: '0.25rem' }}>{erklaerung}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--f-leiser)', marginBottom: '0.25rem' }}>{erklaerung}</div>
                       <input
                         type="text"
                         value={vertrag[k]}
                         onChange={(e) => setVertrag({ ...vertrag, [k]: e.target.value })}
                         placeholder={beispiel}
-                        style={{ width: '100%', padding: '0.55rem 0.8rem', border: '1px solid #ddd', borderRadius: 8, fontSize: '0.875rem', boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '0.55rem 0.8rem', border: '1px solid var(--f-linie-stark)', borderRadius: 8, fontSize: '0.875rem', boxSizing: 'border-box' }}
                       />
                     </div>
                   ))}
                 </div>
 
                 <div style={{ marginBottom: '1rem' }}>
-                  <label style={{ display: 'block', fontWeight: 600, color: '#333', fontSize: '0.85rem', marginBottom: '0.4rem' }}>
+                  <label style={{ display: 'block', fontWeight: 600, color: 'var(--f-tinte)', fontSize: '0.85rem', marginBottom: '0.4rem' }}>
                     Vollständiger Name *
-                    <span style={{ fontWeight: 400, color: '#888', marginLeft: '0.4rem', fontSize: '0.75rem' }}>{t('nda.wie_ausweis', 'Bitte genau wie in Ihren Ausweisdokumenten')}</span>
+                    <span style={{ fontWeight: 400, color: 'var(--f-leise)', marginLeft: '0.4rem', fontSize: '0.75rem' }}>{t('nda.wie_ausweis', 'Bitte genau wie in Ihren Ausweisdokumenten')}</span>
                   </label>
                   <input
                     type="text"
@@ -466,48 +466,48 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
                     required
                     minLength={3}
                     placeholder="Max Mustermann"
-                    style={{ width: '100%', padding: '0.7rem 0.9rem', border: '2px solid #ddd', borderRadius: 8, fontSize: '0.925rem', outline: 'none', fontFamily: 'Georgia, serif', boxSizing: 'border-box', letterSpacing: '0.03em' }}
+                    style={{ width: '100%', padding: '0.7rem 0.9rem', border: '2px solid var(--f-linie-stark)', borderRadius: 8, fontSize: '0.925rem', outline: 'none', fontFamily: 'Georgia, serif', boxSizing: 'border-box', letterSpacing: '0.03em' }}
                     onFocus={e => e.target.style.borderColor = C.navy}
-                    onBlur={e => e.target.style.borderColor = '#ddd'}
+                    onBlur={e => e.target.style.borderColor = 'var(--f-linie-stark)'}
                   />
                   {user?.company && (
-                    <div style={{ fontSize: '0.75rem', color: '#888', marginTop: '0.35rem' }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--f-leise)', marginTop: '0.35rem' }}>
                       Unterzeichnet für: <strong>{user.company}</strong>
                     </div>
                   )}
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', padding: '1rem', background: '#fffbeb', borderRadius: 8, border: '1px solid #fde68a', marginBottom: '1rem', cursor: 'pointer' }}
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', padding: '1rem', background: 'var(--f-warn-hell)', borderRadius: 8, border: '1px solid var(--f-linie-stark)', marginBottom: '1rem', cursor: 'pointer' }}
                   onClick={() => setConfirmed(!confirmed)}>
                   <div style={{
-                    width: 20, height: 20, border: `2px solid ${confirmed ? C.navy : '#d1d5db'}`,
-                    borderRadius: 4, background: confirmed ? C.navy : '#fff',
+                    width: 20, height: 20, border: `2px solid ${confirmed ? C.navy : 'var(--f-linie-stark)'}`,
+                    borderRadius: 4, background: confirmed ? C.navy : 'var(--f-papier)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1,
                     transition: 'all 0.15s',
                   }}>
-                    {confirmed && <span style={{ color: '#fff', fontSize: '0.7rem', fontWeight: 700 }}>✓</span>}
+                    {confirmed && <span style={{ color: 'var(--f-papier)', fontSize: '0.7rem', fontWeight: 700 }}>✓</span>}
                   </div>
-                  <p style={{ fontSize: '0.83rem', color: '#444', lineHeight: 1.6, margin: 0, userSelect: 'none' }}>
+                  <p style={{ fontSize: '0.83rem', color: 'var(--f-tinte)', lineHeight: 1.6, margin: 0, userSelect: 'none' }}>
                     Ich, <strong>{consentName || t('nda.ihr_name', '[Ihr Name]')}</strong>, habe die vorstehende Vertraulichkeitsvereinbarung vollständig gelesen und verstanden. Ich erkenne gemäß <strong>§10</strong> die rechtliche Verbindlichkeit dieser Vereinbarung ohne eigenhändige Unterschrift an und verpflichte mich zur Einhaltung aller darin enthaltenen Bestimmungen.
                   </p>
                 </div>
 
                 {error && (
-                  <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 8, padding: '0.65rem 1rem', marginBottom: '1rem', fontSize: '0.825rem', color: '#991b1b', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <div style={{ background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.65rem 1rem', marginBottom: '1rem', fontSize: '0.825rem', color: 'var(--f-rot)', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                     <AlertTriangle size={14} /> {error}
                   </div>
                 )}
 
                 <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'space-between' }}>
-                  <button type="button" onClick={() => setStep('read')} style={{ padding: '0.6rem 1.1rem', border: '1px solid #ddd', borderRadius: 8, background: '#fff', cursor: 'pointer', fontSize: '0.875rem', color: '#555' }}>
+                  <button type="button" onClick={() => setStep('read')} style={{ padding: '0.6rem 1.1rem', border: '1px solid var(--f-linie-stark)', borderRadius: 8, background: 'var(--f-papier)', cursor: 'pointer', fontSize: '0.875rem', color: 'var(--f-leise)' }}>
                     ← Zurück
                   </button>
                   <button
                     type="submit"
                     disabled={signing || !confirmed}
                     style={{
-                      flex: 1, padding: '0.75rem', background: confirmed ? C.navy : '#ccc',
-                      color: '#fff', border: 'none', borderRadius: 8, cursor: (signing || !confirmed) ? 'not-allowed' : 'pointer',
+                      flex: 1, padding: '0.75rem', background: confirmed ? C.navy : 'var(--f-leiser)',
+                      color: 'var(--f-papier)', border: 'none', borderRadius: 8, cursor: (signing || !confirmed) ? 'not-allowed' : 'pointer',
                       fontWeight: 700, fontSize: '0.9rem',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
                     }}
@@ -523,17 +523,17 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
         {/* Step: DONE */}
         {step === 'done' && (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2.5rem', textAlign: 'center' }}>
-            <div style={{ width: 72, height: 72, background: '#d1fae5', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
-              <CheckCircle size={36} color="#059669" />
+            <div style={{ width: 72, height: 72, background: 'var(--f-gut-hell)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
+              <CheckCircle size={36} color="var(--f-gut)" />
             </div>
             <h2 style={{ fontWeight: 700, color: C.navy, fontSize: '1.3rem', marginBottom: '0.5rem' }}>NDA erfolgreich unterzeichnet</h2>
-            <p style={{ color: '#555', fontSize: '0.875rem', lineHeight: 1.7, maxWidth: 420, marginBottom: '1.5rem' }}>
+            <p style={{ color: 'var(--f-leise)', fontSize: '0.875rem', lineHeight: 1.7, maxWidth: 420, marginBottom: '1.5rem' }}>
               Sie haben die Vertraulichkeitsvereinbarung für Projekt <strong>{projectName}</strong> online gemäß §10 verbindlich unterzeichnet. Ihre Anfrage wird nun vom Berater geprüft und freigegeben.
             </p>
 
-            <div style={{ background: C.bg, borderRadius: 10, padding: '1rem 1.25rem', width: '100%', maxWidth: 380, marginBottom: '1.5rem', border: '1px solid #e0ddd6' }}>
-              <div style={{ fontSize: '0.72rem', color: '#999', marginBottom: '0.5rem' }}>AUDIT TRAIL</div>
-              <div style={{ fontSize: '0.8rem', color: '#444', lineHeight: 1.8 }}>
+            <div style={{ background: C.bg, borderRadius: 10, padding: '1rem 1.25rem', width: '100%', maxWidth: 380, marginBottom: '1.5rem', border: '1px solid var(--f-linie-stark)' }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--f-leiser)', marginBottom: '0.5rem' }}>AUDIT TRAIL</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--f-tinte)', lineHeight: 1.8 }}>
                 <div>{t('nda.unterzeichnet_von', 'Unterzeichnet von:')} <strong>{consentName}</strong></div>
                 <div>Datum: <strong>{today}</strong></div>
                 {user?.company && <div>Unternehmen: <strong>{user.company}</strong></div>}
@@ -543,13 +543,13 @@ export default function NDASignModal({ projectId, projectName, onClose, onSigned
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
               <button
                 onClick={downloadNDA}
-                style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: C.navy, color: '#fff', border: 'none', padding: '0.65rem 1.4rem', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.875rem' }}
+                style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: C.navy, color: 'var(--f-papier)', border: 'none', padding: '0.65rem 1.4rem', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.875rem' }}
               >
                 <Download size={15} /> NDA-PDF herunterladen
               </button>
               <button
                 onClick={onClose}
-                style={{ padding: '0.65rem 1.25rem', border: `1px solid ${C.navy}`, color: C.navy, background: '#fff', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.875rem' }}
+                style={{ padding: '0.65rem 1.25rem', border: `1px solid ${C.navy}`, color: C.navy, background: 'var(--f-papier)', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.875rem' }}
               >
                 Schließen
               </button>

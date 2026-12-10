@@ -5,30 +5,30 @@ import ContactDrawer from './ContactDrawer';
 import TemplateSendModal from './TemplateSendModal';
 import LeadIngestModal from './LeadIngestModal';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#F8FAFC', card: '#FFFFFF', border: '#E2E8F0', text: '#0F172A', muted: '#64748B' };
-const SELECT = { width: '100%', padding: '0.5rem 0.6rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.82rem', outline: 'none', background: '#fff', boxSizing: 'border-box' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-weich)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
+const SELECT = { width: '100%', padding: '0.5rem 0.6rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.82rem', outline: 'none', background: 'var(--f-papier)', boxSizing: 'border-box' };
 
 const ROLE_LABEL = { buyer: 'Käufer', advisor: 'Berater', seller: 'Verkäufer', process: 'Prozessbeteiligter', bank: 'Bank', lawyer: 'Anwalt', target: 'Ziel', other: 'Sonstige' };
 // v0.269: Herkunft eines Inbound-Leads (aus der Plattform) für die „Eingang"-Markierung
 const INBOUND_LABEL = { nda: 'NDA', interest: 'Interesse', watchlist: 'beobachtet', mailing: 'Mailing', marketplace: 'Marktplatz', inbound: 'Eingang' };
 // Käufertyp (v0.291): Kurzform + Farbe für die Kanban-Karte
 const BUYER_TYPE = {
-  strategic: { short: 'Strategisch', bg: '#ede9fe', color: '#5b21b6' },
-  financial: { short: 'Finanzinvestor', bg: '#dbeafe', color: '#1e40af' },
-  business_angel: { short: 'Business Angel', bg: '#e0f2fe', color: '#075985' },
-  venture_capital: { short: 'Venture Capital', bg: '#cffafe', color: '#155e75' },
-  family_office: { short: 'Family Office', bg: '#f1f5f9', color: '#334155' },
-  successor: { short: 'Nachfolger', bg: '#ffe4e6', color: '#9f1239' },
-  private: { short: 'Privat', bg: '#dcfce7', color: '#166534' },
-  advisor_mandate: { short: 'M&A-Suchmandat', bg: '#fef3c7', color: '#92400e' },
+  strategic: { short: 'Strategisch', bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  financial: { short: 'Finanzinvestor', bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  business_angel: { short: 'Business Angel', bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  venture_capital: { short: 'Venture Capital', bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  family_office: { short: 'Family Office', bg: 'var(--f-weich)', color: 'var(--f-leise)' },
+  successor: { short: 'Nachfolger', bg: 'var(--f-rot-hell)', color: 'var(--f-rot)' },
+  private: { short: 'Privat', bg: 'var(--f-gut-hell)', color: 'var(--f-gut)' },
+  advisor_mandate: { short: 'M&A-Suchmandat', bg: 'var(--f-warn-hell)', color: 'var(--f-warn)' },
 };
 // Kurzform der Herkunftsplattform: „Deutsche Unternehmerbörse (DUB.de)" → „DUB.de"
 const sourceShort = (s) => { if (!s) return ''; const m = s.match(/\(([^)]+)\)/); return m ? m[1] : s; };
 const STATUS_STYLE = {
-  active: { label: 'aktiv', bg: '#d1fae5', color: '#065f46' },
-  open: { label: 'offen', bg: '#f1f5f9', color: '#475569' },
-  dropped: { label: 'raus', bg: '#fee2e2', color: '#991b1b' },
-  unclear: { label: 'unklar', bg: '#fef3c7', color: '#92400e' },
+  active: { label: 'aktiv', bg: 'var(--f-gut-hell)', color: 'var(--f-gut)' },
+  open: { label: 'offen', bg: 'var(--f-weich)', color: 'var(--f-leise)' },
+  dropped: { label: 'raus', bg: 'var(--f-rot-hell)', color: 'var(--f-rot)' },
+  unclear: { label: 'unklar', bg: 'var(--f-warn-hell)', color: 'var(--f-warn)' },
 };
 
 export default function DealFunnelBoard({ show }) {
@@ -332,7 +332,7 @@ export default function DealFunnelBoard({ show }) {
             {live.map(d => (
               <button key={d.id} onClick={() => setActive(d.id)} style={{
                 border: `1.5px solid ${active === d.id ? C.navy : C.border}`,
-                background: active === d.id ? C.navy : '#fff', color: active === d.id ? '#fff' : C.text,
+                background: active === d.id ? C.navy : 'var(--f-papier)', color: active === d.id ? 'var(--f-papier)' : C.text,
                 borderRadius: 8, padding: '0.45rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
               }}>
                 {d.codename}
@@ -347,13 +347,13 @@ export default function DealFunnelBoard({ show }) {
                 style={{
                   ...SELECT, width: 'auto', minWidth: 230,
                   border: `1.5px solid ${activeIsRest ? C.navy : C.border}`,
-                  background: activeIsRest ? C.navy : '#fff',
-                  color: activeIsRest ? '#fff' : C.muted,
+                  background: activeIsRest ? C.navy : 'var(--f-papier)',
+                  color: activeIsRest ? 'var(--f-papier)' : C.muted,
                   fontWeight: 700,
                 }}>
                 <option value="">Archiv & Entwürfe ({rest.length})</option>
                 {rest.map(d => (
-                  <option key={d.id} value={d.id} style={{ color: C.text, background: '#fff' }}>
+                  <option key={d.id} value={d.id} style={{ color: C.text, background: 'var(--f-papier)' }}>
                     {d.codename} · {d.parties}
                     {['closed', 'withdrawn'].includes(d.deal_status) ? ' (abgeschlossen)' : d.status === 'draft' ? ' (Entwurf)' : ''}
                   </option>
@@ -379,12 +379,12 @@ export default function DealFunnelBoard({ show }) {
                 style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: '1rem', lineHeight: 1 }}>×</button>
             )}
             {!gewaehlt && suche.trim().length > 0 && suche.trim().length < 3 && (
-              <div style={{ position: 'absolute', zIndex: 20, left: 0, right: 0, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.7rem', fontSize: '0.78rem', color: C.muted, marginTop: 2 }}>
+              <div style={{ position: 'absolute', zIndex: 20, left: 0, right: 0, background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.7rem', fontSize: '0.78rem', color: C.muted, marginTop: 2 }}>
                 Noch {3 - suche.trim().length} Zeichen.
               </div>
             )}
             {!gewaehlt && treffer && (
-              <div style={{ position: 'absolute', zIndex: 20, left: 0, right: 0, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 8, marginTop: 2, maxHeight: 280, overflowY: 'auto', boxShadow: '0 6px 20px rgba(15,23,42,0.12)' }}>
+              <div style={{ position: 'absolute', zIndex: 20, left: 0, right: 0, background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 8, marginTop: 2, maxHeight: 280, overflowY: 'auto', boxShadow: '0 6px 20px rgba(15,23,42,0.12)' }}>
                 {sucheLaeuft && <div style={{ padding: '0.5rem 0.7rem', fontSize: '0.78rem', color: C.muted }}>Wird gesucht…</div>}
                 {!sucheLaeuft && treffer.length === 0 && (
                   <div style={{ padding: '0.5rem 0.7rem', fontSize: '0.78rem', color: C.muted }}>
@@ -424,7 +424,7 @@ export default function DealFunnelBoard({ show }) {
             {stages.map(s => <option key={s.key} value={s.key}>{s.key}: {s.label}</option>)}
           </select>
           <button onClick={addParty} disabled={!addContact} style={{
-            background: addContact ? C.navy : '#cbd5e1', color: '#fff', border: 'none', borderRadius: 8,
+            background: addContact ? C.navy : 'var(--f-linie-stark)', color: 'var(--f-papier)', border: 'none', borderRadius: 8,
             padding: '0 1rem', fontWeight: 700, fontSize: '0.82rem', cursor: addContact ? 'pointer' : 'default', whiteSpace: 'nowrap',
           }}>+ Hinzufügen</button>
         </div>
@@ -438,7 +438,7 @@ export default function DealFunnelBoard({ show }) {
               Passende Investoren
             </span>
             <button onClick={suchePassende} disabled={passendLaeuft}
-              style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+              style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
               {passendLaeuft ? 'Wird geprüft…' : 'Suchkriterien abgleichen'}
             </button>
           </div>
@@ -448,7 +448,7 @@ export default function DealFunnelBoard({ show }) {
           </div>
 
           {passend && passend.fehler && (
-            <div style={{ marginTop: '0.6rem', fontSize: '0.78rem', color: '#991b1b' }}>{passend.fehler}</div>
+            <div style={{ marginTop: '0.6rem', fontSize: '0.78rem', color: 'var(--f-rot)' }}>{passend.fehler}</div>
           )}
           {passend && !passend.fehler && (
             <div style={{ marginTop: '0.6rem' }}>
@@ -469,7 +469,7 @@ export default function DealFunnelBoard({ show }) {
                             die Fussnote: Wer nicht angeschrieben werden darf,
                             soll nicht erst nach dem Übernehmen auffallen. */}
                         {k.consent_status !== 'opt_in' && (
-                          <span style={{ marginLeft: 6, fontSize: '0.68rem', fontWeight: 700, color: '#92400e', background: '#FFFBEB', border: '1px solid #fcd34d', borderRadius: 20, padding: '1px 7px' }}>
+                          <span style={{ marginLeft: 6, fontSize: '0.68rem', fontWeight: 700, color: 'var(--f-warn)', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 20, padding: '1px 7px' }}>
                             keine Einwilligung
                           </span>
                         )}
@@ -478,7 +478,7 @@ export default function DealFunnelBoard({ show }) {
                         </span>
                       </span>
                       <button onClick={() => uebernehmen(k.id)} disabled={schonDabei}
-                        style={{ flexShrink: 0, background: '#fff', color: schonDabei ? C.muted : C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: schonDabei ? 'default' : 'pointer' }}>
+                        style={{ flexShrink: 0, background: 'var(--f-papier)', color: schonDabei ? C.muted : C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: schonDabei ? 'default' : 'pointer' }}>
                         {schonDabei ? 'schon dabei' : 'Auf die Longlist'}
                       </button>
                     </div>
@@ -494,7 +494,7 @@ export default function DealFunnelBoard({ show }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '0.8rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flexWrap: 'wrap' }}>
           <button onClick={toggleAll} disabled={!selectable.length} style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', color: C.navy,
+            display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-papier)', color: C.navy,
             border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0.42rem 0.8rem',
             fontSize: '0.8rem', fontWeight: 700, cursor: selectable.length ? 'pointer' : 'default',
           }}>
@@ -509,7 +509,7 @@ export default function DealFunnelBoard({ show }) {
 
         <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
           <button onClick={() => setLeadIngest(true)} title="Kaufanfrage aus einem Marktplatz (DUB.de u. a.) einfügen" style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', color: C.navy,
+            display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-papier)', color: C.navy,
             border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem',
             fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
           }}>
@@ -517,7 +517,7 @@ export default function DealFunnelBoard({ show }) {
           </button>
           {active && (
             <button onClick={() => setUpdateMail(true)} style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', color: C.navy,
+              display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-papier)', color: C.navy,
               border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem',
               fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
             }}>
@@ -526,7 +526,7 @@ export default function DealFunnelBoard({ show }) {
           )}
           {active && (
             <button onClick={runReconcile} disabled={reconciling} title="Alle Beteiligten mit ihrer echten Freigabe abgleichen (Datenraum-Zugang, Rechte, Sichten)" style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', color: C.navy,
+              display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-papier)', color: C.navy,
               border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem',
               fontSize: '0.82rem', fontWeight: 700, cursor: reconciling ? 'default' : 'pointer',
             }}>
@@ -536,28 +536,28 @@ export default function DealFunnelBoard({ show }) {
           {selected.length > 0 && (
             <>
               <button onClick={() => setTplSend(true)} style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', color: C.navy,
+                display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-papier)', color: C.navy,
                 border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem',
                 fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
               }}>
                 <FileText size={14} /> Prozess-Mail ({selected.length})
               </button>
               <button onClick={inviteSelected} disabled={inviting} style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', color: C.navy,
+                display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-papier)', color: C.navy,
                 border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem',
                 fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
               }}>
                 <Mail size={14} /> {inviting ? 'Wird versendet…' : 'Nur Einwilligung anfragen'}
               </button>
               <button onClick={() => setCampaign(true)} style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6, background: C.navy, color: '#fff', border: 'none',
+                display: 'inline-flex', alignItems: 'center', gap: 6, background: C.navy, color: 'var(--f-papier)', border: 'none',
                 borderRadius: 8, padding: '0.5rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
               }}>
                 <Megaphone size={14} /> {selected.length} anschreiben (Mandats-Mailing)
               </button>
               <button onClick={bulkDoNotContact} title={'Ausgewählte Kontakte auf „nicht kontaktieren" setzen (Widerspruch)'} style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', color: '#991b1b',
-                border: '1.5px solid #fca5a5', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
+                display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-papier)', color: 'var(--f-rot)',
+                border: '1.5px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
               }}>
                 <ShieldOff size={14} /> Nicht kontaktieren
               </button>
@@ -568,9 +568,9 @@ export default function DealFunnelBoard({ show }) {
 
       {/* Ergebnis Rechte-Abgleich */}
       {reconcile && (
-        <div style={{ background: reconcile.issues.length ? '#FFFBEB' : '#ECFDF5', border: `1px solid ${reconcile.issues.length ? '#FDE68A' : '#A7F3D0'}`, borderRadius: 10, padding: '0.7rem 0.9rem', marginBottom: '0.9rem' }}>
+        <div style={{ background: reconcile.issues.length ? 'var(--f-warn-hell)' : 'var(--f-gut-hell)', border: `1px solid ${reconcile.issues.length ? 'var(--f-linie-stark)' : 'var(--f-linie-stark)'}`, borderRadius: 10, padding: '0.7rem 0.9rem', marginBottom: '0.9rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: reconcile.issues.length ? '#92400E' : '#065F46' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: reconcile.issues.length ? 'var(--f-warn)' : 'var(--f-gut)' }}>
               {reconcile.issues.length
                 ? `Rechte-Abgleich: ${reconcile.issues.length} Hinweis(e) bei ${reconcile.reconciled} Beteiligten`
                 : `Rechte-Abgleich: alle ${reconcile.reconciled} Beteiligten stimmig`}
@@ -578,7 +578,7 @@ export default function DealFunnelBoard({ show }) {
             <button onClick={() => setReconcile(null)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: '0.72rem' }}>schließen</button>
           </div>
           {reconcile.issues.length > 0 && (
-            <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.1rem', fontSize: '0.75rem', color: '#78350F' }}>
+            <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.1rem', fontSize: '0.75rem', color: 'var(--f-warn)' }}>
               {reconcile.issues.map((it, i) => (
                 <li key={i} style={{ marginBottom: 2 }}><strong>{it.name || it.email}</strong>{it.email && it.name ? ` (${it.email})` : ''}: {it.detail}</li>
               ))}
@@ -606,7 +606,7 @@ export default function DealFunnelBoard({ show }) {
             </div>
           )}
           {camps.slice(0, 5).map(c => (
-            <div key={c.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', padding: '0.35rem 0', borderTop: '1px solid #F1F5F9' }}>
+            <div key={c.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', padding: '0.35rem 0', borderTop: '1px solid var(--f-weich)' }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: '0.78rem', fontWeight: 700, color: C.text }}>
                   {c.name} <span style={{ fontWeight: 500, color: C.muted }}>· {c.purpose === 'update' ? 'Prozess-Update' : 'Ansprache'}</span>
@@ -614,7 +614,7 @@ export default function DealFunnelBoard({ show }) {
                 <div style={{ fontSize: '0.68rem', color: C.muted }}>
                   {new Date(c.sent_at || c.created_at).toLocaleDateString('de-DE')} · {c.recipients} Empfänger ·{' '}
                   <button onClick={() => openCampaign(c)} title="Wer hat reagiert? Empfänger anzeigen"
-                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#059669', fontWeight: 700, textDecoration: 'underline' }}>
+                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--f-gut)', fontWeight: 700, textDecoration: 'underline' }}>
                     {c.responded} Reaktion(en)
                   </button>
                   {c.reminded > 0 && <> · {c.reminded} erinnert</>}
@@ -632,7 +632,7 @@ export default function DealFunnelBoard({ show }) {
                 )}
                 <button onClick={() => archiveCampaign(c.id, !showArchive)}
                   title={showArchive ? 'Zurück in die aktive Liste holen' : 'Mailing abschließen und ins Archiv legen'}
-                  style={{ fontSize: '0.68rem', fontWeight: 700, color: showArchive ? '#065f46' : C.muted, background: 'none', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.2rem 0.5rem', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                  style={{ fontSize: '0.68rem', fontWeight: 700, color: showArchive ? 'var(--f-gut)' : C.muted, background: 'none', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.2rem 0.5rem', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                   {showArchive ? 'Zurückholen' : 'Abschließen'}
                 </button>
               </div>
@@ -646,19 +646,19 @@ export default function DealFunnelBoard({ show }) {
           onDragOver={(e) => { e.preventDefault(); setOverStage('involved'); }}
           onDragLeave={() => setOverStage(null)}
           onDrop={() => { if (drag) dropOnInvolved(); setDrag(null); setOverStage(null); }}
-          style={{ background: overStage === 'involved' ? '#EDE9FE' : '#F5F3FF', border: `1px ${overStage === 'involved' ? 'dashed' : 'solid'} ${overStage === 'involved' ? '#7c3aed' : '#DDD6FE'}`, borderRadius: 10, padding: '0.6rem 0.9rem', marginBottom: '0.9rem' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#5b21b6', marginBottom: '0.4rem' }}>Mandant &amp; Beteiligte <span style={{ fontWeight: 400, color: C.muted }}>· nicht Teil des Käufer-Funnels · Karten hierher ziehen</span></div>
+          style={{ background: overStage === 'involved' ? 'var(--f-weich)' : 'var(--f-weich)', border: `1px ${overStage === 'involved' ? 'dashed' : 'solid'} ${overStage === 'involved' ? 'var(--f-primaer)' : 'var(--f-linie-stark)'}`, borderRadius: 10, padding: '0.6rem 0.9rem', marginBottom: '0.9rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--f-primaer)', marginBottom: '0.4rem' }}>Mandant &amp; Beteiligte <span style={{ fontWeight: 400, color: C.muted }}>· nicht Teil des Käufer-Funnels · Karten hierher ziehen</span></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            {!involved.length && <div style={{ fontSize: '0.72rem', color: '#a78bfa', padding: '0.3rem 0' }}>Karte hierher ziehen, um sie als Beteiligten zu führen.</div>}
+            {!involved.length && <div style={{ fontSize: '0.72rem', color: 'var(--f-primaer)', padding: '0.3rem 0' }}>Karte hierher ziehen, um sie als Beteiligten zu führen.</div>}
             {involved.map(p => {
               const registered = p.invite_status === 'registered';
               const invited = ['invited', 'opened', 'consented'].includes(p.invite_status);
               return (
                 <div key={p.id} draggable onDragStart={() => setDrag(p.id)} onDragEnd={() => { setDrag(null); setOverStage(null); }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#fff', border: '1px solid #DDD6FE', borderRadius: 8, padding: '0.4rem 0.6rem', cursor: 'grab' }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.4rem 0.6rem', cursor: 'grab' }}>
                   <select value={p.party_role} onChange={e => setPartyRole(p.id, e.target.value)} onClick={e => e.stopPropagation()}
                     title="Rolle im Mandat ändern"
-                    style={{ fontSize: '0.6rem', fontWeight: 800, color: '#5b21b6', background: '#EDE9FE', border: 'none', borderRadius: 8, padding: '0.1rem 0.3rem', cursor: 'pointer' }}>
+                    style={{ fontSize: '0.6rem', fontWeight: 800, color: 'var(--f-primaer)', background: 'var(--f-weich)', border: 'none', borderRadius: 8, padding: '0.1rem 0.3rem', cursor: 'pointer' }}>
                     {Object.entries(ROLE_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                   </select>
                   <button onClick={() => setOpenContact(p.contact_id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontWeight: 700, fontSize: '0.8rem', color: C.accent }}>
@@ -667,14 +667,14 @@ export default function DealFunnelBoard({ show }) {
                   {p.company_name && <span style={{ fontSize: '0.72rem', color: C.muted }}>· {p.company_name}</span>}
                   {p.party_role === 'seller' && (
                     registered
-                      ? <span style={{ fontSize: '0.66rem', color: '#065f46', fontWeight: 700 }}>✓ registriert</span>
+                      ? <span style={{ fontSize: '0.66rem', color: 'var(--f-gut)', fontWeight: 700 }}>✓ registriert</span>
                       : <button onClick={() => inviteSeller(p.contact_id)} disabled={!p.email} title={p.email ? 'Verkäufer zur Plattform einladen (sieht den Prozessstand)' : 'Keine E-Mail hinterlegt'}
-                          style={{ fontSize: '0.68rem', fontWeight: 700, color: '#fff', background: p.email ? '#7c3aed' : '#c4b5fd', border: 'none', borderRadius: 6, padding: '0.2rem 0.55rem', cursor: p.email ? 'pointer' : 'default' }}>
+                          style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--f-papier)', background: p.email ? 'var(--f-primaer)' : 'var(--f-linie-stark)', border: 'none', borderRadius: 6, padding: '0.2rem 0.55rem', cursor: p.email ? 'pointer' : 'default' }}>
                           {invited ? 'Erneut einladen' : 'Einladen'}
                         </button>
                   )}
                   <button onClick={() => removeParty(p)} title="Aus dem Mandat entfernen"
-                    style={{ background: 'none', border: 'none', padding: 0, marginLeft: 2, cursor: 'pointer', color: '#b91c1c', fontWeight: 800, fontSize: '0.8rem', lineHeight: 1 }}>×</button>
+                    style={{ background: 'none', border: 'none', padding: 0, marginLeft: 2, cursor: 'pointer', color: 'var(--f-rot)', fontWeight: 800, fontSize: '0.8rem', lineHeight: 1 }}>×</button>
                 </div>
               );
             })}
@@ -689,14 +689,14 @@ export default function DealFunnelBoard({ show }) {
           onDragLeave={() => setOverStage(null)}
           onDrop={() => { const p = partyById(drag); setDrag(null); setOverStage(null); if (p) removeParty(p); }}
           style={{
-            background: overStage === 'trash' ? '#FEE2E2' : '#FEF2F2',
-            border: `1px ${overStage === 'trash' ? 'dashed' : 'solid'} ${overStage === 'trash' ? '#b91c1c' : '#FECACA'}`,
+            background: overStage === 'trash' ? 'var(--f-rot-hell)' : 'var(--f-rot-hell)',
+            border: `1px ${overStage === 'trash' ? 'dashed' : 'solid'} ${overStage === 'trash' ? 'var(--f-rot)' : 'var(--f-linie-stark)'}`,
             borderRadius: 10, padding: '0.6rem 0.9rem', marginBottom: '0.9rem',
             display: 'flex', alignItems: 'center', gap: 8,
           }}>
-          <Trash2 size={15} color="#b91c1c" />
-          <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#b91c1c' }}>Papierkorb</span>
-          <span style={{ fontSize: '0.72rem', color: '#991b1b' }}>
+          <Trash2 size={15} color="var(--f-rot)" />
+          <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--f-rot)' }}>Papierkorb</span>
+          <span style={{ fontSize: '0.72rem', color: 'var(--f-rot)' }}>
             Karte hierher ziehen, um sie aus diesem Mandat zu nehmen. Der Kontakt bleibt im CRM erhalten.
           </span>
         </div>
@@ -720,7 +720,7 @@ export default function DealFunnelBoard({ show }) {
                   style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.45rem 0.3rem', textAlign: 'center', minWidth: 0 }}>
                   <div style={{ fontSize: '1rem', fontWeight: 800, color: reached > 0 ? C.accent : C.muted, lineHeight: 1.2 }}>{reached}</div>
                   <div style={{ fontSize: '0.58rem', color: C.muted, fontWeight: 600, lineHeight: 1.25, hyphens: 'auto', overflowWrap: 'anywhere' }}>{s.label}</div>
-                  {conv !== null && <div style={{ fontSize: '0.58rem', color: conv >= 50 ? '#059669' : conv >= 25 ? '#d97706' : '#dc2626', fontWeight: 700 }}>{conv}%</div>}
+                  {conv !== null && <div style={{ fontSize: '0.58rem', color: conv >= 50 ? 'var(--f-gut)' : conv >= 25 ? 'var(--f-warn)' : 'var(--f-rot)', fontWeight: 700 }}>{conv}%</div>}
                 </div>
               );
             })}
@@ -738,8 +738,8 @@ export default function DealFunnelBoard({ show }) {
                   onDragLeave={() => setOverStage(null)}
                   onDrop={() => { if (drag) dropOnStage(dropStage); setDrag(null); setOverStage(null); }}
                   style={{
-                    minWidth: 210, flex: '1 0 210px', background: overStage === s.key ? '#EEF4FB' : (s.inbox ? '#FFFBEB' : C.bg),
-                    border: `1px solid ${overStage === s.key ? C.accent : (s.inbox ? '#fcd34d' : C.border)}`, borderRadius: 10, padding: '0.6rem',
+                    minWidth: 210, flex: '1 0 210px', background: overStage === s.key ? 'var(--f-weich)' : (s.inbox ? 'var(--f-warn-hell)' : C.bg),
+                    border: `1px solid ${overStage === s.key ? C.accent : (s.inbox ? 'var(--f-linie-stark)' : C.border)}`, borderRadius: 10, padding: '0.6rem',
                   }}>
                   {(() => {
                     const colIds = cards.filter(p => selectable.includes(p.contact_id)).map(p => p.contact_id);
@@ -784,7 +784,7 @@ export default function DealFunnelBoard({ show }) {
                         onClick={() => p.contact_id && setOpenContact(p.contact_id)}
                         title={p.contact_id ? 'Kontakt öffnen' : 'Kein CRM-Kontakt verknüpft'}
                         style={{
-                          background: C.card, border: `1px solid ${p.stagnant ? '#fcd34d' : C.border}`,
+                          background: C.card, border: `1px solid ${p.stagnant ? 'var(--f-linie-stark)' : C.border}`,
                           borderRadius: 8, padding: '0.55rem 0.6rem', marginBottom: '0.4rem', cursor: p.contact_id ? 'pointer' : 'grab',
                           opacity: p.party_status === 'dropped' ? 0.55 : 1,
                         }}>
@@ -804,7 +804,7 @@ export default function DealFunnelBoard({ show }) {
                               style={{ fontWeight: 700, fontSize: '0.78rem', color: C.accent, display: 'flex', alignItems: 'center', gap: 3, cursor: 'pointer', textDecoration: 'underline', textDecorationColor: 'transparent' }}
                               onMouseEnter={e => { e.currentTarget.style.textDecorationColor = C.accent; }}
                               onMouseLeave={e => { e.currentTarget.style.textDecorationColor = 'transparent'; }}>
-                              {p.is_decision_maker === 1 && <Star size={10} color="#f59e0b" fill="#f59e0b" />}
+                              {p.is_decision_maker === 1 && <Star size={10} color="var(--f-warn)" fill="var(--f-warn)" />}
                               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                 {[p.first_name, p.last_name].filter(Boolean).join(' ')}
                               </span>
@@ -814,9 +814,9 @@ export default function DealFunnelBoard({ show }) {
                             </div>
                           </div>
                           <button onClick={(e) => { e.stopPropagation(); removeParty(p); }} title="Aus dem Mandat entfernen"
-                            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#cbd5e1', fontWeight: 800, fontSize: '0.85rem', lineHeight: 1, flexShrink: 0 }}
-                            onMouseEnter={e => { e.currentTarget.style.color = '#b91c1c'; }}
-                            onMouseLeave={e => { e.currentTarget.style.color = '#cbd5e1'; }}>×</button>
+                            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--f-linie-stark)', fontWeight: 800, fontSize: '0.85rem', lineHeight: 1, flexShrink: 0 }}
+                            onMouseEnter={e => { e.currentTarget.style.color = 'var(--f-rot)'; }}
+                            onMouseLeave={e => { e.currentTarget.style.color = 'var(--f-linie-stark)'; }}>×</button>
                         </div>
 
                         <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap', marginTop: 4, alignItems: 'center' }}>
@@ -827,36 +827,36 @@ export default function DealFunnelBoard({ show }) {
                           )}
                           {p.lead_source ? (
                             <span title={`Kam über ${p.lead_source}${p.lead_ref ? ` (${p.lead_ref})` : ''}`}
-                              style={{ background: '#DBEAFE', color: '#1e40af', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 700 }}>
+                              style={{ background: 'var(--f-weich)', color: 'var(--f-primaer)', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 700 }}>
                               ⬢ {sourceShort(p.lead_source)}
                             </span>
                           ) : p.source === 'inbound' && (
                             <span title={`Aus der Plattform: ${INBOUND_LABEL[p.inbound_signal] || 'Eingang'}`}
-                              style={{ background: '#FEF3C7', color: '#92400e', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 700 }}>
+                              style={{ background: 'var(--f-warn-hell)', color: 'var(--f-warn)', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 700 }}>
                               Eingang{p.inbound_signal && INBOUND_LABEL[p.inbound_signal] ? ` · ${INBOUND_LABEL[p.inbound_signal]}` : ''}
                             </span>
                           )}
                           {p.source === 'linkedin_import' && (
                             <span title="Über LinkedIn angesprochen, wartet auf Selbstregistrierung"
-                              style={{ background: '#E0E7FF', color: '#3730a3', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 700 }}>
+                              style={{ background: 'var(--f-weich)', color: 'var(--f-primaer)', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 700 }}>
                               LinkedIn
                             </span>
                           )}
                           {(() => {
                             const eff = (p.nda_status === 'signed' || p.nda_online === 'signed') ? 'signed'
                               : (p.nda_status === 'open' || p.nda_online === 'open') ? 'open' : null;
-                            if (eff === 'signed') return <span title="NDA liegt vor (online oder manuell)" style={{ background: '#d1fae5', color: '#065f46', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 800 }}>NDA ✓</span>;
-                            if (eff === 'open') return <span title="NDA angefragt, noch nicht unterzeichnet" style={{ background: '#fef3c7', color: '#92400e', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 800 }}>NDA offen</span>;
+                            if (eff === 'signed') return <span title="NDA liegt vor (online oder manuell)" style={{ background: 'var(--f-gut-hell)', color: 'var(--f-gut)', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 800 }}>NDA ✓</span>;
+                            if (eff === 'open') return <span title="NDA angefragt, noch nicht unterzeichnet" style={{ background: 'var(--f-warn-hell)', color: 'var(--f-warn)', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 800 }}>NDA offen</span>;
                             return null;
                           })()}
                           {p.access_granted === 1 && (
-                            <span title="Hat Zugang zum Mandat (Unterlagen/Datenraum)" style={{ background: '#dbeafe', color: '#1e40af', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 800 }}>Zugang</span>
+                            <span title="Hat Zugang zum Mandat (Unterlagen/Datenraum)" style={{ background: 'var(--f-weich)', color: 'var(--f-primaer)', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 800 }}>Zugang</span>
                           )}
                           {p.seller_approved === 1 && (
-                            <span title="Vom Verkäufer freigegeben" style={{ background: '#d1fae5', color: '#065f46', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 800 }}>Freigabe ✓</span>
+                            <span title="Vom Verkäufer freigegeben" style={{ background: 'var(--f-gut-hell)', color: 'var(--f-gut)', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 800 }}>Freigabe ✓</span>
                           )}
                           {p.identity_revealed === 1 && (
-                            <span title="Klarname für diesen Interessenten freigegeben" style={{ background: '#dcfce7', color: '#166534', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 800 }}>Klarname</span>
+                            <span title="Klarname für diesen Interessenten freigegeben" style={{ background: 'var(--f-gut-hell)', color: 'var(--f-gut)', padding: '0.05rem 0.35rem', borderRadius: 10, fontSize: '0.58rem', fontWeight: 800 }}>Klarname</span>
                           )}
                           {/* v0.490: Das Kennzeichen „Plattform-NDA" ist entfallen.
                               Mit v0.489 gibt es das Plattform-NDA nicht mehr, neue
@@ -864,11 +864,11 @@ export default function DealFunnelBoard({ show }) {
                               ein Abzeichen, das Altbestand auszeichnet und Neue
                               schlechter aussehen lässt, ohne dass dahinter ein
                               Unterschied steht. */}
-                          {p.consent_status === 'opt_in' && <ShieldCheck size={11} color="#059669" title="Einwilligung erteilt" />}
-                          {(p.consent_status === 'opt_out' || p.contact_status === 'do_not_contact') && <ShieldOff size={11} color="#dc2626" title="Widerspruch, nicht kontaktieren" />}
+                          {p.consent_status === 'opt_in' && <ShieldCheck size={11} color="var(--f-gut)" title="Einwilligung erteilt" />}
+                          {(p.consent_status === 'opt_out' || p.contact_status === 'do_not_contact') && <ShieldOff size={11} color="var(--f-rot)" title="Widerspruch, nicht kontaktieren" />}
                           {invited && <Mail size={11} color={C.accent} title={`Einladung: ${p.invite_status}`} />}
                           {p.stagnant && (
-                            <span title={`Seit ${p.days_in_stage} Tagen ohne Fortschritt`} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: '#92400e', fontSize: '0.6rem', fontWeight: 700 }}>
+                            <span title={`Seit ${p.days_in_stage} Tagen ohne Fortschritt`} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: 'var(--f-warn)', fontSize: '0.6rem', fontWeight: 700 }}>
                               <AlertTriangle size={10} /> {p.days_in_stage}T
                             </span>
                           )}
@@ -893,7 +893,7 @@ export default function DealFunnelBoard({ show }) {
                       </div>
                     );
                   })}
-                  {!cards.length && <div style={{ fontSize: '0.68rem', color: '#cbd5e1', textAlign: 'center', padding: '0.8rem 0' }}>k. A.</div>}
+                  {!cards.length && <div style={{ fontSize: '0.68rem', color: 'var(--f-linie-stark)', textAlign: 'center', padding: '0.8rem 0' }}>k. A.</div>}
                 </div>
               );
             })}
@@ -950,7 +950,7 @@ export default function DealFunnelBoard({ show }) {
 
       {moveAsk && (
         <div onClick={() => setMoveAsk(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 14, width: 'min(460px, 96vw)', boxShadow: '0 20px 60px rgba(0,0,0,0.3)', padding: '1.2rem 1.3rem' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 14, width: 'min(460px, 96vw)', boxShadow: '0 20px 60px rgba(0,0,0,0.3)', padding: '1.2rem 1.3rem' }}>
             <div style={{ fontWeight: 800, color: C.navy, fontSize: '1rem', marginBottom: 6 }}>
               {[moveAsk.party.first_name, moveAsk.party.last_name].filter(Boolean).join(' ')} nach „{moveAsk.toLabel}" verschieben?
             </div>
@@ -959,9 +959,9 @@ export default function DealFunnelBoard({ show }) {
               Das Verschieben allein sendet <strong>keine</strong> E-Mail. Sie können den Kontakt hier optional gleich mit der passenden Prozess-Mail anschreiben.
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-              <button onClick={() => setMoveAsk(null)} style={{ background: '#fff', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Abbrechen</button>
-              <button onClick={() => applyMove(false)} style={{ background: '#fff', color: C.navy, border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Nur verschieben</button>
-              <button onClick={() => applyMove(true)} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.5rem 1rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Verschieben + Prozess-Mail</button>
+              <button onClick={() => setMoveAsk(null)} style={{ background: 'var(--f-papier)', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Abbrechen</button>
+              <button onClick={() => applyMove(false)} style={{ background: 'var(--f-papier)', color: C.navy, border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Nur verschieben</button>
+              <button onClick={() => applyMove(true)} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.5rem 1rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Verschieben + Prozess-Mail</button>
             </div>
           </div>
         </div>
@@ -971,16 +971,16 @@ export default function DealFunnelBoard({ show }) {
         const R = campDetail.recipients;
         const name = (r) => [r.salutation, r.title, r.first_name, r.last_name].filter(Boolean).join(' ').trim() || r.email || 'Unbekannt';
         const groups = [
-          ['responded', 'Reagiert (Einwilligung, Registrierung oder Antwort)', '#065f46', '#d1fae5'],
-          ['reminded', 'Erinnert, noch offen', '#92400e', '#fef3c7'],
-          ['sent', 'Angeschrieben, wartet auf Reaktion', '#475569', '#f1f5f9'],
-          ['suppressed', 'Wird im Funnel geführt (kein Reminder)', '#3730a3', '#e0e7ff'],
-          ['no_response', 'Ohne Rückmeldung (Serie beendet)', '#475569', '#f1f5f9'],
-          ['skipped', 'Nicht angeschrieben (Widerspruch)', '#991b1b', '#fee2e2'],
+          ['responded', 'Reagiert (Einwilligung, Registrierung oder Antwort)', 'var(--f-gut)', 'var(--f-gut-hell)'],
+          ['reminded', 'Erinnert, noch offen', 'var(--f-warn)', 'var(--f-warn-hell)'],
+          ['sent', 'Angeschrieben, wartet auf Reaktion', 'var(--f-leise)', 'var(--f-weich)'],
+          ['suppressed', 'Wird im Funnel geführt (kein Reminder)', 'var(--f-primaer)', 'var(--f-weich)'],
+          ['no_response', 'Ohne Rückmeldung (Serie beendet)', 'var(--f-leise)', 'var(--f-weich)'],
+          ['skipped', 'Nicht angeschrieben (Widerspruch)', 'var(--f-rot)', 'var(--f-rot-hell)'],
         ];
         return (
           <div onClick={() => setCampDetail(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-            <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 14, width: 'min(620px, 96vw)', maxHeight: '88vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+            <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 14, width: 'min(620px, 96vw)', maxHeight: '88vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.2rem', borderBottom: `1px solid ${C.border}` }}>
                 <div style={{ fontWeight: 800, color: C.navy, fontSize: '0.95rem', minWidth: 0 }}>
                   {campDetail.camp.name}
@@ -998,7 +998,7 @@ export default function DealFunnelBoard({ show }) {
                       {list.map((r, i) => (
                         <div key={i} onClick={() => r.contact_id && (setCampDetail(null), setOpenContact(r.contact_id))}
                           title={r.contact_id ? 'Kontakt öffnen' : ''}
-                          style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '0.3rem 0', borderTop: '1px solid #F1F5F9', cursor: r.contact_id ? 'pointer' : 'default' }}>
+                          style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '0.3rem 0', borderTop: '1px solid var(--f-weich)', cursor: r.contact_id ? 'pointer' : 'default' }}>
                           <span style={{ fontSize: '0.82rem', color: C.text, fontWeight: 600 }}>{name(r)}
                             {r.company_name && <span style={{ fontWeight: 400, color: C.muted }}> · {r.company_name}</span>}
                           </span>
@@ -1059,7 +1059,7 @@ function CampaignModal({ project, contactIds, onClose, onSent, show }) {
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(13,27,54,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.4rem', width: 'min(640px, 100%)', maxHeight: '90vh', overflowY: 'auto' }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.4rem', width: 'min(640px, 100%)', maxHeight: '90vh', overflowY: 'auto' }}>
         <h3 style={{ margin: '0 0 0.3rem', color: C.navy, fontSize: '1.05rem' }}>Mandats-Mailing: {project.codename}</h3>
         <p style={{ margin: '0 0 1rem', fontSize: '0.8rem', color: C.muted, lineHeight: 1.5 }}>
           Eine Mail, drei Zwecke: anonymes Kurzprofil des Mandats, Einwilligung nach DSGVO (Double-Opt-in)
@@ -1094,9 +1094,9 @@ function CampaignModal({ project, contactIds, onClose, onSent, show }) {
               {preview.send} Empfänger · {preview.skip} übersprungen
             </div>
             {preview.recipients.map(r => (
-              <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '0.35rem 0.7rem', fontSize: '0.74rem', borderTop: '1px solid #F1F5F9', opacity: r.skip ? 0.55 : 1 }}>
+              <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '0.35rem 0.7rem', fontSize: '0.74rem', borderTop: '1px solid var(--f-weich)', opacity: r.skip ? 0.55 : 1 }}>
                 <span style={{ color: C.text }}>{r.name} <span style={{ color: C.muted }}>{r.email}</span></span>
-                <span style={{ whiteSpace: 'nowrap', color: r.skip ? '#dc2626' : (r.needs_consent ? '#d97706' : '#059669'), fontWeight: 700 }}>
+                <span style={{ whiteSpace: 'nowrap', color: r.skip ? 'var(--f-rot)' : (r.needs_consent ? 'var(--f-warn)' : 'var(--f-gut)'), fontWeight: 700 }}>
                   {r.skip || (r.needs_consent ? 'Einwilligung nötig' : 'eingewilligt')}
                 </span>
               </div>
@@ -1105,10 +1105,10 @@ function CampaignModal({ project, contactIds, onClose, onSent, show }) {
         )}
 
         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginTop: '1.2rem' }}>
-          <button onClick={onClose} style={{ background: '#fff', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>Abbrechen</button>
+          <button onClick={onClose} style={{ background: 'var(--f-papier)', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>Abbrechen</button>
           <button onClick={send} disabled={sending || !preview?.send} style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
-            background: sending || !preview?.send ? '#cbd5e1' : C.navy, color: '#fff', border: 'none', borderRadius: 8,
+            background: sending || !preview?.send ? 'var(--f-linie-stark)' : C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8,
             padding: '0.55rem 1.2rem', fontSize: '0.82rem', fontWeight: 700, cursor: sending || !preview?.send ? 'default' : 'pointer',
           }}>
             <Send size={14} /> {sending ? 'Wird versendet…' : `An ${preview?.send || 0} versenden`}
@@ -1139,7 +1139,7 @@ function UpdateMailModal({ project, onClose, onSent, show }) {
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(13,27,54,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.4rem', width: 'min(560px, 100%)', maxHeight: '90vh', overflowY: 'auto' }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.4rem', width: 'min(560px, 100%)', maxHeight: '90vh', overflowY: 'auto' }}>
         <h3 style={{ margin: '0 0 0.3rem', color: C.navy, fontSize: '1.05rem' }}>Prozess-Update: {project.codename}</h3>
         <p style={{ margin: '0 0 1rem', fontSize: '0.8rem', color: C.muted, lineHeight: 1.5 }}>
           Geht ausschließlich an Beteiligte, die eingewilligt haben und noch im Prozess sind
@@ -1155,11 +1155,11 @@ function UpdateMailModal({ project, onClose, onSent, show }) {
           </div>
         )}
         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginTop: '1.2rem' }}>
-          <button onClick={onClose} style={{ background: '#fff', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>Abbrechen</button>
+          <button onClick={onClose} style={{ background: 'var(--f-papier)', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>Abbrechen</button>
           <button onClick={send} disabled={sending || note.trim().length < 10 || !(list || []).length} style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
-            background: sending || note.trim().length < 10 || !(list || []).length ? '#cbd5e1' : C.navy,
-            color: '#fff', border: 'none', borderRadius: 8, padding: '0.55rem 1.2rem', fontSize: '0.82rem', fontWeight: 700,
+            background: sending || note.trim().length < 10 || !(list || []).length ? 'var(--f-linie-stark)' : C.navy,
+            color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.55rem 1.2rem', fontSize: '0.82rem', fontWeight: 700,
             cursor: sending ? 'default' : 'pointer',
           }}>
             <Send size={14} /> {sending ? 'Wird versendet…' : 'Update versenden'}

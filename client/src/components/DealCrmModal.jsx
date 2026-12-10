@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { X } from 'lucide-react';
 
-const C = { navy: '#111820', border: '#E2E8F0', bg: '#F8FAFC', muted: '#64748B', text: '#0F172A' };
+const C = { navy: 'var(--f-tinte)', border: 'var(--f-linie)', bg: 'var(--f-weich)', muted: 'var(--f-leise)', text: 'var(--f-tinte)' };
 const INPUT = { padding: '0.45rem 0.6rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.8rem', outline: 'none', boxSizing: 'border-box' };
 
 export const DEAL_STATUS_LABELS = {
@@ -114,23 +114,23 @@ export default function DealCrmModal({ project, onClose, onChanged }) {
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-      <div style={{ background: '#fff', borderRadius: 8, padding: '1.75rem', width: '100%', maxWidth: 720, maxHeight: '92vh', overflowY: 'auto' }}>
+      <div style={{ background: 'var(--f-papier)', borderRadius: 8, padding: '1.75rem', width: '100%', maxWidth: 720, maxHeight: '92vh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
           <h2 style={{ fontWeight: 700, color: C.text, margin: 0, fontSize: '1.1rem' }}>Deal-CRM: {project.codename}</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999' }}><X size={20} /></button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-leiser)' }}><X size={20} /></button>
         </div>
 
-        {msg && <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 6, padding: '0.5rem 0.8rem', marginBottom: '0.9rem', fontSize: '0.8rem', color: '#991b1b' }}>{msg}</div>}
+        {msg && <div style={{ background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.5rem 0.8rem', marginBottom: '0.9rem', fontSize: '0.8rem', color: 'var(--f-rot)' }}>{msg}</div>}
 
         {/* Deal-Status (Zustandsautomat) */}
         <Section title="DEAL-STATUS (ZUSTANDSAUTOMAT)">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <span style={{ background: C.navy, color: '#fff', padding: '0.3rem 0.8rem', borderRadius: 6, fontSize: '0.8rem', fontWeight: 700 }}>
+            <span style={{ background: C.navy, color: 'var(--f-papier)', padding: '0.3rem 0.8rem', borderRadius: 6, fontSize: '0.8rem', fontWeight: 700 }}>
               {DEAL_STATUS_LABELS[dealStatus] || dealStatus}
             </span>
             <span style={{ color: C.muted, fontSize: '0.75rem' }}>→</span>
             {(DEAL_TRANSITIONS[dealStatus] || []).map(to => (
-              <button key={to} onClick={() => changeStatus(to)} style={{ padding: '0.3rem 0.7rem', borderRadius: 6, border: `1px solid ${C.border}`, background: '#fff', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600, color: C.navy }}>
+              <button key={to} onClick={() => changeStatus(to)} style={{ padding: '0.3rem 0.7rem', borderRadius: 6, border: `1px solid ${C.border}`, background: 'var(--f-papier)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600, color: C.navy }}>
                 {DEAL_STATUS_LABELS[to]}
               </button>
             ))}
@@ -145,7 +145,7 @@ export default function DealCrmModal({ project, onClose, onChanged }) {
             <div key={i.id} style={{ padding: '0.5rem 0', borderBottom: `1px solid ${C.border}` }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.83rem' }}>
                 <span><strong>{i.buyer_name}</strong> <span style={{ color: C.muted }}>({i.buyer_company || i.buyer_email})</span></span>
-                <span style={{ background: i.stage === 'rejected' ? '#fee2e2' : '#EDF4FA', color: i.stage === 'rejected' ? '#991b1b' : C.navy, padding: '0.15rem 0.5rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 700 }}>
+                <span style={{ background: i.stage === 'rejected' ? 'var(--f-rot-hell)' : 'var(--f-weich)', color: i.stage === 'rejected' ? 'var(--f-rot)' : C.navy, padding: '0.15rem 0.5rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 700 }}>
                   {STAGE_LABELS[i.stage] || i.stage}
                 </span>
               </div>
@@ -177,13 +177,13 @@ export default function DealCrmModal({ project, onClose, onChanged }) {
                 <div style={{ margin: '0.25rem 0' }}>{q.question}</div>
               </div>
               {q.status === 'answered' ? (
-                <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 6, padding: '0.4rem 0.6rem', fontSize: '0.8rem', color: '#166534' }}>
+                <div style={{ background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.4rem 0.6rem', fontSize: '0.8rem', color: 'var(--f-gut)' }}>
                   {q.answer}
                 </div>
               ) : (
                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.3rem' }}>
                   <input value={answers[q.id] || ''} onChange={e => setAnswers(prev => ({ ...prev, [q.id]: e.target.value }))} placeholder="Antwort verfassen…" style={{ ...INPUT, flex: 1 }} />
-                  <button onClick={() => answerQuestion(q.id)} style={{ padding: '0.4rem 0.9rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600 }}>
+                  <button onClick={() => answerQuestion(q.id)} style={{ padding: '0.4rem 0.9rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600 }}>
                     Antworten
                   </button>
                 </div>
@@ -201,7 +201,7 @@ export default function DealCrmModal({ project, onClose, onChanged }) {
                 {t.title}
               </span>
               {t.due_date && (
-                <span style={{ fontSize: '0.72rem', fontWeight: 600, color: isOverdue(t) ? '#c00' : C.muted }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 600, color: isOverdue(t) ? 'var(--f-rot)' : C.muted }}>
                   fällig {new Date(t.due_date).toLocaleDateString('de-DE')}{isOverdue(t) ? ' ⚠' : ''}
                 </span>
               )}
@@ -210,7 +210,7 @@ export default function DealCrmModal({ project, onClose, onChanged }) {
           <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
             <input value={newTask.title} onChange={e => setNewTask(p => ({ ...p, title: e.target.value }))} placeholder="Neue Aufgabe…" style={{ ...INPUT, flex: 1 }} />
             <input type="date" value={newTask.due_date} onChange={e => setNewTask(p => ({ ...p, due_date: e.target.value }))} style={INPUT} />
-            <button onClick={addTask} style={{ padding: '0.4rem 0.9rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600 }}>+</button>
+            <button onClick={addTask} style={{ padding: '0.4rem 0.9rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600 }}>+</button>
           </div>
         </Section>
 

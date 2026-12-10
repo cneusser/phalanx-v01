@@ -6,7 +6,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../api/client';
 import { X, Search } from 'lucide-react';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#F8FAFC', card: '#FFFFFF', border: '#E2E8F0', text: '#0F172A', muted: '#64748B' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-weich)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
 
 const TYPE_LABEL = {
   invite: 'Einladung (DSGVO)',
@@ -17,12 +17,12 @@ const TYPE_LABEL = {
   system: 'System',
 };
 const TYPE_COLOR = {
-  invite: { bg: '#fef3c7', color: '#92400e' },
-  profile_link: { bg: '#ede9fe', color: '#5b21b6' },
-  campaign: { bg: '#dbeafe', color: '#1e40af' },
-  template: { bg: '#dbeafe', color: '#1e40af' },
-  process: { bg: '#f1f5f9', color: '#475569' },
-  system: { bg: '#f1f5f9', color: '#475569' },
+  invite: { bg: 'var(--f-warn-hell)', color: 'var(--f-warn)' },
+  profile_link: { bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  campaign: { bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  template: { bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  process: { bg: 'var(--f-weich)', color: 'var(--f-leise)' },
+  system: { bg: 'var(--f-weich)', color: 'var(--f-leise)' },
 };
 
 const fmt = (ts) => ts ? new Date(ts).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'k. A.';
@@ -57,7 +57,7 @@ export default function MailOutbox({ show }) {
             style={{ width: '100%', padding: '0.5rem 0.7rem 0.5rem 2rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.83rem', outline: 'none', boxSizing: 'border-box' }} />
         </div>
         <select value={type} onChange={e => setType(e.target.value)}
-          style={{ padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.83rem', background: '#fff' }}>
+          style={{ padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.83rem', background: 'var(--f-papier)' }}>
           <option value="all">Alle Arten</option>
           {types.map(t => (
             <option key={t.mail_type} value={t.mail_type}>{TYPE_LABEL[t.mail_type] || t.mail_type} ({t.n})</option>
@@ -94,8 +94,8 @@ export default function MailOutbox({ show }) {
                   <td style={{ padding: '0.6rem', color: C.muted }}>{m.codename || 'k. A.'}</td>
                   <td style={{ padding: '0.6rem' }}>
                     {m.status === 'sent'
-                      ? <span style={{ color: '#059669', fontWeight: 700, fontSize: '0.75rem' }}>versendet</span>
-                      : <span title={m.error} style={{ color: '#dc2626', fontWeight: 700, fontSize: '0.75rem' }}>fehlgeschlagen</span>}
+                      ? <span style={{ color: 'var(--f-gut)', fontWeight: 700, fontSize: '0.75rem' }}>versendet</span>
+                      : <span title={m.error} style={{ color: 'var(--f-rot)', fontWeight: 700, fontSize: '0.75rem' }}>fehlgeschlagen</span>}
                   </td>
                 </tr>
               );
@@ -109,7 +109,7 @@ export default function MailOutbox({ show }) {
 
       {open && (
         <div onClick={() => setOpen(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(13,27,54,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: '1rem' }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, width: 'min(760px, 100%)', maxHeight: '92vh', display: 'flex', flexDirection: 'column' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, width: 'min(760px, 100%)', maxHeight: '92vh', display: 'flex', flexDirection: 'column' }}>
             <div style={{ padding: '1rem 1.2rem', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: '0.95rem', fontWeight: 800, color: C.navy }}>{open.subject}</div>
@@ -120,12 +120,12 @@ export default function MailOutbox({ show }) {
               </div>
               <button onClick={() => setOpen(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.muted }}><X size={20} /></button>
             </div>
-            <div style={{ flex: 1, overflow: 'auto', background: '#f4f6f7', padding: '1rem' }}>
+            <div style={{ flex: 1, overflow: 'auto', background: 'var(--f-grund)', padding: '1rem' }}>
               <iframe
                 title="Mail-Original"
                 srcDoc={open.body_html || '<p>Kein Inhalt protokolliert.</p>'}
                 sandbox=""
-                style={{ width: '100%', height: '58vh', border: `1px solid ${C.border}`, borderRadius: 8, background: '#fff' }}
+                style={{ width: '100%', height: '58vh', border: `1px solid ${C.border}`, borderRadius: 8, background: 'var(--f-papier)' }}
               />
             </div>
           </div>

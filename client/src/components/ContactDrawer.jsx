@@ -14,8 +14,8 @@ import ZugriffPruefen from './ZugriffPruefen';
 import NdaHochlegen from './NdaHochlegen';
 import { useAuth } from '../context/AuthContext';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#F8FAFC', card: '#FFFFFF', border: '#E2E8F0', text: '#0F172A', muted: '#64748B' };
-const IN = { width: '100%', padding: '0.45rem 0.6rem', border: `1px solid ${C.border}`, borderRadius: 7, fontSize: '0.82rem', outline: 'none', background: '#fff', boxSizing: 'border-box' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-weich)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
+const IN = { width: '100%', padding: '0.45rem 0.6rem', border: `1px solid ${C.border}`, borderRadius: 7, fontSize: '0.82rem', outline: 'none', background: 'var(--f-papier)', boxSizing: 'border-box' };
 const LBL = { fontSize: '0.68rem', fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.03em' };
 
 const STAGE_LABEL = ['Longlist zur Freigabe', 'Shortlist freigegeben', 'Ansprache', 'NDA', 'Datenraum-Zugang', 'LOI', 'Verhandlung', 'Closing / Signing', 'Abschluss'];
@@ -23,11 +23,11 @@ const STAGE_LABEL = ['Longlist zur Freigabe', 'Shortlist freigegeben', 'Ansprach
 // (server/utils/vokabular.js über GET /api/crm/vokabular), damit sie nur an
 // einer Stelle gepflegt wird.
 const EVENT_COLOR = {
-  invite: '#1D4E89', mail: '#1D4E89', reminder: '#d97706', open: '#0891b2',
-  consent: '#059669', register: '#059669', response: '#059669',
-  selfcare: '#7c3aed', link: '#7c3aed', decline: '#dc2626',
-  reply_in: '#059669', task: '#0f766e', task_done: '#64748b',
-  chat_in: '#0891b2', chat_out: '#1D4E89',
+  invite: 'var(--f-primaer)', mail: 'var(--f-primaer)', reminder: 'var(--f-warn)', open: 'var(--f-primaer)',
+  consent: 'var(--f-gut)', register: 'var(--f-gut)', response: 'var(--f-gut)',
+  selfcare: 'var(--f-primaer)', link: 'var(--f-primaer)', decline: 'var(--f-rot)',
+  reply_in: 'var(--f-gut)', task: 'var(--f-primaer)', task_done: 'var(--f-leise)',
+  chat_in: 'var(--f-primaer)', chat_out: 'var(--f-primaer)',
 };
 const FIELDS = [
   ['salutation', 'Anrede'], ['title', 'Titel'], ['first_name', 'Vorname'], ['last_name', 'Nachname'],
@@ -566,48 +566,48 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
       {eigeneMeldung && (
         <div onClick={(e) => e.stopPropagation()} style={{
           position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 1200,
-          background: eigeneMeldung.startsWith('Fehler') ? '#fee2e2' : '#d1fae5',
-          color: eigeneMeldung.startsWith('Fehler') ? '#991b1b' : '#065f46',
-          border: `1px solid ${eigeneMeldung.startsWith('Fehler') ? '#fca5a5' : '#6ee7b7'}`,
+          background: eigeneMeldung.startsWith('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)',
+          color: eigeneMeldung.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)',
+          border: `1px solid ${eigeneMeldung.startsWith('Fehler') ? 'var(--f-linie-stark)' : 'var(--f-linie-stark)'}`,
           borderRadius: 10, padding: '0.7rem 1.1rem', fontSize: '0.85rem', fontWeight: 600,
           maxWidth: 'min(680px, 92vw)', boxShadow: '0 6px 24px rgba(15,23,42,0.18)',
         }}>{eigeneMeldung}</div>
       )}
-      <div onClick={e => e.stopPropagation()} style={{ background: '#fff', width: 'min(560px, 100%)', height: '100%', overflowY: 'auto', boxShadow: '-8px 0 30px rgba(0,0,0,0.15)' }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', width: 'min(560px, 100%)', height: '100%', overflowY: 'auto', boxShadow: '-8px 0 30px rgba(0,0,0,0.15)' }}>
         {!data ? (
           <div style={{ padding: '2rem', color: C.muted }}>Laden…</div>
         ) : (
           <>
             {/* Kopf */}
-            <div style={{ background: C.navy, color: '#fff', padding: '1.1rem 1.3rem', position: 'sticky', top: 0, zIndex: 2 }}>
+            <div style={{ background: C.navy, color: 'var(--f-papier)', padding: '1.1rem 1.3rem', position: 'sticky', top: 0, zIndex: 2 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: '1.05rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    {k.is_decision_maker === 1 && <Star size={13} color="#f59e0b" fill="#f59e0b" />}
+                    {k.is_decision_maker === 1 && <Star size={13} color="var(--f-warn)" fill="var(--f-warn)" />}
                     {[k.salutation, k.title, k.first_name, k.last_name].filter(Boolean).join(' ')}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.75)', marginTop: 2 }}>
                     {(data.current || []).map(c => c.company_name).join(' · ') || 'ohne Unternehmen'}
                   </div>
                   <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap', fontSize: '0.68rem' }}>
-                    {k.consent_status === 'opt_in' && <Badge bg="#065f46" icon={<ShieldCheck size={10} />}>eingewilligt</Badge>}
-                    {blocked && <Badge bg="#991b1b" icon={<ShieldOff size={10} />}>Widerspruch</Badge>}
-                    {!blocked && k.consent_status !== 'opt_in' && <Badge bg="#92400e">Einwilligung offen</Badge>}
-                    {data.account && <Badge bg="#1D4E89">Plattform-Konto</Badge>}
+                    {k.consent_status === 'opt_in' && <Badge bg="var(--f-gut)" icon={<ShieldCheck size={10} />}>eingewilligt</Badge>}
+                    {blocked && <Badge bg="var(--f-rot)" icon={<ShieldOff size={10} />}>Widerspruch</Badge>}
+                    {!blocked && k.consent_status !== 'opt_in' && <Badge bg="var(--f-warn)">Einwilligung offen</Badge>}
+                    {data.account && <Badge bg="var(--f-primaer)">Plattform-Konto</Badge>}
                     {/* Eine gescheiterte Suche darf nicht als „kein Konto"
                         durchgehen. Sie sagt nichts über die Person, nur über
                         uns, und das gehört sichtbar gemacht. */}
                     {!data.account && data.account_fehler && (
-                      <Badge bg="#92400e" icon={<ShieldOff size={10} />}>Konto nicht feststellbar</Badge>
+                      <Badge bg="var(--f-warn)" icon={<ShieldOff size={10} />}>Konto nicht feststellbar</Badge>
                     )}
                   </div>
                   {!data.account && data.account_fehler && (
-                    <div style={{ marginTop: 6, fontSize: '0.7rem', color: '#fcd34d', lineHeight: 1.5 }}>
+                    <div style={{ marginTop: 6, fontSize: '0.7rem', color: 'var(--f-linie-stark)', lineHeight: 1.5 }}>
                       Die Suche nach dem Nutzerkonto ist gescheitert: {data.account_fehler}
                     </div>
                   )}
                 </div>
-                <button onClick={onClose} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', padding: 0 }}><X size={20} /></button>
+                <button onClick={onClose} style={{ background: 'transparent', border: 'none', color: 'var(--f-papier)', cursor: 'pointer', padding: 0 }}><X size={20} /></button>
               </div>
             </div>
 
@@ -636,19 +636,19 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
               </button>
               <button onClick={inviteSuccession} disabled={blocked || !k.email}
                 title="Ins Nachfolge-Netzwerk einladen (DSGVO). Der Kontakt willigt ein, legt ein Konto an und füllt danach seinen Nachfolge-Fragebogen aus. Funktioniert auch bei bereits eingewilligten Kontakten."
-                style={{ ...btn(blocked || !k.email), color: '#0a66c2', borderColor: '#a9cbec' }}>
+                style={{ ...btn(blocked || !k.email), color: 'var(--f-primaer)', borderColor: 'var(--f-linie-stark)' }}>
                 <Mail size={13} /> Ins Nachfolge-Netzwerk
               </button>
               {k.email && (
                 <button onClick={() => setMsgOpen(v => !v)} disabled={blocked}
                   title="Nachricht aus der Plattform senden: die Antwort geht direkt an Sie, der Verlauf bleibt hier"
-                  style={{ ...btn(blocked), color: '#065f46', borderColor: '#6ee7b7' }}>
+                  style={{ ...btn(blocked), color: 'var(--f-gut)', borderColor: 'var(--f-linie-stark)' }}>
                   <Send size={13} /> Nachricht schreiben
                 </button>
               )}
               <button onClick={() => { setShareOpen(v => !v); if (!shareOpen) loadShareLinks(); }}
                 title="Ablaufenden Link auf eine Unterlage erzeugen: ohne Konto, ohne NDA, mit Vertraulichkeits-Bestätigung"
-                style={{ ...btn(false), color: '#5b21b6', borderColor: '#c4b5fd' }}>
+                style={{ ...btn(false), color: 'var(--f-primaer)', borderColor: 'var(--f-linie-stark)' }}>
                 <FileText size={13} /> Unterlagen-Link
               </button>
               {k.email && (
@@ -659,13 +659,13 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
               {blocked ? (
                 <button onClick={() => setDoNotContact(false)}
                   title="Sperre aufheben: der Kontakt darf wieder angeschrieben werden (Einwilligung dann separat einholen)"
-                  style={{ ...btn(false), color: '#065f46', borderColor: '#6ee7b7' }}>
+                  style={{ ...btn(false), color: 'var(--f-gut)', borderColor: 'var(--f-linie-stark)' }}>
                   <ShieldCheck size={13} /> Wieder freigeben
                 </button>
               ) : (
                 <button onClick={() => setDoNotContact(true)}
                   title={'Kontakt auf „nicht kontaktieren" setzen: künftig von jeder Ansprache und jedem Mailing ausgenommen'}
-                  style={{ ...btn(false), color: '#991b1b', borderColor: '#fca5a5' }}>
+                  style={{ ...btn(false), color: 'var(--f-rot)', borderColor: 'var(--f-linie-stark)' }}>
                   <ShieldOff size={13} /> Nicht kontaktieren
                 </button>
               )}
@@ -675,7 +675,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
               {!data.account?.id && (
                 <button onClick={() => setTab('mandate')}
                   title="Prüfen, was dieser Kontakt sehen kann und woran es hakt"
-                  style={{ ...btn(false), color: '#b45309', borderColor: '#fcd34d' }}>
+                  style={{ ...btn(false), color: 'var(--f-warn)', borderColor: 'var(--f-linie-stark)' }}>
                   <Eye size={13} /> Zugriff prüfen
                 </button>
               )}
@@ -686,7 +686,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                     try { await startBirdview(data.account.id); } catch (e) { show('Birdview nicht möglich: ' + e.message); }
                   }}
                   title="Die Plattform mit den Augen dieses Nutzers sehen (schreibgeschützt)"
-                  style={{ ...btn(false), color: '#b45309', borderColor: '#fcd34d' }}>
+                  style={{ ...btn(false), color: 'var(--f-warn)', borderColor: 'var(--f-linie-stark)' }}>
                   <Eye size={13} /> Birdview
                 </button>
               )}
@@ -695,26 +695,26 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
               </button>
               {!k.anonymized_at && (
                 <button onClick={anonymize} title="Recht auf Vergessenwerden (Art. 17 DSGVO)"
-                  style={{ ...btn(false), color: '#dc2626', borderColor: '#fecaca' }}>
+                  style={{ ...btn(false), color: 'var(--f-rot)', borderColor: 'var(--f-linie-stark)' }}>
                   Löschen (DSGVO)
                 </button>
               )}
             </div>
 
             {succLink && (
-              <div style={{ margin: '0 1.3rem 0.5rem', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 8, padding: '0.6rem 0.8rem' }}>
-                <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#1e40af', marginBottom: 4 }}>Nachfolge-Einladung versendet. Direktlink zum Weitergeben:</div>
+              <div style={{ margin: '0 1.3rem 0.5rem', background: 'var(--f-weich)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.6rem 0.8rem' }}>
+                <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--f-primaer)', marginBottom: 4 }}>Nachfolge-Einladung versendet. Direktlink zum Weitergeben:</div>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                  <input readOnly value={succLink} onClick={e => e.target.select()} style={{ flex: 1, fontSize: '0.74rem', padding: '0.35rem 0.5rem', border: '1px solid #bfdbfe', borderRadius: 6, background: '#fff' }} />
-                  <button onClick={() => { navigator.clipboard?.writeText(succLink); show('Link kopiert'); }} style={{ background: '#1d4ed8', color: '#fff', border: 'none', borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>Kopieren</button>
+                  <input readOnly value={succLink} onClick={e => e.target.select()} style={{ flex: 1, fontSize: '0.74rem', padding: '0.35rem 0.5rem', border: '1px solid var(--f-linie-stark)', borderRadius: 6, background: 'var(--f-papier)' }} />
+                  <button onClick={() => { navigator.clipboard?.writeText(succLink); show('Link kopiert'); }} style={{ background: 'var(--f-primaer)', color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>Kopieren</button>
                 </div>
               </div>
             )}
 
             {/* Unterlagen-Link: ablaufend, ohne Konto, mit Vertraulichkeits-Bestätigung */}
             {shareOpen && (
-              <div style={{ background: '#F5F3FF', border: '1px solid #DDD6FE', borderRadius: 10, margin: '0 1.3rem 0.8rem', padding: '0.9rem 1rem' }}>
-                <div style={{ ...LBL, color: '#5b21b6', marginBottom: 6 }}>Unterlagen-Link erstellen</div>
+              <div style={{ background: 'var(--f-weich)', border: '1px solid var(--f-linie-stark)', borderRadius: 10, margin: '0 1.3rem 0.8rem', padding: '0.9rem 1rem' }}>
+                <div style={{ ...LBL, color: 'var(--f-primaer)', marginBottom: 6 }}>Unterlagen-Link erstellen</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
                   <select value={shareProject} onChange={e => loadShareDocs(e.target.value)} style={IN}>
                     <option value="">Mandat wählen…</option>
@@ -736,11 +736,11 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                     placeholder="max. Abrufe (optional)" title="Höchstzahl an Abrufen, leer = unbegrenzt bis zum Ablauf" style={IN} />
                 </div>
                 <button onClick={createShareLink} disabled={shareBusy}
-                  style={{ ...btn(shareBusy), background: '#5b21b6', color: '#fff', borderColor: '#5b21b6' }}>
+                  style={{ ...btn(shareBusy), background: 'var(--f-primaer)', color: 'var(--f-papier)', borderColor: 'var(--f-primaer)' }}>
                   <Plus size={13} /> {shareBusy ? 'Wird erstellt…' : 'Link erzeugen'}
                 </button>
                 {shareUrl && (
-                  <div style={{ marginTop: 8, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.6rem 0.7rem' }}>
+                  <div style={{ marginTop: 8, background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.6rem 0.7rem' }}>
                     <div style={{ fontSize: '0.72rem', color: C.muted, marginBottom: 4 }}>Link kopieren und dem Empfänger senden:</div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <input readOnly value={shareUrl} onFocus={e => e.target.select()} style={{ ...IN, fontSize: '0.75rem' }} />
@@ -758,14 +758,14 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                         <div key={s.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0.3rem 0', borderTop: `1px solid ${C.border}`, fontSize: '0.76rem' }}>
                           <div style={{ minWidth: 0 }}>
                             <strong>{s.codename}</strong> <span style={{ color: C.muted }}>{s.filename || (s.scope === 'expose' ? 'Exposé' : '')}</span>
-                            <div style={{ fontSize: '0.7rem', color: dead ? '#b91c1c' : C.muted }}>
+                            <div style={{ fontSize: '0.7rem', color: dead ? 'var(--f-rot)' : C.muted }}>
                               {s.revoked_at ? 'zurückgezogen' : expired ? 'abgelaufen' : `gültig bis ${new Date(s.expires_at).toLocaleDateString('de-DE')}`}
                               {' · '}{s.views} Abruf(e)
                               {s.acked_name ? ` · bestätigt von ${s.acked_name}` : ' · noch nicht geöffnet'}
                             </div>
                           </div>
                           {!dead && (
-                            <button onClick={() => revokeShareLink(s.id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#b91c1c', fontSize: '0.72rem', textDecoration: 'underline' }}>
+                            <button onClick={() => revokeShareLink(s.id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--f-rot)', fontSize: '0.72rem', textDecoration: 'underline' }}>
                               zurückziehen
                             </button>
                           )}
@@ -779,8 +779,8 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
 
             {/* Freie Nachricht: Versand über die Plattform, Antwort an mich */}
             {msgOpen && (
-              <div style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: 10, margin: '0 1.3rem 0.8rem', padding: '0.9rem 1rem' }}>
-                <div style={{ ...LBL, color: '#065f46', marginBottom: 6 }}>Nachricht an {k.email}</div>
+              <div style={{ background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 10, margin: '0 1.3rem 0.8rem', padding: '0.9rem 1rem' }}>
+                <div style={{ ...LBL, color: 'var(--f-gut)', marginBottom: 6 }}>Nachricht an {k.email}</div>
                 <input value={msgSubject} onChange={e => setMsgSubject(e.target.value)} placeholder="Betreff" style={{ ...IN, marginBottom: 6 }} />
                 <textarea value={msgBody} onChange={e => setMsgBody(e.target.value)} rows={7}
                   placeholder={'Ihr Text. Absätze durch eine Leerzeile trennen.\n\nDie Anrede setzt die Plattform automatisch, Unterschrift und Rechtshinweis ebenfalls.'}
@@ -792,11 +792,11 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                   </select>
                   <button onClick={() => setMsgOpen(false)} style={btn(false)}>Abbrechen</button>
                   <button onClick={sendMessage} disabled={msgBusy}
-                    style={{ ...btn(msgBusy), background: '#059669', color: '#fff', borderColor: '#059669' }}>
+                    style={{ ...btn(msgBusy), background: 'var(--f-gut)', color: 'var(--f-papier)', borderColor: 'var(--f-gut)' }}>
                     <Send size={13} /> {msgBusy ? 'Senden…' : 'Senden'}
                   </button>
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#047857', marginTop: 6, lineHeight: 1.5 }}>
+                <div style={{ fontSize: '0.72rem', color: 'var(--f-gut)', marginTop: 6, lineHeight: 1.5 }}>
                   Antworten gehen direkt an Ihre Adresse. Die Nachricht erscheint sofort unter „Aktivitäten".
                 </div>
               </div>
@@ -814,7 +814,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                       {pruefungLaeuft ? 'Sucht…' : 'Im Netz prüfen'}
                     </button>
                   ) : (
-                    <span style={{ fontSize: '0.72rem', color: '#92400e' }}>Websuche nicht eingerichtet</span>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--f-warn)' }}>Websuche nicht eingerichtet</span>
                   )}
                 </div>
 
@@ -827,9 +827,9 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                   const p = pruefungen.pruefungen[0];
                   let e = null;
                   try { e = p.ergebnis_json ? JSON.parse(p.ergebnis_json) : null; } catch { e = null; }
-                  const FARBE = { unbedenklich: '#065f46', bedenken: '#92400e', abgelehnt: '#991b1b', offen: C.muted };
+                  const FARBE = { unbedenklich: 'var(--f-gut)', bedenken: 'var(--f-warn)', abgelehnt: 'var(--f-rot)', offen: C.muted };
                   return (
-                    <div style={{ marginTop: 6, fontSize: '0.76rem', color: '#444', lineHeight: 1.6 }}>
+                    <div style={{ marginTop: 6, fontSize: '0.76rem', color: 'var(--f-tinte)', lineHeight: 1.6 }}>
                       <div style={{ color: C.muted, fontSize: '0.72rem' }}>
                         Geprüft am {new Date(p.wann).toLocaleDateString('de-DE')}
                         {p.wer_name ? ` von ${p.wer_name}` : ''}
@@ -837,25 +837,25 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                         {' · '}
                         <strong style={{ color: FARBE[p.bewertung] || C.muted }}>{p.bewertung}</strong>
                       </div>
-                      {p.fehler && <div style={{ color: '#991b1b' }}>Die Suche scheiterte: {p.fehler}</div>}
+                      {p.fehler && <div style={{ color: 'var(--f-rot)' }}>Die Suche scheiterte: {p.fehler}</div>}
                       {e && (
                         <>
                           <div>
                             {e.arbeitgeber ? <><strong>{e.arbeitgeber}</strong>{e.funktion ? `, ${e.funktion}` : ''}</> : 'Kein Arbeitgeber belegt.'}
                             {e.branche ? ` · ${e.branche}` : ''}
                             {e.rolle && e.rolle !== 'unternehmen' && e.rolle !== 'unbekannt'
-                              ? <span style={{ color: '#92400e' }}> · eingeordnet als {e.rolle}</span> : null}
+                              ? <span style={{ color: 'var(--f-warn)' }}> · eingeordnet als {e.rolle}</span> : null}
                           </div>
                           <div style={{ color: C.muted, fontSize: '0.72rem' }}>
                             Sicherheit: {e.sicherheit} · {(e.fundstellen || []).length} Fundstelle(n)
                           </div>
                           {(e.beobachtungen || []).map((b, i) => (
-                            <div key={i} style={{ color: '#555' }}>· {b}</div>
+                            <div key={i} style={{ color: 'var(--f-leise)' }}>· {b}</div>
                           ))}
                           {(e.fundstellen || []).map((f, i) => (
                             <div key={i}>
                               <a href={f.url} target="_blank" rel="noopener noreferrer"
-                                style={{ fontSize: '0.72rem', color: '#1e3a5f' }}>{f.titel || f.url}</a>
+                                style={{ fontSize: '0.72rem', color: 'var(--f-primaer)' }}>{f.titel || f.url}</a>
                             </div>
                           ))}
                         </>
@@ -957,11 +957,11 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                         zusammen, und niemand sagt es. Zugeordnet wird nichts
                         von selbst, der Grund steht dabei. */}
                     {(firmenvorschlag || []).map(v => (
-                      <div key={v.company_id} style={{ fontSize: '0.78rem', background: '#FFFBEB', border: '1px solid #fcd34d', borderRadius: 7, padding: '0.5rem 0.6rem', marginBottom: 5, lineHeight: 1.5 }}>
-                        <strong style={{ color: '#92400e' }}>{v.name}</strong>
-                        <div style={{ color: '#92400e' }}>{v.grund}</div>
+                      <div key={v.company_id} style={{ fontSize: '0.78rem', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.5rem 0.6rem', marginBottom: 5, lineHeight: 1.5 }}>
+                        <strong style={{ color: 'var(--f-warn)' }}>{v.name}</strong>
+                        <div style={{ color: 'var(--f-warn)' }}>{v.grund}</div>
                         <button onClick={() => uebernehmeFirma(v)}
-                          style={{ marginTop: 5, background: '#b45309', color: '#fff', border: 'none', borderRadius: 6, padding: '0.3rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                          style={{ marginTop: 5, background: 'var(--f-warn)', color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.3rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
                           Dieser Firma zuordnen
                         </button>
                       </div>
@@ -992,7 +992,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                   </div>
 
                   <button onClick={save} disabled={saving} style={{
-                    marginTop: '1rem', display: 'inline-flex', alignItems: 'center', gap: 6, background: C.navy, color: '#fff',
+                    marginTop: '1rem', display: 'inline-flex', alignItems: 'center', gap: 6, background: C.navy, color: 'var(--f-papier)',
                     border: 'none', borderRadius: 8, padding: '0.6rem 1.2rem', fontSize: '0.84rem', fontWeight: 700, cursor: 'pointer',
                   }}>
                     <Save size={14} /> {saving ? 'Speichern…' : 'Speichern'}
@@ -1053,7 +1053,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: '0.83rem', color: C.text }}>
                         <span><strong>{data.account.email}</strong> · {data.account.role}</span>
                         <button onClick={() => { if (window.confirm('Verknüpfung zum Plattform-Konto lösen?')) linkAccount(null); }}
-                          style={{ ...btn(false), color: '#b91c1c', borderColor: '#fecaca' }}>Verknüpfung lösen</button>
+                          style={{ ...btn(false), color: 'var(--f-rot)', borderColor: 'var(--f-linie-stark)' }}>Verknüpfung lösen</button>
                       </div>
                     ) : (
                       <>
@@ -1076,7 +1076,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                                 <div key={u.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0.35rem 0', borderTop: `1px solid ${C.border}` }}>
                                   <div style={{ fontSize: '0.82rem' }}>
                                     <strong>{u.name}</strong> <span style={{ color: C.muted }}>{u.email}</span>
-                                    {u.linked_contact_id && <span style={{ color: '#b45309', marginLeft: 5 }}>bereits zugeordnet</span>}
+                                    {u.linked_contact_id && <span style={{ color: 'var(--f-warn)', marginLeft: 5 }}>bereits zugeordnet</span>}
                                   </div>
                                   <button onClick={() => linkAccount(u.id)} disabled={!!u.linked_contact_id} style={btn(!!u.linked_contact_id)}>Verknüpfen</button>
                                 </div>
@@ -1107,12 +1107,12 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                       <div style={{ ...LBL, margin: 0 }}>Passende Mandate</div>
                       <button onClick={suchePassende} disabled={passendLaeuft}
-                        style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
+                        style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>
                         {passendLaeuft ? 'Wird geprüft…' : 'Suchprofil abgleichen'}
                       </button>
                     </div>
                     {passend && passend.hinweis && (
-                      <div style={{ marginTop: '0.6rem', fontSize: '0.78rem', color: '#92400e', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.55rem 0.7rem', lineHeight: 1.5 }}>
+                      <div style={{ marginTop: '0.6rem', fontSize: '0.78rem', color: 'var(--f-warn)', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.55rem 0.7rem', lineHeight: 1.5 }}>
                         {passend.hinweis}
                       </div>
                     )}
@@ -1135,7 +1135,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                         ))}
                         {passend.treffer.length > 0 && (
                           <button onClick={inNachricht}
-                            style={{ marginTop: '0.6rem', background: '#065f46', color: '#fff', border: 'none', borderRadius: 7, padding: '0.4rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+                            style={{ marginTop: '0.6rem', background: 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.4rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
                             Entwurf mit diesen Mandaten vorbereiten
                           </button>
                         )}
@@ -1207,7 +1207,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                             <option value="signed">liegt vor</option>
                           </select>
                           {d.nda_online && (
-                            <div style={{ fontSize: '0.66rem', color: d.nda_online === 'signed' ? '#059669' : '#92400e', marginTop: 2 }}>
+                            <div style={{ fontSize: '0.66rem', color: d.nda_online === 'signed' ? 'var(--f-gut)' : 'var(--f-warn)', marginTop: 2 }}>
                               online: {d.nda_online === 'signed' ? 'unterzeichnet' : 'angefragt'}
                             </div>
                           )}
@@ -1215,11 +1215,11 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                               direkt daneben. „liegt vor" ohne Datei ist eine
                               Behauptung, und man soll sehen, dass sie eine ist. */}
                           {Number(d.nda_dateien || 0) > 0 ? (
-                            <div style={{ fontSize: '0.66rem', color: '#059669', marginTop: 2 }}>
+                            <div style={{ fontSize: '0.66rem', color: 'var(--f-gut)', marginTop: 2 }}>
                               Datei hinterlegt
                             </div>
                           ) : d.nda_status === 'signed' && d.nda_online !== 'signed' ? (
-                            <div style={{ fontSize: '0.66rem', color: '#92400e', marginTop: 2 }}>
+                            <div style={{ fontSize: '0.66rem', color: 'var(--f-warn)', marginTop: 2 }}>
                               ohne Datei, nur vermerkt
                             </div>
                           ) : null}
@@ -1264,18 +1264,18 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                                 {schritte.map((x, i) => (
                                   <span key={x.name} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.7rem', fontWeight: 600,
-                                    color: x.erfuellt ? '#065f46' : '#92400e', background: x.erfuellt ? '#ECFDF5' : '#FFFBEB',
-                                    border: `1px solid ${x.erfuellt ? '#a7f3d0' : '#fcd34d'}`, borderRadius: 20, padding: '2px 9px' }}>
+                                    color: x.erfuellt ? 'var(--f-gut)' : 'var(--f-warn)', background: x.erfuellt ? 'var(--f-gut-hell)' : 'var(--f-warn-hell)',
+                                    border: `1px solid ${x.erfuellt ? 'var(--f-linie-stark)' : 'var(--f-linie-stark)'}`, borderRadius: 20, padding: '2px 9px' }}>
                                     {x.erfuellt ? '✓' : '○'} {x.name}
                                     {i < schritte.length - 1 && <span style={{ color: C.muted, marginLeft: 4 }}>›</span>}
                                   </span>
                                 ))}
                               </div>
-                              <div style={{ fontSize: '0.7rem', color: offen ? '#92400e' : '#065f46', marginTop: 5, lineHeight: 1.55 }}>
+                              <div style={{ fontSize: '0.7rem', color: offen ? 'var(--f-warn)' : 'var(--f-gut)', marginTop: 5, lineHeight: 1.55 }}>
                                 {offen ? offen.fehlt : 'Alles erfüllt: Diese Person kommt in den Datenraum.'}
                                 {offen && offen.weg === 'stamm' && (
                                   <button onClick={() => { setTab('stamm'); setAccOpen(true); searchAccounts(k?.last_name || ''); setAccQ(k?.last_name || ''); }}
-                                    style={{ marginLeft: 6, background: 'none', border: 'none', color: '#92400e', fontWeight: 700, fontSize: '0.7rem', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}>
+                                    style={{ marginLeft: 6, background: 'none', border: 'none', color: 'var(--f-warn)', fontWeight: 700, fontSize: '0.7rem', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}>
                                     Konto jetzt suchen und verknüpfen
                                   </button>
                                 )}
@@ -1293,7 +1293,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                           const bedenklich = p && ['bedenken', 'abgelehnt'].includes(p.bewertung);
                           if (!offen && !bedenklich) return null;
                           return (
-                            <div style={{ fontSize: '0.74rem', color: '#92400e', marginBottom: 6, lineHeight: 1.5 }}>
+                            <div style={{ fontSize: '0.74rem', color: 'var(--f-warn)', marginBottom: 6, lineHeight: 1.5 }}>
                               {offen
                                 ? 'Keine abgeschlossene Personenprüfung. Oben in der Akte anstossen.'
                                 : `Personenprüfung: ${p.bewertung}${p.vermerk ? ` · ${p.vermerk}` : ''}`}
@@ -1302,11 +1302,11 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                         })()}
                         <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                           <button onClick={() => grantDataroom(d.project_id, true)} title="Diesem Kontakt echten Datenraum-Zugang geben (Lesen, Download, Q&A) und ihn per E-Mail informieren"
-                            style={{ ...btn(false), color: '#065f46', borderColor: '#6ee7b7' }}>
+                            style={{ ...btn(false), color: 'var(--f-gut)', borderColor: 'var(--f-linie-stark)' }}>
                             <ShieldCheck size={13} /> Datenraum freigeben
                           </button>
                           <button onClick={() => grantDataroom(d.project_id, false)} title="Nur den Datenraum entziehen. Exposé und Q&A bleiben offen, weil sie an der Unterschrift hängen."
-                            style={{ ...btn(false), color: '#991b1b', borderColor: '#fca5a5' }}>
+                            style={{ ...btn(false), color: 'var(--f-rot)', borderColor: 'var(--f-linie-stark)' }}>
                             <ShieldOff size={13} /> Datenraum entziehen
                           </button>
                           {/* v0.526: Der Weg ganz nach unten. Anlass war die
@@ -1315,7 +1315,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                               dort hängt das Schloss für das Exposé. */}
                           <button onClick={() => alleRechteEntziehen(d.project_id, d.codename)}
                             title="Exposé, Detailangaben, Datenraum und Q&A schliessen. Der öffentliche Teaser bleibt."
-                            style={{ ...btn(false), color: '#fff', background: '#991b1b', borderColor: '#991b1b' }}>
+                            style={{ ...btn(false), color: 'var(--f-papier)', background: 'var(--f-rot)', borderColor: 'var(--f-rot)' }}>
                             <ShieldOff size={13} /> Alles entziehen
                           </button>
                         </div>
@@ -1349,7 +1349,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                               setPartyField(d.party_id, { identity_revealed: e.target.checked });
                             }} />
                           {d.identity_revealed === 1
-                            ? <span style={{ color: '#059669', fontWeight: 700 }}>Klarname freigegeben</span>
+                            ? <span style={{ color: 'var(--f-gut)', fontWeight: 700 }}>Klarname freigegeben</span>
                             : 'anonym (Klarname gesperrt)'}
                         </label>
                       </div>
@@ -1407,7 +1407,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                         const out = m.direction === 'out';
                         return (
                           <div key={m.id} style={{ display: 'flex', justifyContent: out ? 'flex-end' : 'flex-start' }}>
-                            <div style={{ maxWidth: '82%', background: out ? '#111820' : '#fff', color: out ? '#fff' : C.text, border: `1px solid ${out ? '#111820' : C.border}`, borderRadius: 10, padding: '0.55rem 0.7rem' }}>
+                            <div style={{ maxWidth: '82%', background: out ? 'var(--f-tinte)' : 'var(--f-papier)', color: out ? 'var(--f-papier)' : C.text, border: `1px solid ${out ? 'var(--f-tinte)' : C.border}`, borderRadius: 10, padding: '0.55rem 0.7rem' }}>
                               <div style={{ fontSize: '0.66rem', opacity: 0.8, marginBottom: 2 }}>
                                 {out ? 'Gesendet' : 'Eingegangen'}{m.codename ? ` · ${m.codename}` : ''} · {fmt(m.sent_at || m.created_at)}
                               </div>
@@ -1421,7 +1421,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                   )}
                   {/* Inline-Antwort senden */}
                   {blocked ? (
-                    <div style={{ fontSize: '0.78rem', color: '#991b1b' }}>Für diesen Kontakt liegt ein Widerspruch vor, es wird nicht angeschrieben.</div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--f-rot)' }}>Für diesen Kontakt liegt ein Widerspruch vor, es wird nicht angeschrieben.</div>
                   ) : !k.email ? (
                     <div style={{ fontSize: '0.78rem', color: C.muted }}>Keine E-Mail-Adresse hinterlegt.</div>
                   ) : (
@@ -1434,7 +1434,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                         <span style={{ fontSize: '0.68rem', color: C.muted }}>
                           Antwort geht an {k.email}. Eingegangene Antworten erscheinen automatisch, sobald der Mailempfang eingerichtet ist.
                         </span>
-                        <button onClick={sendConvReply} disabled={convBusy} style={{ ...btn(false), color: '#065f46', borderColor: '#6ee7b7' }}>
+                        <button onClick={sendConvReply} disabled={convBusy} style={{ ...btn(false), color: 'var(--f-gut)', borderColor: 'var(--f-linie-stark)' }}>
                           <Send size={13} /> {convBusy ? 'Sendet…' : 'Senden'}
                         </button>
                       </div>
@@ -1456,7 +1456,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                   {(data.tasks || []).map(t => (
                     <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.6rem 0.7rem', marginBottom: '0.4rem' }}>
                       <button onClick={() => doneTask(t.id)} title="Erledigt" style={{
-                        width: 18, height: 18, borderRadius: 5, border: `1.5px solid ${C.border}`, background: '#fff', cursor: 'pointer', flexShrink: 0,
+                        width: 18, height: 18, borderRadius: 5, border: `1.5px solid ${C.border}`, background: 'var(--f-papier)', cursor: 'pointer', flexShrink: 0,
                       }} />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: '0.82rem', fontWeight: 700, color: C.text }}>{t.title}</div>
@@ -1482,7 +1482,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontSize: '0.82rem', fontWeight: 700, color: C.text }}>{e.label}</div>
                         {e.detail && <div style={{ fontSize: '0.74rem', color: C.muted, marginTop: 1 }}>{e.detail}</div>}
-                        <div style={{ fontSize: '0.68rem', color: '#94a3b8', marginTop: 1 }}>{fmt(e.ts)}</div>
+                        <div style={{ fontSize: '0.68rem', color: 'var(--f-leiser)', marginTop: 1 }}>{fmt(e.ts)}</div>
                       </div>
                     </div>
                   ))}
@@ -1507,7 +1507,7 @@ export default function ContactDrawer({ contactId, onClose, onChanged, show: sho
 
 function Badge({ children, bg, icon }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: bg, color: '#fff', padding: '0.12rem 0.45rem', borderRadius: 10, fontWeight: 700 }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: bg, color: 'var(--f-papier)', padding: '0.12rem 0.45rem', borderRadius: 10, fontWeight: 700 }}>
       {icon}{children}
     </span>
   );
@@ -1515,7 +1515,7 @@ function Badge({ children, bg, icon }) {
 
 const btn = (disabled) => ({
   display: 'inline-flex', alignItems: 'center', gap: 5,
-  background: '#fff', color: disabled ? '#cbd5e1' : C.navy,
+  background: 'var(--f-papier)', color: disabled ? 'var(--f-linie-stark)' : C.navy,
   border: `1.5px solid ${disabled ? C.border : C.border}`, borderRadius: 8,
   padding: '0.42rem 0.8rem', fontSize: '0.78rem', fontWeight: 700,
   cursor: disabled ? 'default' : 'pointer',

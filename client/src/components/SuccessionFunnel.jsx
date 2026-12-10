@@ -3,17 +3,17 @@ import { api } from '../api/client';
 import { StickyNote, Check, X, Link2 } from 'lucide-react';
 import SuccessionLinksModal from './SuccessionLinksModal';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-grund)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
 const STAGE_LABEL = {
   neu: 'Neu', profil: 'Profil vollständig', vorgestellt: 'Mandat vorgestellt',
   gespraech: 'Im Gespräch', vermittelt: 'Vermittelt', kein_match: 'Kein Match',
 };
 const STAGE_COLOR = {
-  neu: '#64748B', profil: '#1D4E89', vorgestellt: '#0891b2',
-  gespraech: '#d97706', vermittelt: '#166534', kein_match: '#991b1b',
+  neu: 'var(--f-leise)', profil: 'var(--f-primaer)', vorgestellt: 'var(--f-primaer)',
+  gespraech: 'var(--f-warn)', vermittelt: 'var(--f-gut)', kein_match: 'var(--f-rot)',
 };
 const ORDER = ['neu', 'profil', 'vorgestellt', 'gespraech', 'vermittelt', 'kein_match'];
-const sel = { padding: '0.5rem', border: '1px solid #d8dde1', borderRadius: 6, fontSize: '0.82rem', background: '#fff' };
+const sel = { padding: '0.5rem', border: '1px solid var(--f-linie)', borderRadius: 6, fontSize: '0.82rem', background: 'var(--f-papier)' };
 
 // Nachfolge-Funnel im CRM als Kanban: Kandidaten per Drag-and-drop durch die
 // Stufen führen, mit interner Notiz je Karte.
@@ -73,10 +73,10 @@ export default function SuccessionFunnel() {
               onDragOver={(e) => { e.preventDefault(); setOver(st); }}
               onDragLeave={() => setOver(o => (o === st ? null : o))}
               onDrop={() => { if (drag != null) moveTo(drag, st); setDrag(null); setOver(null); }}
-              style={{ flex: '0 0 260px', width: 260, background: over === st ? '#EDF4FA' : C.bg, border: `1.5px solid ${over === st ? STAGE_COLOR[st] : C.border}`, borderRadius: 10, padding: '0.7rem', minHeight: 140 }}>
+              style={{ flex: '0 0 260px', width: 260, background: over === st ? 'var(--f-weich)' : C.bg, border: `1.5px solid ${over === st ? STAGE_COLOR[st] : C.border}`, borderRadius: 10, padding: '0.7rem', minHeight: 140 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.6rem' }}>
                 <span style={{ fontWeight: 700, fontSize: '0.82rem', color: STAGE_COLOR[st] }}>{STAGE_LABEL[st] || st}</span>
-                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#fff', background: STAGE_COLOR[st], borderRadius: 20, padding: '0.05rem 0.5rem' }}>{cards.length}</span>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--f-papier)', background: STAGE_COLOR[st], borderRadius: 20, padding: '0.05rem 0.5rem' }}>{cards.length}</span>
               </div>
 
               {cards.length === 0 && <div style={{ fontSize: '0.74rem', color: C.muted, textAlign: 'center', padding: '0.8rem 0' }}>Hierher ziehen</div>}
@@ -87,13 +87,13 @@ export default function SuccessionFunnel() {
                     style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.6rem 0.7rem', cursor: 'grab', boxShadow: drag === u.id ? '0 4px 12px rgba(13,27,54,0.15)' : 'none' }}>
                     <div style={{ fontWeight: 700, fontSize: '0.83rem', color: C.text }}>{[u.first_name, u.last_name].filter(Boolean).join(' ')}</div>
                     <div style={{ fontSize: '0.72rem', color: C.muted, margin: '2px 0' }}>{u.email}{u.company ? ' · ' + u.company : ''}</div>
-                    <div style={{ fontSize: '0.72rem', color: '#555' }}>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--f-leise)' }}>
                       {[u.succession_type === 'mit_beteiligung' ? 'Mit Beteiligung' : u.succession_type === 'ohne_beteiligung' ? 'Ohne Beteiligung' : null,
                         (u.branchenfokus || [])[0], [...(u.ziel_laender || []), ...(u.ziel_regionen || [])][0], u.umsatz_band ? u.umsatz_band + ' Mio.' : null]
                         .filter(Boolean).join(' · ')}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: 5 }}>
-                      <span style={{ fontSize: '0.66rem', fontWeight: 600, color: u.has_profile ? '#166534' : '#92400e', background: u.has_profile ? '#d1fae5' : '#fef3c7', borderRadius: 20, padding: '0.05rem 0.45rem' }}>{u.has_profile ? 'Profil gepflegt' : 'Profil offen'}</span>
+                      <span style={{ fontSize: '0.66rem', fontWeight: 600, color: u.has_profile ? 'var(--f-gut)' : 'var(--f-warn)', background: u.has_profile ? 'var(--f-gut-hell)' : 'var(--f-warn-hell)', borderRadius: 20, padding: '0.05rem 0.45rem' }}>{u.has_profile ? 'Profil gepflegt' : 'Profil offen'}</span>
                       <button onClick={() => setLinksFor(u)} title="Mandats-Zuordnungen" style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: u.link_count > 0 ? C.accent : C.muted, display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: '0.7rem', fontWeight: 600 }}>
                         <Link2 size={13} /> Mandate{u.link_count > 0 ? ` (${u.link_count})` : ''}
                       </button>
@@ -107,12 +107,12 @@ export default function SuccessionFunnel() {
                         <textarea value={noteText} onChange={e => setNoteText(e.target.value)} rows={3} autoFocus
                           style={{ width: '100%', boxSizing: 'border-box', fontSize: '0.75rem', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.4rem', resize: 'vertical' }} />
                         <div style={{ display: 'flex', gap: '0.4rem', marginTop: 4 }}>
-                          <button onClick={() => saveNote(u.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: C.navy, color: '#fff', border: 'none', borderRadius: 5, padding: '0.25rem 0.6rem', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}><Check size={12} /> Speichern</button>
-                          <button onClick={() => setNoteEdit(null)} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: '#fff', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 5, padding: '0.25rem 0.6rem', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}><X size={12} /> Abbrechen</button>
+                          <button onClick={() => saveNote(u.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 5, padding: '0.25rem 0.6rem', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}><Check size={12} /> Speichern</button>
+                          <button onClick={() => setNoteEdit(null)} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: 'var(--f-papier)', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 5, padding: '0.25rem 0.6rem', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}><X size={12} /> Abbrechen</button>
                         </div>
                       </div>
                     ) : u.succession_note ? (
-                      <div style={{ marginTop: 6, fontSize: '0.72rem', color: '#475569', background: C.bg, borderRadius: 6, padding: '0.35rem 0.5rem', whiteSpace: 'pre-wrap' }}>{u.succession_note}</div>
+                      <div style={{ marginTop: 6, fontSize: '0.72rem', color: 'var(--f-leise)', background: C.bg, borderRadius: 6, padding: '0.35rem 0.5rem', whiteSpace: 'pre-wrap' }}>{u.succession_note}</div>
                     ) : null}
                   </div>
                 ))}

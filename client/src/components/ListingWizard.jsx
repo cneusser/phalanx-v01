@@ -10,8 +10,8 @@ import { useT } from '../i18n';
 // Wizard automatisch. Am Ende reicht der Verkäufer zur Prüfung ein.
 
 const C = {
-  navy: '#174a6a', steel: '#174a6a', lightBg: '#f7f5f0', xLight: '#f4f6f7',
-  gray: '#64748B', border: '#C8E4F4', card: '#FFFFFF', text: '#1E293B',
+  navy: 'var(--f-primaer)', steel: 'var(--f-primaer)', lightBg: 'var(--pxl-papier)', xLight: 'var(--f-grund)',
+  gray: 'var(--f-leise)', border: 'var(--f-linie-stark)', card: 'var(--f-papier)', text: 'var(--f-tinte)',
 };
 const INPUT = {
   width: '100%', padding: '0.65rem 0.9rem', border: `1px solid ${C.border}`,
@@ -133,7 +133,7 @@ export default function ListingWizard({ existingId = null, onClose, onDone }) {
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-      <div style={{ background: '#fff', borderRadius: 12, width: 'min(680px, 96vw)', maxHeight: '92vh', overflow: 'auto' }}>
+      <div style={{ background: 'var(--f-papier)', borderRadius: 12, width: 'min(680px, 96vw)', maxHeight: '92vh', overflow: 'auto' }}>
         {/* Kopf */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.1rem 1.4rem', borderBottom: `1px solid ${C.border}` }}>
           <div>
@@ -143,10 +143,10 @@ export default function ListingWizard({ existingId = null, onClose, onDone }) {
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ fontSize: '0.72rem', color: saveState === 'error' ? '#b91c1c' : C.gray, display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontSize: '0.72rem', color: saveState === 'error' ? 'var(--f-rot)' : C.gray, display: 'flex', alignItems: 'center', gap: 4 }}>
               <Cloud size={12} /> {saveState === 'saving' ? 'Speichert…' : saveState === 'saved' ? 'Automatisch gespeichert' : saveState === 'error' ? 'Nicht gespeichert' : draftId ? 'Bereit' : 'Neu'}
             </span>
-            <button onClick={saveAndClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999' }}><X size={20} /></button>
+            <button onClick={saveAndClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-leiser)' }}><X size={20} /></button>
           </div>
         </div>
 
@@ -155,19 +155,19 @@ export default function ListingWizard({ existingId = null, onClose, onDone }) {
           {STEPS.map(([schluessel, s], i) => (
             <div key={s} style={{
               display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.72rem', fontWeight: 700,
-              color: i === step ? C.navy : i < step ? '#059669' : '#94a3b8',
+              color: i === step ? C.navy : i < step ? 'var(--f-gut)' : 'var(--f-leiser)',
             }}>
               <span style={{
                 width: 20, height: 20, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                background: i === step ? C.navy : i < step ? '#d1fae5' : '#f1f5f9', color: i === step ? '#fff' : i < step ? '#059669' : '#94a3b8', fontSize: '0.68rem',
+                background: i === step ? C.navy : i < step ? 'var(--f-gut-hell)' : 'var(--f-weich)', color: i === step ? 'var(--f-papier)' : i < step ? 'var(--f-gut)' : 'var(--f-leiser)', fontSize: '0.68rem',
               }}>{i < step ? <Check size={12} /> : i + 1}</span>
-              {t(schluessel, s)}{i < STEPS.length - 1 && <span style={{ color: '#cbd5e1', marginLeft: 2 }}>›</span>}
+              {t(schluessel, s)}{i < STEPS.length - 1 && <span style={{ color: 'var(--f-linie-stark)', marginLeft: 2 }}>›</span>}
             </div>
           ))}
         </div>
 
         <div style={{ padding: '0.6rem 1.4rem 1.2rem' }}>
-          {err && <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.8rem', marginBottom: '0.9rem' }}>{err}</div>}
+          {err && <div style={{ background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', color: 'var(--f-rot)', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.8rem', marginBottom: '0.9rem' }}>{err}</div>}
 
           {/* Schritt 1: Grundlagen */}
           {step === 0 && (
@@ -177,8 +177,8 @@ export default function ListingWizard({ existingId = null, onClose, onDone }) {
                 {[['ma', 'M&A / Unternehmensverkauf'], ['fundraising', 'Startup-Finanzierung']].map(([v, l]) => (
                   <button key={v} type="button" onClick={() => setVal('mandate_type', v)} style={{
                     flex: 1, padding: '0.5rem', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: '0.8rem',
-                    background: form.mandate_type === v ? C.navy : '#f5f5f5', color: form.mandate_type === v ? '#fff' : '#555',
-                    border: `1.5px solid ${form.mandate_type === v ? C.navy : '#ddd'}`,
+                    background: form.mandate_type === v ? C.navy : 'var(--f-weich)', color: form.mandate_type === v ? 'var(--f-papier)' : 'var(--f-leise)',
+                    border: `1.5px solid ${form.mandate_type === v ? C.navy : 'var(--f-linie-stark)'}`,
                   }}>{l}</button>
                 ))}
               </div>
@@ -251,7 +251,7 @@ export default function ListingWizard({ existingId = null, onClose, onDone }) {
                 {BUYER_GROUPS.map(([v, schluessel, l]) => {
                   const on = (form.buyer_groups || []).includes(v);
                   return (
-                    <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', color: C.text, cursor: 'pointer', padding: '0.4rem 0.6rem', border: `1px solid ${on ? C.steel : C.border}`, borderRadius: 7, background: on ? C.lightBg : '#fff' }}>
+                    <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', color: C.text, cursor: 'pointer', padding: '0.4rem 0.6rem', border: `1px solid ${on ? C.steel : C.border}`, borderRadius: 7, background: on ? C.lightBg : 'var(--f-papier)' }}>
                       <input type="checkbox" checked={on} onChange={() => setVal('buyer_groups', on ? form.buyer_groups.filter(x => x !== v) : [...(form.buyer_groups || []), v])} />
                       {t(schluessel, l)}
                     </label>
@@ -289,7 +289,7 @@ export default function ListingWizard({ existingId = null, onClose, onDone }) {
                 )}
               </div>
               {(!form.industry || !form.region || !form.short_description) && (
-                <div style={{ background: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.8rem', marginTop: '0.8rem' }}>
+                <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', color: 'var(--f-warn)', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.8rem', marginTop: '0.8rem' }}>
                   Zum Einreichen fehlen noch: {[!form.industry && 'Branche', !form.region && 'Region', !form.short_description && 'Beschreibung'].filter(Boolean).join(', ')}.
                 </div>
               )}
@@ -299,19 +299,19 @@ export default function ListingWizard({ existingId = null, onClose, onDone }) {
 
         {/* Fuß */}
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', padding: '1rem 1.4rem', borderTop: `1px solid ${C.border}` }}>
-          <button onClick={step === 0 ? saveAndClose : back} disabled={busy} style={{ padding: '0.65rem 1.1rem', border: `1px solid ${C.border}`, borderRadius: 8, background: '#fff', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem', color: C.navy, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button onClick={step === 0 ? saveAndClose : back} disabled={busy} style={{ padding: '0.65rem 1.1rem', border: `1px solid ${C.border}`, borderRadius: 8, background: 'var(--f-papier)', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem', color: C.navy, display: 'flex', alignItems: 'center', gap: 6 }}>
             {step === 0 ? t('lw.spaeter', 'Später fortsetzen') : <><ChevronLeft size={15} /> {t('ab.zurueck', 'Zurück')}</>}
           </button>
           {step < STEPS.length - 1 ? (
-            <button onClick={next} disabled={busy} style={{ padding: '0.65rem 1.3rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 8, cursor: busy ? 'not-allowed' : 'pointer', fontWeight: 700, fontSize: '0.85rem', opacity: busy ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <button onClick={next} disabled={busy} style={{ padding: '0.65rem 1.3rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, cursor: busy ? 'not-allowed' : 'pointer', fontWeight: 700, fontSize: '0.85rem', opacity: busy ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: 6 }}>
               Weiter <ChevronRight size={15} />
             </button>
           ) : editMode ? (
-            <button onClick={saveAndClose} disabled={busy} style={{ padding: '0.65rem 1.3rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 8, cursor: busy ? 'not-allowed' : 'pointer', fontWeight: 700, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <button onClick={saveAndClose} disabled={busy} style={{ padding: '0.65rem 1.3rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, cursor: busy ? 'not-allowed' : 'pointer', fontWeight: 700, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Check size={15} /> Speichern &amp; schließen
             </button>
           ) : (
-            <button onClick={submit} disabled={busy || !form.industry || !form.region || !form.short_description} style={{ padding: '0.65rem 1.3rem', background: (!form.industry || !form.region || !form.short_description) ? '#94a3b8' : '#059669', color: '#fff', border: 'none', borderRadius: 8, cursor: busy ? 'not-allowed' : 'pointer', fontWeight: 700, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <button onClick={submit} disabled={busy || !form.industry || !form.region || !form.short_description} style={{ padding: '0.65rem 1.3rem', background: (!form.industry || !form.region || !form.short_description) ? 'var(--f-leiser)' : 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 8, cursor: busy ? 'not-allowed' : 'pointer', fontWeight: 700, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Send size={15} /> {busy ? 'Wird eingereicht…' : t('lw.einreichen', 'Zur Prüfung einreichen')}
             </button>
           )}

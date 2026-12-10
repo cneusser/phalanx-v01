@@ -2,22 +2,22 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../api/client';
 import { X, Send, RotateCw, Trash2, Eye, PenLine } from 'lucide-react';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-grund)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
 const INPUT = { width: '100%', padding: '0.55rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.85rem', outline: 'none', boxSizing: 'border-box' };
 
 // Einladungs-Funnel: eingeladen → geöffnet → angenommen
 const FUNNEL_STEPS = [
-  ['invited', 'Eingeladen', '#94a3b8'],
-  ['opened', 'Geöffnet', '#0ea5e9'],
-  ['accepted', 'Angenommen', '#10b981'],
+  ['invited', 'Eingeladen', 'var(--f-leiser)'],
+  ['opened', 'Geöffnet', 'var(--f-primaer)'],
+  ['accepted', 'Angenommen', 'var(--f-gut)'],
 ];
 const STATUS_STYLE = {
-  invited: { label: 'Eingeladen', bg: '#f1f5f9', color: '#475569' },
-  opened: { label: 'Geöffnet', bg: '#e0f2fe', color: '#0369a1' },
-  accepted: { label: 'Angenommen', bg: '#d1fae5', color: '#065f46' },
-  declined: { label: 'Abgelehnt', bg: '#fee2e2', color: '#991b1b' },
-  revoked: { label: 'Widerrufen', bg: '#f1f5f9', color: '#64748b' },
-  expired: { label: 'Abgelaufen', bg: '#fef3c7', color: '#92400e' },
+  invited: { label: 'Eingeladen', bg: 'var(--f-weich)', color: 'var(--f-leise)' },
+  opened: { label: 'Geöffnet', bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  accepted: { label: 'Angenommen', bg: 'var(--f-gut-hell)', color: 'var(--f-gut)' },
+  declined: { label: 'Abgelehnt', bg: 'var(--f-rot-hell)', color: 'var(--f-rot)' },
+  revoked: { label: 'Widerrufen', bg: 'var(--f-weich)', color: 'var(--f-leise)' },
+  expired: { label: 'Abgelaufen', bg: 'var(--f-warn-hell)', color: 'var(--f-warn)' },
 };
 
 export default function TeamModal({ projectId, codename, onClose }) {
@@ -68,7 +68,7 @@ export default function TeamModal({ projectId, codename, onClose }) {
         </div>
 
         {msg && (
-          <div style={{ background: msg.startsWith('Fehler') ? '#fee2e2' : '#d1fae5', color: msg.startsWith('Fehler') ? '#991b1b' : '#065f46', borderRadius: 8, padding: '0.6rem 0.9rem', fontSize: '0.83rem', marginBottom: '1rem' }}>{msg}</div>
+          <div style={{ background: msg.startsWith('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', color: msg.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)', borderRadius: 8, padding: '0.6rem 0.9rem', fontSize: '0.83rem', marginBottom: '1rem' }}>{msg}</div>
         )}
 
         {/* Einladen */}
@@ -76,17 +76,17 @@ export default function TeamModal({ projectId, codename, onClose }) {
           <div style={{ fontSize: '0.72rem', fontWeight: 700, color: C.muted, letterSpacing: '0.06em', marginBottom: '0.6rem' }}>NEUEN KONTAKT EINLADEN</div>
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr auto', gap: '0.5rem', alignItems: 'end' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', color: '#333', fontWeight: 600, marginBottom: 3 }}>E-Mail-Adresse</label>
+              <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--f-tinte)', fontWeight: 600, marginBottom: 3 }}>E-Mail-Adresse</label>
               <input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="name@firma.de" style={INPUT} />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', color: '#333', fontWeight: 600, marginBottom: 3 }}>Rolle</label>
+              <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--f-tinte)', fontWeight: 600, marginBottom: 3 }}>Rolle</label>
               <select value={role} onChange={e => setRole(e.target.value)} style={INPUT}>
                 <option value="viewer">Betrachter (nur lesen)</option>
                 <option value="editor">Pflegender (bearbeiten)</option>
               </select>
             </div>
-            <button type="submit" disabled={busy} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.55rem 1rem', fontWeight: 700, fontSize: '0.83rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>
+            <button type="submit" disabled={busy} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.55rem 1rem', fontWeight: 700, fontSize: '0.83rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>
               <Send size={14} /> Einladen
             </button>
           </div>
@@ -101,7 +101,7 @@ export default function TeamModal({ projectId, codename, onClose }) {
         {data && (
           <div style={{ marginBottom: '1.25rem' }}>
             <div style={{ fontSize: '0.72rem', fontWeight: 700, color: C.muted, letterSpacing: '0.06em', marginBottom: '0.6rem' }}>
-              EINLADUNGS-FUNNEL {totalOpen > 0 && <span style={{ color: '#d97706' }}>· {totalOpen} offen</span>}
+              EINLADUNGS-FUNNEL {totalOpen > 0 && <span style={{ color: 'var(--f-warn)' }}>· {totalOpen} offen</span>}
             </div>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               {FUNNEL_STEPS.map(([key, label, color]) => (
@@ -131,7 +131,7 @@ export default function TeamModal({ projectId, codename, onClose }) {
               <option value="editor">Pflegender</option>
             </select>
             <button title="Zugriff entfernen" onClick={() => act(() => api.delete(`/invitations/project/${projectId}/member/${m.user_id}`), 'Zugriff entfernt ✓')}
-              style={{ background: '#fee2e2', color: '#991b1b', border: 'none', borderRadius: 6, padding: '0.3rem 0.45rem', cursor: 'pointer' }}>
+              style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', border: 'none', borderRadius: 6, padding: '0.3rem 0.45rem', cursor: 'pointer' }}>
               <Trash2 size={13} />
             </button>
           </div>
@@ -158,11 +158,11 @@ export default function TeamModal({ projectId, codename, onClose }) {
                   {open && (
                     <>
                       <button title="Erinnerung senden" onClick={() => act(() => api.post(`/invitations/${i.id}/resend`, {}), 'Erinnerung gesendet ✓')}
-                        style={{ background: '#dbeafe', color: '#1e40af', border: 'none', borderRadius: 6, padding: '0.28rem 0.42rem', cursor: 'pointer' }}>
+                        style={{ background: 'var(--f-weich)', color: 'var(--f-primaer)', border: 'none', borderRadius: 6, padding: '0.28rem 0.42rem', cursor: 'pointer' }}>
                         <RotateCw size={13} />
                       </button>
                       <button title="Einladung widerrufen" onClick={() => act(() => api.delete(`/invitations/${i.id}`), 'Einladung widerrufen ✓')}
-                        style={{ background: '#fee2e2', color: '#991b1b', border: 'none', borderRadius: 6, padding: '0.28rem 0.42rem', cursor: 'pointer' }}>
+                        style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', border: 'none', borderRadius: 6, padding: '0.28rem 0.42rem', cursor: 'pointer' }}>
                         <Trash2 size={13} />
                       </button>
                     </>

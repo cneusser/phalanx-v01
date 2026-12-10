@@ -7,8 +7,8 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { Send, FileText } from 'lucide-react';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#F8FAFC', card: '#FFFFFF', border: '#E2E8F0', text: '#0F172A', muted: '#64748B' };
-const IN = { width: '100%', padding: '0.5rem 0.65rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.83rem', outline: 'none', background: '#fff', boxSizing: 'border-box' };
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-weich)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
+const IN = { width: '100%', padding: '0.5rem 0.65rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.83rem', outline: 'none', background: 'var(--f-papier)', boxSizing: 'border-box' };
 const LBL = { fontSize: '0.7rem', fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: 3 };
 
 export default function TemplateSendModal({ project, contactIds, onClose, onSent, show }) {
@@ -88,7 +88,7 @@ export default function TemplateSendModal({ project, contactIds, onClose, onSent
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(13,27,54,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: '1rem' }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.4rem', width: 'min(760px, 100%)', maxHeight: '92vh', overflowY: 'auto' }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.4rem', width: 'min(760px, 100%)', maxHeight: '92vh', overflowY: 'auto' }}>
         <h3 style={{ margin: '0 0 0.2rem', color: C.navy, fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: 7 }}>
           <FileText size={17} /> Prozess-Mail: {project.codename}
         </h3>
@@ -127,9 +127,9 @@ export default function TemplateSendModal({ project, contactIds, onClose, onSent
 
         {/* Mailmerge: individuelle Begründung je Empfänger */}
         {usesWarum && (
-          <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 10, padding: '0.8rem 1rem', marginBottom: '0.9rem' }}>
-            <div style={{ ...LBL, marginBottom: 4, color: '#92400e' }}>Individuelle Begründung je Empfänger</div>
-            <div style={{ fontSize: '0.72rem', color: '#7c5e10', marginBottom: 8, lineHeight: 1.5 }}>
+          <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 10, padding: '0.8rem 1rem', marginBottom: '0.9rem' }}>
+            <div style={{ ...LBL, marginBottom: 4, color: 'var(--f-warn)' }}>Individuelle Begründung je Empfänger</div>
+            <div style={{ fontSize: '0.72rem', color: 'var(--f-warn)', marginBottom: 8, lineHeight: 1.5 }}>
               Der Text ersetzt {'{{warum}}'} in der Mail. Leer lassen ist möglich, dann entfällt der Platzhalter bei diesem Empfänger.
             </div>
             <div style={{ maxHeight: 220, overflowY: 'auto' }}>
@@ -154,9 +154,9 @@ export default function TemplateSendModal({ project, contactIds, onClose, onSent
             <div style={{ ...LBL, marginBottom: 6 }}>Vorschau (erster Empfänger: {preview.to || 'k. A.'})</div>
             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: C.navy, marginBottom: 6 }}>{preview.subject}</div>
             <div style={{ fontSize: '0.8rem', color: C.text, marginBottom: 5 }}>{preview.salutation}</div>
-            <div style={{ fontSize: '0.8rem', color: '#334155', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{preview.body}</div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--f-leise)', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{preview.body}</div>
             {preview.cta && (
-              <div style={{ marginTop: 10, display: 'inline-block', background: C.navy, color: '#fff', padding: '0.4rem 0.9rem', borderRadius: 7, fontSize: '0.75rem', fontWeight: 700 }}>
+              <div style={{ marginTop: 10, display: 'inline-block', background: C.navy, color: 'var(--f-papier)', padding: '0.4rem 0.9rem', borderRadius: 7, fontSize: '0.75rem', fontWeight: 700 }}>
                 {preview.cta}
               </div>
             )}
@@ -173,10 +173,10 @@ export default function TemplateSendModal({ project, contactIds, onClose, onSent
         </label>
 
         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginTop: '1.2rem' }}>
-          <button onClick={onClose} style={{ background: '#fff', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>Abbrechen</button>
+          <button onClick={onClose} style={{ background: 'var(--f-papier)', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>Abbrechen</button>
           <button onClick={send} disabled={sending || !tpl} style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
-            background: sending || !tpl ? '#cbd5e1' : C.navy, color: '#fff', border: 'none', borderRadius: 8,
+            background: sending || !tpl ? 'var(--f-linie-stark)' : C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8,
             padding: '0.55rem 1.2rem', fontSize: '0.82rem', fontWeight: 700, cursor: sending ? 'default' : 'pointer',
           }}>
             <Send size={14} /> {sending ? 'Wird versendet…' : `An ${contactIds.length} versenden`}

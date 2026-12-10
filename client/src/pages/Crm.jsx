@@ -10,29 +10,31 @@ import ImportListModal from '../components/ImportListModal';
 import InviteContactsModal from '../components/InviteContactsModal';
 import SuccessionFunnel from '../components/SuccessionFunnel';
 
-const C = { navy: '#111820', accent: '#1D4E89', steel: '#174a6a', bg: '#F8FAFC', card: '#FFFFFF', border: '#E2E8F0', text: '#0F172A', muted: '#64748B' };
-const INPUT = { width: '100%', padding: '0.55rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.85rem', outline: 'none', boxSizing: 'border-box', background: '#fff' };
+// Die Farben dieser Seite zeigen seit v0.534 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Die Werte selbst stehen dort und nirgends sonst.
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', steel: 'var(--f-primaer)', bg: 'var(--f-weich)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
+const INPUT = { width: '100%', padding: '0.55rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.85rem', outline: 'none', boxSizing: 'border-box', background: 'var(--f-papier)' };
 const LABEL = { display: 'block', fontSize: '0.72rem', fontWeight: 600, color: C.muted, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.03em' };
 
 // Alte Firmenart. Bleibt als Feld erhalten, bis die Umstellung auf Sektor,
 // Schwerpunkt und Rolle geprüft ist (v0.405). Neue Einordnung: siehe Sektor.
 const COMPANY_TYPES = ['Stratege', 'Private Equity', 'Family Office', 'MBI/MBO-Kandidat', 'Bank/Finanzierer', 'Berater', 'Zielunternehmen', 'Sonstige'];
-const CONSENT = { unknown: { label: 'Unbekannt', bg: '#f1f5f9', color: '#475569' }, opt_in: { label: 'Einwilligung', bg: '#d1fae5', color: '#065f46' }, opt_out: { label: 'Widerspruch', bg: '#fee2e2', color: '#991b1b' } };
-const STATUS = { active: { label: 'Aktiv', bg: '#e0f2fe', color: '#0369a1' }, do_not_contact: { label: 'Nicht kontaktieren', bg: '#fee2e2', color: '#991b1b' }, bounced: { label: 'Unzustellbar', bg: '#fef3c7', color: '#92400e' } };
+const CONSENT = { unknown: { label: 'Unbekannt', bg: 'var(--f-weich)', color: 'var(--f-leise)' }, opt_in: { label: 'Einwilligung', bg: 'var(--f-gut-hell)', color: 'var(--f-gut)' }, opt_out: { label: 'Widerspruch', bg: 'var(--f-rot-hell)', color: 'var(--f-rot)' } };
+const STATUS = { active: { label: 'Aktiv', bg: 'var(--f-weich)', color: 'var(--f-primaer)' }, do_not_contact: { label: 'Nicht kontaktieren', bg: 'var(--f-rot-hell)', color: 'var(--f-rot)' }, bounced: { label: 'Unzustellbar', bg: 'var(--f-warn-hell)', color: 'var(--f-warn)' } };
 // Käufertyp (v0.291, DUB-Benchmark): Label, Kurzform und Farbe
 const BUYER_TYPE = {
-  strategic: { label: 'Strategischer Käufer', short: 'Strategisch', bg: '#ede9fe', color: '#5b21b6' },
-  financial: { label: 'Finanzinvestor', short: 'Finanzinvestor', bg: '#dbeafe', color: '#1e40af' },
-  business_angel: { label: 'Business Angel', short: 'Business Angel', bg: '#e0f2fe', color: '#075985' },
-  venture_capital: { label: 'Venture Capital', short: 'Venture Capital', bg: '#cffafe', color: '#155e75' },
-  family_office: { label: 'Family Office', short: 'Family Office', bg: '#f1f5f9', color: '#334155' },
-  successor: { label: 'Nachfolger (MBO/MBI)', short: 'Nachfolger', bg: '#ffe4e6', color: '#9f1239' },
-  private: { label: 'Privatperson', short: 'Privat', bg: '#dcfce7', color: '#166534' },
-  advisor_mandate: { label: 'M&A-Berater mit Suchmandat', short: 'M&A-Suchmandat', bg: '#fef3c7', color: '#92400e' },
+  strategic: { label: 'Strategischer Käufer', short: 'Strategisch', bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  financial: { label: 'Finanzinvestor', short: 'Finanzinvestor', bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  business_angel: { label: 'Business Angel', short: 'Business Angel', bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  venture_capital: { label: 'Venture Capital', short: 'Venture Capital', bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+  family_office: { label: 'Family Office', short: 'Family Office', bg: 'var(--f-weich)', color: 'var(--f-leise)' },
+  successor: { label: 'Nachfolger (MBO/MBI)', short: 'Nachfolger', bg: 'var(--f-rot-hell)', color: 'var(--f-rot)' },
+  private: { label: 'Privatperson', short: 'Privat', bg: 'var(--f-gut-hell)', color: 'var(--f-gut)' },
+  advisor_mandate: { label: 'M&A-Berater mit Suchmandat', short: 'M&A-Suchmandat', bg: 'var(--f-warn-hell)', color: 'var(--f-warn)' },
 };
 
 const Badge = ({ map, value }) => {
-  const s = map[value] || map.unknown || { label: value, bg: '#f1f5f9', color: '#475569' };
+  const s = map[value] || map.unknown || { label: value, bg: 'var(--f-weich)', color: 'var(--f-leise)' };
   return <span style={{ background: s.bg, color: s.color, padding: '0.1rem 0.5rem', borderRadius: 20, fontSize: '0.68rem', fontWeight: 700, whiteSpace: 'nowrap' }}>{s.label}</span>;
 };
 
@@ -203,7 +205,7 @@ export default function Crm() {
   const pageCompanies = paginate(companiesByLetter);
   const totalPagesCompanies = pageCount(companiesByLetter);
 
-  const azBtn = (a) => ({ fontSize: '0.72rem', fontWeight: 700, padding: '0.2rem 0.45rem', borderRadius: 6, cursor: 'pointer', border: `1px solid ${a ? C.navy : C.border}`, background: a ? C.navy : '#fff', color: a ? '#fff' : C.muted });
+  const azBtn = (a) => ({ fontSize: '0.72rem', fontWeight: 700, padding: '0.2rem 0.45rem', borderRadius: 6, cursor: 'pointer', border: `1px solid ${a ? C.navy : C.border}`, background: a ? C.navy : 'var(--f-papier)', color: a ? 'var(--f-papier)' : C.muted });
   const AZBar = () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, marginBottom: '0.6rem', alignItems: 'center' }}>
       <button onClick={() => setLetter('')} style={azBtn(!letter)}>Alle</button>
@@ -217,15 +219,15 @@ export default function Crm() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span>Pro Seite:</span>
         {[10, 25, 50, 'all'].map(n => (
-          <button key={n} onClick={() => setPageSize(n)} style={{ fontWeight: 700, padding: '0.2rem 0.55rem', borderRadius: 6, cursor: 'pointer', border: `1px solid ${pageSize === n ? C.navy : C.border}`, background: pageSize === n ? C.navy : '#fff', color: pageSize === n ? '#fff' : C.muted }}>{n === 'all' ? 'Alle' : n}</button>
+          <button key={n} onClick={() => setPageSize(n)} style={{ fontWeight: 700, padding: '0.2rem 0.55rem', borderRadius: 6, cursor: 'pointer', border: `1px solid ${pageSize === n ? C.navy : C.border}`, background: pageSize === n ? C.navy : 'var(--f-papier)', color: pageSize === n ? 'var(--f-papier)' : C.muted }}>{n === 'all' ? 'Alle' : n}</button>
         ))}
         <span style={{ marginLeft: 8 }}>{count} {word}{letter ? ` mit „${letter}"` : ''}</span>
       </div>
       {pageSize !== 'all' && total > 1 && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} style={{ padding: '0.25rem 0.7rem', borderRadius: 6, border: `1px solid ${C.border}`, background: '#fff', cursor: page <= 1 ? 'default' : 'pointer', color: page <= 1 ? '#cbd5e1' : C.navy, fontWeight: 700 }}>Zurück</button>
+          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} style={{ padding: '0.25rem 0.7rem', borderRadius: 6, border: `1px solid ${C.border}`, background: 'var(--f-papier)', cursor: page <= 1 ? 'default' : 'pointer', color: page <= 1 ? 'var(--f-linie-stark)' : C.navy, fontWeight: 700 }}>Zurück</button>
           <span>Seite {page} / {total}</span>
-          <button onClick={() => setPage(p => Math.min(total, p + 1))} disabled={page >= total} style={{ padding: '0.25rem 0.7rem', borderRadius: 6, border: `1px solid ${C.border}`, background: '#fff', cursor: page >= total ? 'default' : 'pointer', color: page >= total ? '#cbd5e1' : C.navy, fontWeight: 700 }}>Weiter</button>
+          <button onClick={() => setPage(p => Math.min(total, p + 1))} disabled={page >= total} style={{ padding: '0.25rem 0.7rem', borderRadius: 6, border: `1px solid ${C.border}`, background: 'var(--f-papier)', cursor: page >= total ? 'default' : 'pointer', color: page >= total ? 'var(--f-linie-stark)' : C.navy, fontWeight: 700 }}>Weiter</button>
         </div>
       )}
     </div>
@@ -359,14 +361,14 @@ export default function Crm() {
   }
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '2.5rem 1.5rem', background: C.bg, minHeight: '100vh' }}>
+    <div className="flaeche" style={{ padding: '2.5rem 1.5rem', minHeight: '100vh' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
         <div>
           <h1 style={{ fontSize: '1.7rem', fontWeight: 700, color: C.text, margin: 0 }}>CRM</h1>
           <p style={{ color: C.muted, fontSize: '0.875rem', margin: 0 }}>Unternehmen, Kontakte & Beziehungen</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button onClick={() => setInviteOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: '#166534', color: '#fff', border: 'none', borderRadius: 8, padding: '0.55rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+          <button onClick={() => setInviteOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.55rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
             <Mail size={14} /> Kontakte einladen
           </button>
           <button onClick={openRecon} title="CRM-Kontakte mit den registrierten Nutzern abgleichen" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: C.card, color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
@@ -381,7 +383,7 @@ export default function Crm() {
           <button onClick={openNewsletter} title="Rundmail über alle aktuellen Mandate an eingewilligte oder alle Kontakte" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: C.card, color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
             <Mail size={14} /> Newsletter
           </button>
-          <button onClick={() => setImportListOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.55rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+          <button onClick={() => setImportListOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.55rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
             <Upload size={14} /> Liste importieren (Excel)
           </button>
           <button onClick={() => setImportOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: C.card, color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 0.9rem', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer' }}>
@@ -396,7 +398,7 @@ export default function Crm() {
             <Download size={14} /> Export
           </button>
           {tab !== 'funnel' && tab !== 'nachfolge' && (
-            <button onClick={() => (tab === 'companies' ? setEditCompany({}) : setEditContact({}))} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+            <button onClick={() => (tab === 'companies' ? setEditCompany({}) : setEditContact({}))} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
               <Plus size={14} /> {tab === 'companies' ? 'Unternehmen' : 'Kontakt'}
             </button>
           )}
@@ -404,7 +406,7 @@ export default function Crm() {
       </div>
 
       {msg && (
-        <div style={{ background: msg.startsWith('Fehler') ? '#fee2e2' : '#d1fae5', color: msg.startsWith('Fehler') ? '#991b1b' : '#065f46', borderRadius: 8, padding: '0.7rem 1rem', fontSize: '0.85rem', marginBottom: '1rem' }}>{msg}</div>
+        <div style={{ background: msg.startsWith('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', color: msg.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)', borderRadius: 8, padding: '0.7rem 1rem', fontSize: '0.85rem', marginBottom: '1rem' }}>{msg}</div>
       )}
 
       {/* Kennzahlen */}
@@ -413,9 +415,9 @@ export default function Crm() {
           {[
             ['Unternehmen', stats.companies, C.navy, () => { setTab('companies'); setDetail(null); }, tab === 'companies'],
             ['Kontakte', stats.contacts, C.accent, () => { setTab('contacts'); setSpecial(''); setBuyerType(''); setLetter(''); }, tab === 'contacts' && !special],
-            ['Entscheider', stats.decision_makers, '#8b5cf6', () => { setTab('contacts'); setSpecial('decision'); setBuyerType(''); setLetter(''); }, tab === 'contacts' && special === 'decision'],
-            ['Einwilligung', stats.opt_in, '#10b981', () => { setTab('contacts'); setSpecial('opt_in'); setBuyerType(''); setLetter(''); }, tab === 'contacts' && special === 'opt_in'],
-            ['Nicht kontaktieren', stats.blocked, '#ef4444', () => { setTab('contacts'); setSpecial('blocked'); setBuyerType(''); setLetter(''); }, tab === 'contacts' && special === 'blocked'],
+            ['Entscheider', stats.decision_makers, 'var(--f-primaer)', () => { setTab('contacts'); setSpecial('decision'); setBuyerType(''); setLetter(''); }, tab === 'contacts' && special === 'decision'],
+            ['Einwilligung', stats.opt_in, 'var(--f-gut)', () => { setTab('contacts'); setSpecial('opt_in'); setBuyerType(''); setLetter(''); }, tab === 'contacts' && special === 'opt_in'],
+            ['Nicht kontaktieren', stats.blocked, 'var(--f-rot)', () => { setTab('contacts'); setSpecial('blocked'); setBuyerType(''); setLetter(''); }, tab === 'contacts' && special === 'blocked'],
           ].map(([label, val, color, onClick, active]) => (
             <button key={label} onClick={onClick} title={`${label} anzeigen`} style={{
               textAlign: 'left', background: active ? `${color}0F` : C.card,
@@ -489,14 +491,14 @@ export default function Crm() {
 
       {/* CRM IV: Offene Selbstpflege-Änderungen zur Freigabe */}
       {tab === 'contacts' && changes.length > 0 && (
-        <div style={{ background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 10, padding: '1rem', marginBottom: '1rem' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#92400e', letterSpacing: '0.05em', marginBottom: '0.6rem' }}>
+        <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 10, padding: '1rem', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--f-warn)', letterSpacing: '0.05em', marginBottom: '0.6rem' }}>
             {changes.length} SELBSTPFLEGE-ÄNDERUNG(EN) WARTEN AUF FREIGABE
           </div>
           {changes.map(ch => {
             const diffs = Object.keys(ch.after || {}).filter(k => JSON.stringify(ch.after[k]) !== JSON.stringify((ch.before || {})[k]));
             return (
-              <div key={ch.id} style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.7rem 0.85rem', marginBottom: '0.4rem' }}>
+              <div key={ch.id} style={{ background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.7rem 0.85rem', marginBottom: '0.4rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.6rem', flexWrap: 'wrap' }}>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ fontWeight: 700, fontSize: '0.85rem', color: C.navy }}>
@@ -505,14 +507,14 @@ export default function Crm() {
                     {diffs.map(k => (
                       <div key={k} style={{ fontSize: '0.74rem', color: C.text, marginTop: 2 }}>
                         <strong>{k}:</strong>{' '}
-                        <span style={{ color: '#991b1b', textDecoration: 'line-through' }}>{JSON.stringify((ch.before || {})[k]) || 'k. A.'}</span>{' → '}
-                        <span style={{ color: '#065f46', fontWeight: 700 }}>{JSON.stringify(ch.after[k])}</span>
+                        <span style={{ color: 'var(--f-rot)', textDecoration: 'line-through' }}>{JSON.stringify((ch.before || {})[k]) || 'k. A.'}</span>{' → '}
+                        <span style={{ color: 'var(--f-gut)', fontWeight: 700 }}>{JSON.stringify(ch.after[k])}</span>
                       </div>
                     ))}
                   </div>
                   <div style={{ display: 'flex', gap: '0.35rem' }}>
-                    <button onClick={() => decideChange(ch.id, 'approve')} style={{ background: '#d1fae5', color: '#065f46', border: 'none', borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>Übernehmen</button>
-                    <button onClick={() => decideChange(ch.id, 'reject')} style={{ background: '#fee2e2', color: '#991b1b', border: 'none', borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>Ablehnen</button>
+                    <button onClick={() => decideChange(ch.id, 'approve')} style={{ background: 'var(--f-gut-hell)', color: 'var(--f-gut)', border: 'none', borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>Übernehmen</button>
+                    <button onClick={() => decideChange(ch.id, 'reject')} style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', border: 'none', borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>Ablehnen</button>
                   </div>
                 </div>
               </div>
@@ -525,9 +527,9 @@ export default function Crm() {
       {tab === 'contacts' && (
         <>
         {activeSpecial && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: '0.6rem', background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: 20, padding: '0.3rem 0.7rem', fontSize: '0.78rem', color: '#3730a3', fontWeight: 600 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: '0.6rem', background: 'var(--f-weich)', border: '1px solid var(--f-linie-stark)', borderRadius: 20, padding: '0.3rem 0.7rem', fontSize: '0.78rem', color: 'var(--f-primaer)', fontWeight: 600 }}>
             Filter: {SPECIAL_LABEL[activeSpecial]} ({contactsFiltered.length})
-            <button onClick={() => { setSpecial(''); if (qSpecial) setQ(''); }} title="Filter entfernen" style={{ background: 'none', border: 'none', color: '#3730a3', cursor: 'pointer', fontWeight: 800, fontSize: '0.9rem', lineHeight: 1 }}>×</button>
+            <button onClick={() => { setSpecial(''); if (qSpecial) setQ(''); }} title="Filter entfernen" style={{ background: 'none', border: 'none', color: 'var(--f-primaer)', cursor: 'pointer', fontWeight: 800, fontSize: '0.9rem', lineHeight: 1 }}>×</button>
           </div>
         )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '0.5rem', flexWrap: 'wrap' }}>
@@ -555,7 +557,7 @@ export default function Crm() {
                 <tr key={k.id} onClick={() => setDrawerContact(k.id)} style={{ borderTop: `1px solid ${C.border}`, cursor: 'pointer' }}>
                   <td style={{ padding: '0.7rem 1rem' }}>
                     <div style={{ fontWeight: 700, color: C.navy, display: 'flex', alignItems: 'center', gap: 5 }}>
-                      {k.is_decision_maker === 1 && <Star size={12} color="#f59e0b" fill="#f59e0b" />}
+                      {k.is_decision_maker === 1 && <Star size={12} color="var(--f-warn)" fill="var(--f-warn)" />}
                       {[k.title, k.first_name, k.last_name].filter(Boolean).join(' ')}
                     </div>
                     {k.responsibility && <div style={{ fontSize: '0.72rem', color: C.muted }}>{k.responsibility}</div>}
@@ -566,9 +568,9 @@ export default function Crm() {
                       k.linkedin_url ? (
                         <a href={/^https?:\/\//.test(k.linkedin_url) ? k.linkedin_url : `https://${k.linkedin_url}`} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
                           title="Aus dem Phalanx-Netzwerk · LinkedIn-Profil öffnen"
-                          style={{ display: 'inline-block', marginTop: 3, marginLeft: 4, background: '#eef2ff', color: '#3730a3', padding: '0.05rem 0.45rem', borderRadius: 20, fontSize: '0.66rem', fontWeight: 700, textDecoration: 'none' }}>Phalanx-Netzwerk</a>
+                          style={{ display: 'inline-block', marginTop: 3, marginLeft: 4, background: 'var(--f-weich)', color: 'var(--f-primaer)', padding: '0.05rem 0.45rem', borderRadius: 20, fontSize: '0.66rem', fontWeight: 700, textDecoration: 'none' }}>Phalanx-Netzwerk</a>
                       ) : (
-                        <span title="Aus dem Phalanx-Netzwerk" style={{ display: 'inline-block', marginTop: 3, marginLeft: 4, background: '#eef2ff', color: '#3730a3', padding: '0.05rem 0.45rem', borderRadius: 20, fontSize: '0.66rem', fontWeight: 700 }}>Phalanx-Netzwerk</span>
+                        <span title="Aus dem Phalanx-Netzwerk" style={{ display: 'inline-block', marginTop: 3, marginLeft: 4, background: 'var(--f-weich)', color: 'var(--f-primaer)', padding: '0.05rem 0.45rem', borderRadius: 20, fontSize: '0.66rem', fontWeight: 700 }}>Phalanx-Netzwerk</span>
                       )
                     )}
                   </td>
@@ -599,20 +601,20 @@ export default function Crm() {
                       <button
                         onClick={(e) => { e.stopPropagation(); setAssign(k); }}
                         title="Diesem Kontakt ein Mandat zuordnen (Rolle & Funnel-Stufe)"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#EEF4FB', color: C.accent, border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.28rem 0.55rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'var(--f-weich)', color: C.accent, border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.28rem 0.55rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                         <KanbanSquare size={12} /> Zuordnen
                       </button>
                       {/* CRM IV: Kontakt seine Daten selbst pflegen lassen */}
                       <button
                         onClick={(e) => { e.stopPropagation(); sendProfileLink(k); }}
                         title="Selbstpflege-Link senden: der Kontakt prüft und aktualisiert seine Daten selbst"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#ECFDF5', color: '#065f46', border: '1px solid #a7f3d0', borderRadius: 6, padding: '0.28rem 0.55rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'var(--f-gut-hell)', color: 'var(--f-gut)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.28rem 0.55rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                         <Send size={12} /> Pflege-Link
                       </button>
                       <button
                         onClick={(e) => { e.stopPropagation(); openLinkedin(k); }}
                         title={k.linkedin_url ? 'LinkedIn-Profil ansehen' : 'Auf LinkedIn suchen und Profil hinterlegen'}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: k.linkedin_url ? '#E8F1FB' : '#F1F5F9', color: '#0a66c2', border: `1px solid ${k.linkedin_url ? '#a9cbec' : C.border}`, borderRadius: 6, padding: '0.28rem 0.55rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: k.linkedin_url ? 'var(--f-weich)' : 'var(--f-weich)', color: 'var(--f-primaer)', border: `1px solid ${k.linkedin_url ? 'var(--f-linie-stark)' : C.border}`, borderRadius: 6, padding: '0.28rem 0.55rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                         <Linkedin size={12} /> {k.linkedin_url ? 'LinkedIn' : 'Suchen'}
                       </button>
                     </div>
@@ -631,28 +633,28 @@ export default function Crm() {
             jemanden und fand nichts. Jetzt steht er hier, mit einem Knopf.
             Angelegt wird nur auf Klick, niemand landet ungefragt im CRM. */}
         {kontenOhneKontakt.length > 0 && (
-          <div style={{ marginTop: '1rem', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '0.9rem 1.1rem' }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#92400e', marginBottom: '0.2rem' }}>
+          <div style={{ marginTop: '1rem', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 10, padding: '0.9rem 1.1rem' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--f-warn)', marginBottom: '0.2rem' }}>
               {kontenOhneKontakt.length === 1
                 ? 'Ein Nutzerkonto ohne Kontakt im CRM'
                 : `${kontenOhneKontakt.length} Nutzerkonten ohne Kontakt im CRM`}
             </div>
-            <div style={{ fontSize: '0.76rem', color: '#7c5e10', marginBottom: '0.7rem', lineHeight: 1.55 }}>
+            <div style={{ fontSize: '0.76rem', color: 'var(--f-warn)', marginBottom: '0.7rem', lineHeight: 1.55 }}>
               Diese Personen haben sich selbst auf der Plattform registriert. Sie erscheinen erst im CRM, wenn Sie sie übernehmen.
             </div>
             {kontenOhneKontakt.slice(0, 10).map(u => (
-              <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.4rem 0', borderTop: '1px solid #FDE68A', flexWrap: 'wrap' }}>
+              <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.4rem 0', borderTop: '1px solid var(--f-linie-stark)', flexWrap: 'wrap' }}>
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.85rem' }}>{[u.first_name, u.last_name].filter(Boolean).join(' ') || u.email}</div>
                   <div style={{ fontSize: '0.74rem', color: C.muted }}>{[u.email, u.company].filter(Boolean).join(' · ')}</div>
                 </div>
-                <button onClick={() => uebernehmen(u)} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 7, padding: '0.4rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+                <button onClick={() => uebernehmen(u)} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.4rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
                   Als Kontakt übernehmen
                 </button>
               </div>
             ))}
             {kontenOhneKontakt.length > 10 && (
-              <div style={{ fontSize: '0.74rem', color: '#7c5e10', marginTop: '0.5rem' }}>
+              <div style={{ fontSize: '0.74rem', color: 'var(--f-warn)', marginTop: '0.5rem' }}>
                 … und {kontenOhneKontakt.length - 10} weitere. Suchen Sie nach Name oder Adresse, um sie einzeln zu finden.
               </div>
             )}
@@ -667,7 +669,7 @@ export default function Crm() {
       {tab === 'nachfolge' && <SuccessionFunnel />}
       {invOffen && (
         <div onClick={() => setInvOffen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', zIndex: 70, padding: '2rem 1rem', overflowY: 'auto' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.5rem', width: 'min(820px, 100%)' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.5rem', width: 'min(820px, 100%)' }}>
             <h3 style={{ margin: '0 0 0.3rem', color: C.navy }}>Anschreiben einlesen</h3>
             <p style={{ margin: '0 0 1rem', fontSize: '0.84rem', color: C.muted, lineHeight: 1.55 }}>
               Fügen Sie die Vorstellungsmail ein. Es wird zuerst nur gelesen und angezeigt, was erkannt wurde,
@@ -678,18 +680,18 @@ export default function Crm() {
               style={{ width: '100%', padding: '0.6rem 0.8rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.82rem', fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical' }} />
             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.7rem' }}>
               <button onClick={invLesen} disabled={invLaeuft || invText.trim().length < 40}
-                style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.5rem 1rem', fontSize: '0.83rem', fontWeight: 700, cursor: 'pointer' }}>
+                style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.5rem 1rem', fontSize: '0.83rem', fontWeight: 700, cursor: 'pointer' }}>
                 {invLaeuft ? 'Einen Moment…' : 'Lesen'}
               </button>
               <button onClick={() => setInvOffen(false)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: '0.83rem' }}>Schließen</button>
             </div>
 
-            {invMeldung && <div style={{ marginTop: '0.8rem', fontSize: '0.83rem', color: invMeldung.startsWith('Fehler') ? '#991b1b' : '#065f46' }}>{invMeldung}</div>}
+            {invMeldung && <div style={{ marginTop: '0.8rem', fontSize: '0.83rem', color: invMeldung.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{invMeldung}</div>}
 
             {invGelesen && (
               <div style={{ marginTop: '1.2rem', borderTop: `1px solid ${C.border}`, paddingTop: '1rem' }}>
                 {invGelesen.offen.length > 0 && (
-                  <div style={{ background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.8rem', color: '#78350f', marginBottom: '0.8rem' }}>
+                  <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.8rem', color: 'var(--f-warn)', marginBottom: '0.8rem' }}>
                     <strong>Nicht erkannt, bitte selbst ergänzen:</strong>
                     <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.1rem' }}>
                       {invGelesen.offen.map((o, i) => <li key={i}>{o}</li>)}
@@ -723,7 +725,7 @@ export default function Crm() {
                 </table>
 
                 {invGelesen.felder.verteiler && invGelesen.felder.verteiler.adresse && (
-                  <div style={{ marginTop: '0.9rem', background: '#ecfdf5', border: '1px solid #6ee7b7', borderRadius: 8, padding: '0.7rem 0.85rem', fontSize: '0.82rem', color: '#065f46', lineHeight: 1.55 }}>
+                  <div style={{ marginTop: '0.9rem', background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.7rem 0.85rem', fontSize: '0.82rem', color: 'var(--f-gut)', lineHeight: 1.55 }}>
                     <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', cursor: 'pointer' }}>
                       <input type="checkbox" checked={invVerteiler} onChange={(e) => setInvVerteiler(e.target.checked)} style={{ marginTop: 3 }} />
                       <span>
@@ -737,7 +739,7 @@ export default function Crm() {
                 )}
 
                 {(invGelesen.dubletten.firmen.length > 0 || invGelesen.dubletten.kontakte.length > 0) && (
-                  <div style={{ marginTop: '0.9rem', background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 8, padding: '0.7rem 0.85rem', fontSize: '0.82rem', color: '#991b1b', lineHeight: 1.55 }}>
+                  <div style={{ marginTop: '0.9rem', background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.7rem 0.85rem', fontSize: '0.82rem', color: 'var(--f-rot)', lineHeight: 1.55 }}>
                     <strong>Mögliche Dubletten.</strong> Zusammengeführt wird nichts, das entscheiden Sie.
                     <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.1rem' }}>
                       {invGelesen.dubletten.firmen.map((d) => <li key={'f' + d.id}>Unternehmen #{d.id}: {d.name}{d.city ? `, ${d.city}` : ''}</li>)}
@@ -747,7 +749,7 @@ export default function Crm() {
                 )}
 
                 <button onClick={invUebernehmen} disabled={invLaeuft}
-                  style={{ marginTop: '1rem', background: '#065f46', color: '#fff', border: 'none', borderRadius: 8, padding: '0.55rem 1.1rem', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer' }}>
+                  style={{ marginTop: '1rem', background: 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.55rem 1.1rem', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer' }}>
                   {invLaeuft ? 'Einen Moment…' : 'So übernehmen'}
                 </button>
               </div>
@@ -782,7 +784,7 @@ export default function Crm() {
       {/* Geteilter Posteingang: Konversationen über alle Kontakte */}
       {nlOpen && (
         <div onClick={() => setNlOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '1rem' }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.5rem', maxWidth: 640, width: '100%', maxHeight: '88vh', overflowY: 'auto' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.5rem', maxWidth: 640, width: '100%', maxHeight: '88vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
               <strong style={{ color: C.navy, fontSize: '1.05rem' }}>Newsletter über aktuelle Mandate</strong>
               <button onClick={() => setNlOpen(false)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer' }}><X size={18} /></button>
@@ -794,7 +796,7 @@ export default function Crm() {
                 ['consented', 'Eingewilligte Kontakte', 'Hinweis auf die aktuellen Mandate, Button führt in den Marktplatz.'],
                 ['reconsent', 'Alle Kontakte: Zugang bestätigen', 'Bitte um (erneute) Einwilligung mit persönlichem Registrierungslink (DSGVO-Double-Opt-in).'],
               ].map(([val, title, desc]) => (
-                <label key={val} onClick={() => { setNlAudience(val); loadNlPreview(val, nlSince, nlFocus); }} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '0.7rem 0.9rem', border: `1px solid ${nlAudience === val ? C.accent : C.border}`, background: nlAudience === val ? '#f8fbff' : '#fff', borderRadius: 10, cursor: 'pointer' }}>
+                <label key={val} onClick={() => { setNlAudience(val); loadNlPreview(val, nlSince, nlFocus); }} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '0.7rem 0.9rem', border: `1px solid ${nlAudience === val ? C.accent : C.border}`, background: nlAudience === val ? 'var(--f-weich)' : 'var(--f-papier)', borderRadius: 10, cursor: 'pointer' }}>
                   <input type="radio" checked={nlAudience === val} readOnly style={{ marginTop: 3 }} />
                   <div>
                     <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.88rem' }}>{title}</div>
@@ -804,13 +806,13 @@ export default function Crm() {
               ))}
             </div>
 
-            <label onClick={() => { const nv = nlSince ? 0 : 42; setNlSince(nv); loadNlPreview(nlAudience, nv, nlFocus); }} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '0.6rem 0.9rem', marginBottom: '0.6rem', border: `1px solid ${nlSince ? C.accent : C.border}`, background: nlSince ? '#f8fbff' : '#fff', borderRadius: 10, cursor: 'pointer' }}>
+            <label onClick={() => { const nv = nlSince ? 0 : 42; setNlSince(nv); loadNlPreview(nlAudience, nv, nlFocus); }} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '0.6rem 0.9rem', marginBottom: '0.6rem', border: `1px solid ${nlSince ? C.accent : C.border}`, background: nlSince ? 'var(--f-weich)' : 'var(--f-papier)', borderRadius: 10, cursor: 'pointer' }}>
               <input type="checkbox" checked={!!nlSince} readOnly />
               <span style={{ fontSize: '0.82rem', color: C.navy, fontWeight: 700 }}>Nur neue Kontakte der letzten 6 Wochen</span>
               <span style={{ fontSize: '0.76rem', color: C.muted }}>(für ein Re-Invite frischer Leads)</span>
             </label>
 
-            <label onClick={() => { const nv = !nlFocus; setNlFocus(nv); loadNlPreview(nlAudience, nlSince, nv); }} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '0.6rem 0.9rem', marginBottom: '0.9rem', border: `1px solid ${nlFocus ? C.accent : C.border}`, background: nlFocus ? '#f8fbff' : '#fff', borderRadius: 10, cursor: 'pointer' }}>
+            <label onClick={() => { const nv = !nlFocus; setNlFocus(nv); loadNlPreview(nlAudience, nlSince, nv); }} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '0.6rem 0.9rem', marginBottom: '0.9rem', border: `1px solid ${nlFocus ? C.accent : C.border}`, background: nlFocus ? 'var(--f-weich)' : 'var(--f-papier)', borderRadius: 10, cursor: 'pointer' }}>
               <input type="checkbox" checked={nlFocus} readOnly />
               <span style={{ fontSize: '0.82rem', color: C.navy, fontWeight: 700 }}>Cavendish im Fokus</span>
               <span style={{ fontSize: '0.76rem', color: C.muted }}>(Cavendish als Aufmacher, FARADAY und CUDD anteasern)</span>
@@ -824,13 +826,13 @@ export default function Crm() {
                   <span style={{ fontSize: '0.82rem', color: C.muted }}>{nlPreview.mandates} Mandate</span>
                 </div>
                 <div style={{ fontSize: '0.82rem', color: C.navy, marginBottom: '0.4rem' }}><strong>Betreff:</strong> {nlPreview.subject}</div>
-                <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.9rem', maxHeight: '34vh', overflowY: 'auto', background: '#fff' }} dangerouslySetInnerHTML={{ __html: nlPreview.previewHtml }} />
+                <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.9rem', maxHeight: '34vh', overflowY: 'auto', background: 'var(--f-papier)' }} dangerouslySetInnerHTML={{ __html: nlPreview.previewHtml }} />
               </div>
             )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '1rem' }}>
-              <button onClick={() => setNlOpen(false)} style={{ background: '#fff', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer' }}>Abbrechen</button>
-              <button onClick={sendNewsletter} disabled={nlBusy || !nlPreview || !nlPreview.send} style={{ background: (nlBusy || !nlPreview || !nlPreview.send) ? '#9ca3af' : '#166534', color: '#fff', border: 'none', borderRadius: 8, padding: '0.55rem 1.1rem', fontSize: '0.85rem', fontWeight: 700, cursor: (nlBusy || !nlPreview || !nlPreview.send) ? 'default' : 'pointer' }}>{nlBusy ? 'Bitte warten…' : `An ${nlPreview ? nlPreview.send : 0} senden`}</button>
+              <button onClick={() => setNlOpen(false)} style={{ background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer' }}>Abbrechen</button>
+              <button onClick={sendNewsletter} disabled={nlBusy || !nlPreview || !nlPreview.send} style={{ background: (nlBusy || !nlPreview || !nlPreview.send) ? 'var(--f-leiser)' : 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.55rem 1.1rem', fontSize: '0.85rem', fontWeight: 700, cursor: (nlBusy || !nlPreview || !nlPreview.send) ? 'default' : 'pointer' }}>{nlBusy ? 'Bitte warten…' : `An ${nlPreview ? nlPreview.send : 0} senden`}</button>
             </div>
           </div>
         </div>
@@ -838,28 +840,28 @@ export default function Crm() {
 
       {inboxOpen && (
         <div onClick={() => setInboxOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '1rem' }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.5rem', maxWidth: 700, width: '100%', maxHeight: '85vh', overflowY: 'auto' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.5rem', maxWidth: 700, width: '100%', maxHeight: '85vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
               <strong style={{ color: C.navy, fontSize: '1.05rem' }}>Posteingang</strong>
               <button onClick={() => setInboxOpen(false)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer' }}><X size={18} /></button>
             </div>
             <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '0.9rem' }}>
-              <button onClick={() => openInbox('all')} style={{ background: inboxFilter === 'all' ? C.navy : '#fff', color: inboxFilter === 'all' ? '#fff' : C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.35rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>Alle{inbox ? ` (${inbox.total})` : ''}</button>
-              <button onClick={() => openInbox('open')} style={{ background: inboxFilter === 'open' ? C.navy : '#fff', color: inboxFilter === 'open' ? '#fff' : C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.35rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>Antwort offen{inbox ? ` (${inbox.open})` : ''}</button>
+              <button onClick={() => openInbox('all')} style={{ background: inboxFilter === 'all' ? C.navy : 'var(--f-papier)', color: inboxFilter === 'all' ? 'var(--f-papier)' : C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.35rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>Alle{inbox ? ` (${inbox.total})` : ''}</button>
+              <button onClick={() => openInbox('open')} style={{ background: inboxFilter === 'open' ? C.navy : 'var(--f-papier)', color: inboxFilter === 'open' ? 'var(--f-papier)' : C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.35rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>Antwort offen{inbox ? ` (${inbox.open})` : ''}</button>
             </div>
             {!inbox ? <div style={{ color: C.muted, padding: '1.5rem', textAlign: 'center' }}>Wird geladen…</div> : (
               inbox.conversations.length === 0 ? <div style={{ color: C.muted, padding: '1.5rem', textAlign: 'center' }}>Keine Konversationen.</div> : (
                 <div>
                   {inbox.conversations.map(c => (
                     <div key={c.contact_id} onClick={() => openConversation(c.contact_id)} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '0.6rem 0.5rem', borderBottom: `1px solid ${C.border}`, cursor: 'pointer' }}>
-                      <div style={{ width: 8, height: 8, borderRadius: '50%', marginTop: 6, flexShrink: 0, background: c.needs_reply ? '#ef4444' : '#cbd5e1' }} title={c.needs_reply ? 'Antwort offen' : 'Beantwortet'} />
+                      <div style={{ width: 8, height: 8, borderRadius: '50%', marginTop: 6, flexShrink: 0, background: c.needs_reply ? 'var(--f-rot)' : 'var(--f-linie-stark)' }} title={c.needs_reply ? 'Antwort offen' : 'Beantwortet'} />
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                           <span style={{ fontWeight: 700, color: C.text, fontSize: '0.86rem' }}>{c.name}</span>
                           <span style={{ fontSize: '0.7rem', color: C.muted, whiteSpace: 'nowrap' }}>{c.last_ts ? new Date(c.last_ts).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</span>
                         </div>
                         <div style={{ fontSize: '0.75rem', color: C.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          <span style={{ fontWeight: 700, color: c.last_direction === 'in' ? '#065f46' : C.accent }}>{c.last_direction === 'in' ? 'Eingang' : 'Ausgang'}</span>
+                          <span style={{ fontWeight: 700, color: c.last_direction === 'in' ? 'var(--f-gut)' : C.accent }}>{c.last_direction === 'in' ? 'Eingang' : 'Ausgang'}</span>
                           {c.codename ? ` · ${c.codename}` : ''}{c.last_subject ? ` · ${c.last_subject}` : ''}{c.last_snippet ? ` · ${c.last_snippet}` : ''}
                         </div>
                       </div>
@@ -875,7 +877,7 @@ export default function Crm() {
       {/* Einladungs-Übersicht (Status je Einladung) */}
       {invOpen && (
         <div onClick={() => setInvOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '1rem' }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.5rem', maxWidth: 680, width: '100%', maxHeight: '85vh', overflowY: 'auto' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.5rem', maxWidth: 680, width: '100%', maxHeight: '85vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
               <strong style={{ color: C.navy, fontSize: '1.05rem' }}>Einladungen und Status</strong>
               <button onClick={() => setInvOpen(false)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer' }}><X size={18} /></button>
@@ -886,7 +888,7 @@ export default function Crm() {
                   Eine Einladung erscheint erst im Netzwerk und Funnel, wenn die Person eingewilligt UND ein Konto angelegt hat (Status „Registriert"). Solange steht sie hier unter „Eingeladen" oder „Geöffnet".
                 </div>
                 <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-                  {[['invited', 'Eingeladen', '#64748b'], ['opened', 'Geöffnet', '#0ea5e9'], ['consented', 'Eingewilligt', '#7c3aed'], ['registered', 'Registriert', '#16a34a'], ['declined', 'Abgelehnt', '#ef4444'], ['expired', 'Abgelaufen', '#92400e']].map(([k, l, col]) => (
+                  {[['invited', 'Eingeladen', 'var(--f-leise)'], ['opened', 'Geöffnet', 'var(--f-primaer)'], ['consented', 'Eingewilligt', 'var(--f-primaer)'], ['registered', 'Registriert', 'var(--f-gut)'], ['declined', 'Abgelehnt', 'var(--f-rot)'], ['expired', 'Abgelaufen', 'var(--f-warn)']].map(([k, l, col]) => (
                     <div key={k} style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.4rem 0.7rem', minWidth: 84 }}>
                       <div style={{ fontSize: '1.2rem', fontWeight: 800, color: col }}>{inv.funnel?.[k] || 0}</div>
                       <div style={{ fontSize: '0.68rem', color: C.muted, fontWeight: 600 }}>{l}</div>
@@ -899,7 +901,7 @@ export default function Crm() {
                   </tr></thead>
                   <tbody>
                     {(inv.invitations || []).map(i => {
-                      const map = { invited: ['Eingeladen', '#64748b'], opened: ['Geöffnet', '#0ea5e9'], consented: ['Eingewilligt', '#7c3aed'], registered: ['Registriert', '#16a34a'], declined: ['Abgelehnt', '#ef4444'], expired: ['Abgelaufen', '#92400e'], revoked: ['Zurückgezogen', '#991b1b'] };
+                      const map = { invited: ['Eingeladen', 'var(--f-leise)'], opened: ['Geöffnet', 'var(--f-primaer)'], consented: ['Eingewilligt', 'var(--f-primaer)'], registered: ['Registriert', 'var(--f-gut)'], declined: ['Abgelehnt', 'var(--f-rot)'], expired: ['Abgelaufen', 'var(--f-warn)'], revoked: ['Zurückgezogen', 'var(--f-rot)'] };
                       const [lbl, col] = map[i.status] || [i.status, C.muted];
                       return (
                         <tr key={i.id} style={{ borderTop: `1px solid ${C.border}` }}>
@@ -922,7 +924,7 @@ export default function Crm() {
       {/* Abgleich CRM-Kontakte ↔ registrierte Nutzer */}
       {reconOpen && (
         <div onClick={() => setReconOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '1rem' }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.5rem', maxWidth: 620, width: '100%', maxHeight: '85vh', overflowY: 'auto' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.5rem', maxWidth: 620, width: '100%', maxHeight: '85vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
               <strong style={{ color: C.navy, fontSize: '1.05rem' }}>Kontakte und Nutzer abgleichen</strong>
               <button onClick={() => setReconOpen(false)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer' }}><X size={18} /></button>
@@ -942,20 +944,20 @@ export default function Crm() {
                         <div style={{ fontSize: '0.83rem', fontWeight: 600, color: C.text }}>{[u.first_name, u.last_name].filter(Boolean).join(' ') || u.email}</div>
                         <div style={{ fontSize: '0.72rem', color: C.muted }}>{u.email}{u.company ? ` · ${u.company}` : ''} · {u.role}</div>
                       </div>
-                      <button onClick={() => createFromUser(u.id)} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 7, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Als Kontakt anlegen</button>
+                      <button onClick={() => createFromUser(u.id)} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Als Kontakt anlegen</button>
                     </div>
                   ))}
                 </div>
 
                 {/* Kontakte, die nur verknüpft werden müssen: einzeln einsehbar */}
                 {recon.unlinked_matchable.length > 0 && (
-                  <div style={{ marginBottom: '1.1rem', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 8, padding: '0.7rem 0.9rem' }}>
+                  <div style={{ marginBottom: '1.1rem', background: 'var(--f-weich)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.7rem 0.9rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: '0.5rem' }}>
-                      <div style={{ fontSize: '0.82rem', color: '#1e40af' }}><strong>{recon.unlinked_matchable.length}</strong> Kontakt(e) haben ein Konto, sind aber noch nicht damit verknüpft.</div>
-                      <button onClick={linkAll} disabled={reconBusy} style={{ background: '#1d4ed8', color: '#fff', border: 'none', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>{reconBusy ? 'Verknüpfe…' : 'Alle verknüpfen'}</button>
+                      <div style={{ fontSize: '0.82rem', color: 'var(--f-primaer)' }}><strong>{recon.unlinked_matchable.length}</strong> Kontakt(e) haben ein Konto, sind aber noch nicht damit verknüpft.</div>
+                      <button onClick={linkAll} disabled={reconBusy} style={{ background: 'var(--f-primaer)', color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}>{reconBusy ? 'Verknüpfe…' : 'Alle verknüpfen'}</button>
                     </div>
                     {recon.unlinked_matchable.map(k => (
-                      <div key={k.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '0.4rem 0', borderTop: '1px solid #dbeafe' }}>
+                      <div key={k.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '0.4rem 0', borderTop: '1px solid var(--f-weich)' }}>
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontSize: '0.82rem', fontWeight: 600, color: C.text }}>{[k.first_name, k.last_name].filter(Boolean).join(' ') || k.email}</div>
                           <div style={{ fontSize: '0.71rem', color: C.muted }}>
@@ -963,8 +965,8 @@ export default function Crm() {
                           </div>
                         </div>
                         <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                          <button onClick={() => { setReconOpen(false); setDrawerContact(k.id); }} style={{ background: '#fff', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.32rem 0.6rem', fontSize: '0.73rem', fontWeight: 700, cursor: 'pointer' }}>Öffnen</button>
-                          <button onClick={() => linkOne(k.id)} disabled={k.account_count > 1} title={k.account_count > 1 ? 'Mehrere Konten, bitte im Kontakt manuell zuordnen' : 'Diesen Kontakt mit dem Konto verknüpfen'} style={{ background: k.account_count > 1 ? '#cbd5e1' : '#1d4ed8', color: '#fff', border: 'none', borderRadius: 7, padding: '0.32rem 0.7rem', fontSize: '0.73rem', fontWeight: 700, cursor: k.account_count > 1 ? 'default' : 'pointer' }}>Verknüpfen</button>
+                          <button onClick={() => { setReconOpen(false); setDrawerContact(k.id); }} style={{ background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.32rem 0.6rem', fontSize: '0.73rem', fontWeight: 700, cursor: 'pointer' }}>Öffnen</button>
+                          <button onClick={() => linkOne(k.id)} disabled={k.account_count > 1} title={k.account_count > 1 ? 'Mehrere Konten, bitte im Kontakt manuell zuordnen' : 'Diesen Kontakt mit dem Konto verknüpfen'} style={{ background: k.account_count > 1 ? 'var(--f-linie-stark)' : 'var(--f-primaer)', color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.32rem 0.7rem', fontSize: '0.73rem', fontWeight: 700, cursor: k.account_count > 1 ? 'default' : 'pointer' }}>Verknüpfen</button>
                         </div>
                       </div>
                     ))}
@@ -981,7 +983,7 @@ export default function Crm() {
                         <div style={{ fontSize: '0.83rem', fontWeight: 600, color: C.text }}>{[k.first_name, k.last_name].filter(Boolean).join(' ') || k.email}</div>
                         <div style={{ fontSize: '0.72rem', color: C.muted }}>{k.email}{k.company ? ` · ${k.company}` : ''}</div>
                       </div>
-                      <button onClick={() => { setReconOpen(false); setDrawerContact(k.id); }} style={{ background: '#fff', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Öffnen</button>
+                      <button onClick={() => { setReconOpen(false); setDrawerContact(k.id); }} style={{ background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Öffnen</button>
                     </div>
                   ))}
                 </div>
@@ -994,9 +996,9 @@ export default function Crm() {
       {/* LinkedIn-Profil ansehen / recherchieren */}
       {liContact && (
         <div onClick={() => setLiContact(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400 }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.5rem', maxWidth: 480, width: '92%' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.5rem', maxWidth: 480, width: '92%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '0.3rem' }}>
-              <Linkedin size={20} color="#0a66c2" />
+              <Linkedin size={20} color="var(--f-primaer)" />
               <strong style={{ color: C.navy, fontSize: '1rem' }}>{liName(liContact)}</strong>
             </div>
             <div style={{ fontSize: '0.8rem', color: C.muted, marginBottom: '1rem' }}>{liContact.companies || 'Unternehmen k. A.'}{liContact.email ? ` · ${liContact.email}` : ''}</div>
@@ -1006,7 +1008,7 @@ export default function Crm() {
                 <div style={{ fontSize: '0.75rem', color: C.muted, marginBottom: 4 }}>Hinterlegtes Profil</div>
                 <div style={{ fontSize: '0.82rem', color: C.accent, wordBreak: 'break-all', marginBottom: '0.7rem' }}>{liContact.linkedin_url}</div>
                 <a href={normLi(liContact.linkedin_url)} target="_blank" rel="noopener noreferrer"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#0a66c2', color: '#fff', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.83rem', fontWeight: 700, textDecoration: 'none' }}>
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-primaer)', color: 'var(--f-papier)', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.83rem', fontWeight: 700, textDecoration: 'none' }}>
                   <Linkedin size={14} /> Profil in neuem Tab öffnen
                 </a>
                 <div style={{ fontSize: '0.68rem', color: C.muted, marginTop: '0.6rem' }}>Hinweis: LinkedIn erlaubt keine Einbettung im Fenster, das Profil öffnet daher in einem neuen Tab.</div>
@@ -1019,11 +1021,11 @@ export default function Crm() {
 
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
               <a href={liSearchUrl(liContact)} target="_blank" rel="noopener noreferrer"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#E8F1FB', color: '#0a66c2', border: '1px solid #a9cbec', borderRadius: 8, padding: '0.45rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, textDecoration: 'none' }}>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-weich)', color: 'var(--f-primaer)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.45rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, textDecoration: 'none' }}>
                 <Search size={13} /> Auf LinkedIn suchen
               </a>
               <a href={googleUrl(liContact)} target="_blank" rel="noopener noreferrer"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#F1F5F9', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.45rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, textDecoration: 'none' }}>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-weich)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.45rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, textDecoration: 'none' }}>
                 <Search size={13} /> Google-Suche
               </a>
             </div>
@@ -1033,7 +1035,7 @@ export default function Crm() {
               style={{ ...INPUT, marginBottom: '0.8rem' }} />
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
               <button onClick={() => setLiContact(null)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: '0.83rem' }}>Schließen</button>
-              <button onClick={saveLinkedin} disabled={liBusy} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.5rem 1rem', fontSize: '0.83rem', fontWeight: 700, cursor: 'pointer' }}>{liBusy ? 'Speichere…' : 'Speichern'}</button>
+              <button onClick={saveLinkedin} disabled={liBusy} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.5rem 1rem', fontSize: '0.83rem', fontWeight: 700, cursor: 'pointer' }}>{liBusy ? 'Speichere…' : 'Speichern'}</button>
             </div>
           </div>
         </div>
@@ -1097,7 +1099,7 @@ function AssignDealModal({ contact, projects, stages, onClose, show }) {
 
   return (
     <Modal title={`Mandats-Zuordnung: ${name}`} onClose={onClose}>
-      {err && <div style={{ background: '#fee2e2', color: '#991b1b', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', marginBottom: '0.75rem' }}>{err}</div>}
+      {err && <div style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', marginBottom: '0.75rem' }}>{err}</div>}
 
       {/* Bestehende Zuordnungen */}
       <div style={{ fontSize: '0.72rem', fontWeight: 700, color: C.muted, letterSpacing: '0.06em', marginBottom: '0.5rem' }}>AKTUELLE MANDATE</div>
@@ -1112,7 +1114,7 @@ function AssignDealModal({ contact, projects, stages, onClose, show }) {
               {(PARTY_ROLES.find(r => r[0] === d.party_role) || [, d.party_role])[1]} · {stageLabel(d.funnel_stage)} · {PARTY_STATUS_LABEL[d.party_status] || d.party_status}
             </div>
           </div>
-          <button onClick={() => remove(d.party_id)} style={{ background: '#fee2e2', color: '#991b1b', border: 'none', borderRadius: 6, padding: '0.3rem 0.45rem', cursor: 'pointer' }}>
+          <button onClick={() => remove(d.party_id)} style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', border: 'none', borderRadius: 6, padding: '0.3rem 0.45rem', cursor: 'pointer' }}>
             <Trash2 size={13} />
           </button>
         </div>
@@ -1144,7 +1146,7 @@ function AssignDealModal({ contact, projects, stages, onClose, show }) {
             </select>
           </div>
         </div>
-        <button onClick={add} disabled={busy || !projectId} style={{ marginTop: '0.75rem', width: '100%', background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.65rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}>
+        <button onClick={add} disabled={busy || !projectId} style={{ marginTop: '0.75rem', width: '100%', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.65rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}>
           {busy ? 'Wird zugeordnet…' : 'Zum Mandat hinzufügen'}
         </button>
       </div>
@@ -1276,11 +1278,11 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
             eine Zahl sagt nicht, was zu tun ist. */}
         {vollstaendigkeit && (
           vollstaendigkeit.vollstaendig ? (
-            <div style={{ fontSize: '0.8rem', color: '#166534', background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 8, padding: '0.55rem 0.8rem', margin: '0.75rem 0' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--f-gut)', background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.55rem 0.8rem', margin: '0.75rem 0' }}>
               Stammdaten vollständig.
             </div>
           ) : (
-            <div style={{ fontSize: '0.8rem', color: '#92400E', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 8, padding: '0.55rem 0.8rem', margin: '0.75rem 0' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--f-warn)', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.55rem 0.8rem', margin: '0.75rem 0' }}>
               <strong>Es fehlt noch:</strong> {vollstaendigkeit.labels.join(', ')}
             </div>
           )
@@ -1295,7 +1297,7 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <strong style={{ fontSize: '0.82rem', color: C.navy }}>Vorschläge für fehlende Angaben</strong>
             <button onClick={ladeVorschlaege} disabled={vorschlagLaeuft}
-              style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, color: C.navy, cursor: vorschlagLaeuft ? 'default' : 'pointer' }}>
+              style={{ background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, color: C.navy, cursor: vorschlagLaeuft ? 'default' : 'pointer' }}>
               {vorschlagLaeuft ? 'Wird gefragt…' : 'Vorschläge holen'}
             </button>
           </div>
@@ -1306,7 +1308,7 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
             </div>
           )}
           {vorschlaege && !vorschlaege.dienst_eingerichtet && (
-            <div style={{ fontSize: '0.76rem', color: '#92400E', marginTop: 5, lineHeight: 1.5 }}>
+            <div style={{ fontSize: '0.76rem', color: 'var(--f-warn)', marginTop: 5, lineHeight: 1.5 }}>
               Es ist kein Dienst eingerichtet. Ohne ihn wird nichts geraten.
             </div>
           )}
@@ -1320,23 +1322,23 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
             </div>
           )}
           {vorschlagLage && (vorschlagLage.verworfen || []).length > 0 && (
-            <div style={{ fontSize: '0.74rem', color: '#92400E', marginTop: 5, lineHeight: 1.5 }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--f-warn)', marginTop: 5, lineHeight: 1.5 }}>
               Verworfen: {vorschlagLage.verworfen.map(v => `${v.feld} „${v.wert}" (${v.grund})`).join('; ')}
             </div>
           )}
           {vorschlaege && (vorschlaege.vorschlaege || []).filter(v => v.stand === 'offen').map(v => (
-            <div key={v.id} style={{ fontSize: '0.78rem', background: '#fff', border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.5rem 0.6rem', marginTop: 6, lineHeight: 1.5 }}>
+            <div key={v.id} style={{ fontSize: '0.78rem', background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.5rem 0.6rem', marginTop: 6, lineHeight: 1.5 }}>
               <strong style={{ color: C.navy }}>{v.feld}</strong>: {v.wert}
               {v.sicherheit != null && <span style={{ color: C.muted }}> · Sicherheit {v.sicherheit}</span>}
               {v.begruendung && <div style={{ color: C.muted, fontSize: '0.74rem' }}>{v.begruendung}</div>}
               <div style={{ color: C.muted, fontSize: '0.72rem' }}>Quelle: {v.quelle}</div>
               <div style={{ display: 'flex', gap: 6, marginTop: 5 }}>
                 <button onClick={() => entscheide(v.id, 'uebernehmen')}
-                  style={{ background: '#065f46', color: '#fff', border: 'none', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                  style={{ background: 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
                   Übernehmen
                 </button>
                 <button onClick={() => entscheide(v.id, 'ablehnen')}
-                  style={{ background: '#fff', color: '#991b1b', border: '1px solid #fca5a5', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                  style={{ background: 'var(--f-papier)', color: 'var(--f-rot)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
                   Verwerfen
                 </button>
               </div>
@@ -1364,7 +1366,7 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
               {label === 'Website' && value ? (
                 <a href={String(value).startsWith('http') ? value : `https://${value}`} target="_blank" rel="noreferrer" style={{ fontSize: '0.8rem', color: C.accent, wordBreak: 'break-all' }}>{value}</a>
               ) : (
-                <div style={{ fontSize: '0.8rem', color: value ? C.text : '#cbd5e1' }}>{value || 'k. A.'}</div>
+                <div style={{ fontSize: '0.8rem', color: value ? C.text : 'var(--f-linie-stark)' }}>{value || 'k. A.'}</div>
               )}
             </div>
           ))}
@@ -1394,7 +1396,7 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
         <div style={{ fontSize: '0.72rem', fontWeight: 700, color: C.muted, letterSpacing: '0.06em', margin: '1.25rem 0 0.5rem' }}>ANSPRECHPARTNER</div>
         {contacts.map(k => (
           <div key={k.link_id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.6rem 0.75rem', border: `1px solid ${C.border}`, borderRadius: 8, marginBottom: '0.35rem' }}>
-            {k.is_decision_maker === 1 && <Star size={13} color="#f59e0b" fill="#f59e0b" />}
+            {k.is_decision_maker === 1 && <Star size={13} color="var(--f-warn)" fill="var(--f-warn)" />}
             {/* Klick → Kontakt direkt aus der Unternehmensansicht pflegen */}
             <div
               onClick={() => onEditContact({ ...k, id: k.id })}
@@ -1406,7 +1408,7 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
               </div>
             </div>
             <Badge map={CONSENT} value={k.consent_status} />
-            <button onClick={() => onEditContact({ ...k, id: k.id })} title="Kontakt bearbeiten" style={{ background: '#EEF4FB', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.25rem 0.5rem', fontSize: '0.7rem', cursor: 'pointer', color: C.accent, fontWeight: 700 }}>✎</button>
+            <button onClick={() => onEditContact({ ...k, id: k.id })} title="Kontakt bearbeiten" style={{ background: 'var(--f-weich)', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.25rem 0.5rem', fontSize: '0.7rem', cursor: 'pointer', color: C.accent, fontWeight: 700 }}>✎</button>
             <button onClick={() => endPosition(k.link_id)} title="Position beenden (Historie)" style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.25rem 0.5rem', fontSize: '0.7rem', cursor: 'pointer', color: C.muted }}>beenden</button>
           </div>
         ))}
@@ -1426,7 +1428,7 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
               ))}
             </select>
             <input value={pos} onChange={e => setPos(e.target.value)} placeholder="Position" style={INPUT} />
-            <button onClick={link} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0 0.9rem', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}>+</button>
+            <button onClick={link} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0 0.9rem', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}>+</button>
           </div>
           <div style={{ fontSize: '0.7rem', color: C.muted, marginTop: 3 }}>
             {addOptions.length} von {contactsAll.length} Kontakten{addQ ? ' passend zur Suche' : ''}
@@ -1435,9 +1437,9 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
         </div>
 
         {/* Dublette zusammenführen */}
-        <div style={{ background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 10, padding: '0.9rem 1rem', marginTop: '1.25rem' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#92400e', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>DUBLETTE ZUSAMMENFÜHREN</div>
-          <p style={{ fontSize: '0.75rem', color: '#92400e', margin: '0 0 0.6rem', lineHeight: 1.5 }}>
+        <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 10, padding: '0.9rem 1rem', marginTop: '1.25rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--f-warn)', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>DUBLETTE ZUSAMMENFÜHREN</div>
+          <p style={{ fontSize: '0.75rem', color: 'var(--f-warn)', margin: '0 0 0.6rem', lineHeight: 1.5 }}>
             Wählen Sie das doppelte Unternehmen: dessen Kontakte, Funnel-Einträge und Angaben wandern
             in <strong>{company.name}</strong>, danach wird es gelöscht.
           </p>
@@ -1449,7 +1451,7 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
               ))}
             </select>
             <button onClick={merge} disabled={!mergeId || merging} style={{
-              background: mergeId ? '#92400e' : '#cbd5e1', color: '#fff', border: 'none', borderRadius: 8,
+              background: mergeId ? 'var(--f-warn)' : 'var(--f-linie-stark)', color: 'var(--f-papier)', border: 'none', borderRadius: 8,
               padding: '0 1rem', fontWeight: 700, fontSize: '0.8rem', cursor: mergeId ? 'pointer' : 'default', whiteSpace: 'nowrap',
             }}>
               {merging ? 'Führe zusammen…' : 'Zusammenführen'}
@@ -1462,7 +1464,7 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <div style={{ fontSize: '0.72rem', fontWeight: 700, color: C.muted, letterSpacing: '0.06em' }}>VERLAUF ÜBER ALLE ANSPRECHPARTNER</div>
             <button onClick={ladeVerlauf} disabled={verlaufLaeuft}
-              style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 7, padding: '0.3rem 0.8rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
+              style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.3rem 0.8rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
               {verlaufLaeuft ? 'Wird geladen…' : (verlauf ? 'Neu laden' : 'Verlauf anzeigen')}
             </button>
           </div>
@@ -1470,12 +1472,12 @@ function CompanyDetail({ data, companies, onClose, onChanged, onMerged, onEdit, 
             <div style={{ marginTop: '0.7rem' }}>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: '0.6rem' }}>
                 <button onClick={() => setNurKontakt('')}
-                  style={{ background: nurKontakt === '' ? C.navy : '#fff', color: nurKontakt === '' ? '#fff' : C.navy, border: `1px solid ${C.border}`, borderRadius: 20, padding: '0.2rem 0.7rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>
+                  style={{ background: nurKontakt === '' ? C.navy : 'var(--f-papier)', color: nurKontakt === '' ? 'var(--f-papier)' : C.navy, border: `1px solid ${C.border}`, borderRadius: 20, padding: '0.2rem 0.7rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>
                   Alle ({verlauf.verlauf.length})
                 </button>
                 {verlauf.kontakte.map((k) => (
                   <button key={k.id} onClick={() => setNurKontakt(String(k.id))}
-                    style={{ background: nurKontakt === String(k.id) ? C.navy : '#fff', color: nurKontakt === String(k.id) ? '#fff' : C.navy, border: `1px solid ${C.border}`, borderRadius: 20, padding: '0.2rem 0.7rem', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}>
+                    style={{ background: nurKontakt === String(k.id) ? C.navy : 'var(--f-papier)', color: nurKontakt === String(k.id) ? 'var(--f-papier)' : C.navy, border: `1px solid ${C.border}`, borderRadius: 20, padding: '0.2rem 0.7rem', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}>
                     {k.name}{k.ehemalig ? ' (ehemalig)' : ''}
                   </button>
                 ))}
@@ -1567,13 +1569,13 @@ function CompanyForm({ company, companies, onClose, onSaved }) {
 
   return (
     <Modal title={isNew ? 'Unternehmen anlegen' : 'Unternehmen bearbeiten'} onClose={onClose}>
-      {err && <div style={{ background: '#fef3c7', border: '1px solid #fcd34d', color: '#92400e', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', marginBottom: '0.75rem' }}>
+      {err && <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', color: 'var(--f-warn)', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', marginBottom: '0.75rem' }}>
         <AlertCircle size={14} style={{ verticalAlign: -2 }} /> {err}
       </div>}
       {dupes.length > 0 && (
         <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.75rem', marginBottom: '0.75rem' }}>
           {dupes.map(d => <div key={d.id} style={{ fontSize: '0.82rem', color: C.text }}>• <strong>{d.name}</strong>{d.city ? ` · ${d.city}` : ''}</div>)}
-          <button onClick={() => save(true)} style={{ marginTop: '0.5rem', background: '#92400e', color: '#fff', border: 'none', borderRadius: 7, padding: '0.4rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+          <button onClick={() => save(true)} style={{ marginTop: '0.5rem', background: 'var(--f-warn)', color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.4rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
             Trotzdem als neues Unternehmen anlegen
           </button>
         </div>
@@ -1600,8 +1602,8 @@ function CompanyForm({ company, companies, onClose, onSaved }) {
               const an = rollen.includes(r);
               return (
                 <button key={r} type="button" onClick={() => rolleUmschalten(r)} style={{
-                  border: `1.5px solid ${an ? C.navy : C.border}`, background: an ? C.navy : '#fff',
-                  color: an ? '#fff' : C.muted, borderRadius: 20, padding: '0.28rem 0.7rem',
+                  border: `1.5px solid ${an ? C.navy : C.border}`, background: an ? C.navy : 'var(--f-papier)',
+                  color: an ? 'var(--f-papier)' : C.muted, borderRadius: 20, padding: '0.28rem 0.7rem',
                   fontSize: '0.76rem', fontWeight: 600, cursor: 'pointer',
                 }}>{r}</button>
               );
@@ -1659,7 +1661,7 @@ function CompanyForm({ company, companies, onClose, onSaved }) {
             [f.plz, f.ort].filter(Boolean).join(' '), (f.land && f.land !== 'DE') ? f.land : null]
             .filter(Boolean).join(', ') || 'Noch keine Anschrift erfasst.'}
           {!f.strasse && f.street && (
-            <span style={{ display: 'block', color: '#92400e', marginTop: 3 }}>
+            <span style={{ display: 'block', color: 'var(--f-warn)', marginTop: 3 }}>
               Im Altbestand steht „{f.street}{f.postal_code ? `, ${f.postal_code}` : ''}{f.city ? ` ${f.city}` : ''}".
               Bitte oben in die getrennten Felder übernehmen; das alte Feld bleibt als Nachweis erhalten.
             </span>
@@ -1675,7 +1677,7 @@ function CompanyForm({ company, companies, onClose, onSaved }) {
         <div style={{ gridColumn: '1 / -1' }}><label style={LABEL}>Notizen</label><textarea value={f.notes || ''} onChange={set('notes')} rows={3} style={{ ...INPUT, resize: 'vertical' }} /></div>
       </div>
 
-      <button onClick={() => save(false)} disabled={busy || !f.name || !f.sektor} style={{ marginTop: '1rem', width: '100%', background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.7rem', fontWeight: 700, fontSize: '0.88rem', cursor: (busy || !f.name || !f.sektor) ? 'default' : 'pointer', opacity: (busy || !f.name || !f.sektor) ? 0.55 : 1 }}>
+      <button onClick={() => save(false)} disabled={busy || !f.name || !f.sektor} style={{ marginTop: '1rem', width: '100%', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.7rem', fontWeight: 700, fontSize: '0.88rem', cursor: (busy || !f.name || !f.sektor) ? 'default' : 'pointer', opacity: (busy || !f.name || !f.sektor) ? 0.55 : 1 }}>
         {busy ? 'Speichert…' : 'Speichern'}
       </button>
     </Modal>
@@ -1723,10 +1725,10 @@ function ContactForm({ contact, companies, projects, onClose, onSaved }) {
 
   return (
     <Modal title={isNew ? 'Kontakt anlegen' : 'Kontakt bearbeiten'} onClose={onClose}>
-      {err && <div style={{ background: '#fee2e2', color: '#991b1b', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', marginBottom: '0.75rem' }}>
+      {err && <div style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', marginBottom: '0.75rem' }}>
         {err}
         {err.includes('existiert bereits') && (
-          <button onClick={() => save(true)} style={{ marginLeft: 8, background: '#991b1b', color: '#fff', border: 'none', borderRadius: 6, padding: '0.25rem 0.6rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>Trotzdem anlegen</button>
+          <button onClick={() => save(true)} style={{ marginLeft: 8, background: 'var(--f-rot)', color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.25rem 0.6rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>Trotzdem anlegen</button>
         )}
       </div>}
 
@@ -1815,17 +1817,17 @@ function ContactForm({ contact, companies, projects, onClose, onSaved }) {
 
         <label style={{ gridColumn: '1 / -1', display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.85rem', color: C.text, cursor: 'pointer' }}>
           <input type="checkbox" checked={!!f.is_decision_maker} onChange={set('is_decision_maker')} />
-          <Star size={13} color="#f59e0b" fill={f.is_decision_maker ? '#f59e0b' : 'none'} /> Entscheider
+          <Star size={13} color="var(--f-warn)" fill={f.is_decision_maker ? 'var(--f-warn)' : 'none'} /> Entscheider
         </label>
         <div style={{ gridColumn: '1 / -1' }}><label style={LABEL}>Notizen</label><textarea value={f.notes || ''} onChange={set('notes')} rows={3} style={{ ...INPUT, resize: 'vertical' }} /></div>
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
-        <button onClick={() => save(false)} disabled={busy || !f.last_name} style={{ flex: 1, background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.7rem', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer' }}>
+        <button onClick={() => save(false)} disabled={busy || !f.last_name} style={{ flex: 1, background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.7rem', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer' }}>
           {busy ? 'Speichert…' : 'Speichern'}
         </button>
         {!isNew && (
-          <button onClick={remove} style={{ background: '#fee2e2', color: '#991b1b', border: 'none', borderRadius: 8, padding: '0.7rem 1rem', fontWeight: 700, cursor: 'pointer' }}><Trash2 size={15} /></button>
+          <button onClick={remove} style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', border: 'none', borderRadius: 8, padding: '0.7rem 1rem', fontWeight: 700, cursor: 'pointer' }}><Trash2 size={15} /></button>
         )}
       </div>
     </Modal>
@@ -1858,7 +1860,7 @@ function ImportModal({ onClose, onDone }) {
         {[['companies', 'Unternehmen'], ['contacts', 'Kontakte']].map(([k, l]) => (
           <button key={k} onClick={() => setKind(k)} style={{
             flex: 1, padding: '0.5rem', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: '0.82rem',
-            border: `1.5px solid ${kind === k ? C.navy : C.border}`, background: kind === k ? C.navy : '#fff', color: kind === k ? '#fff' : C.muted,
+            border: `1.5px solid ${kind === k ? C.navy : C.border}`, background: kind === k ? C.navy : 'var(--f-papier)', color: kind === k ? 'var(--f-papier)' : C.muted,
           }}>{l}</button>
         ))}
       </div>
@@ -1872,8 +1874,8 @@ function ImportModal({ onClose, onDone }) {
       </p>
       <input type="file" accept=".csv,text/csv" onChange={onFile} style={{ marginBottom: '0.5rem', fontSize: '0.8rem' }} />
       <textarea value={csv} onChange={e => setCsv(e.target.value)} rows={8} placeholder="…oder CSV-Inhalt hier einfügen" style={{ ...INPUT, fontFamily: 'monospace', fontSize: '0.75rem', resize: 'vertical' }} />
-      {err && <div style={{ background: '#fee2e2', color: '#991b1b', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.8rem', marginTop: '0.5rem' }}>{err}</div>}
-      <button onClick={run} disabled={busy || !csv.trim()} style={{ marginTop: '0.75rem', width: '100%', background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.7rem', fontWeight: 700, cursor: 'pointer' }}>
+      {err && <div style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', borderRadius: 8, padding: '0.6rem 0.8rem', fontSize: '0.8rem', marginTop: '0.5rem' }}>{err}</div>}
+      <button onClick={run} disabled={busy || !csv.trim()} style={{ marginTop: '0.75rem', width: '100%', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.7rem', fontWeight: 700, cursor: 'pointer' }}>
         {busy ? 'Importiert…' : 'Import starten'}
       </button>
     </Modal>

@@ -16,8 +16,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { api, getToken } from '../api/client';
 import { FileText, Upload, Download } from 'lucide-react';
 
-const C = { navy: '#111820', bg: '#F8FAFC', border: '#E2E8F0', text: '#0F172A', muted: '#64748B' };
-const IN = { width: '100%', padding: '0.4rem 0.55rem', border: `1px solid ${C.border}`, borderRadius: 7, fontSize: '0.8rem', outline: 'none', background: '#fff', boxSizing: 'border-box' };
+const C = { navy: 'var(--f-tinte)', bg: 'var(--f-weich)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
+const IN = { width: '100%', padding: '0.4rem 0.55rem', border: `1px solid ${C.border}`, borderRadius: 7, fontSize: '0.8rem', outline: 'none', background: 'var(--f-papier)', boxSizing: 'border-box' };
 const LBL = { fontSize: '0.66rem', fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.03em' };
 
 const HERKUNFT = [
@@ -96,7 +96,7 @@ export default function NdaHochlegen({ projectId, partyId, contactId, kontakt, f
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <div style={LBL}>Unterschriebener NDA als Datei</div>
         <button onClick={() => (offen ? setOffen(false) : oeffnen())}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
           <Upload size={12} /> {offen ? 'Abbrechen' : 'NDA hochlegen'}
         </button>
       </div>
@@ -109,8 +109,8 @@ export default function NdaHochlegen({ projectId, partyId, contactId, kontakt, f
       )}
 
       {liste.map((d) => (
-        <div key={d.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginTop: 7, padding: '0.5rem 0.6rem', background: '#fff', border: `1px solid ${d.gilt ? '#a7f3d0' : C.border}`, borderRadius: 7 }}>
-          <FileText size={14} style={{ color: d.gilt ? '#065f46' : C.muted, marginTop: 2, flexShrink: 0 }} />
+        <div key={d.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginTop: 7, padding: '0.5rem 0.6rem', background: 'var(--f-papier)', border: `1px solid ${d.gilt ? 'var(--f-linie-stark)' : C.border}`, borderRadius: 7 }}>
+          <FileText size={14} style={{ color: d.gilt ? 'var(--f-gut)' : C.muted, marginTop: 2, flexShrink: 0 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: '0.78rem', fontWeight: 700, color: C.navy, wordBreak: 'break-all' }}>
               {d.dateiname}{!d.gilt && <span style={{ color: C.muted, fontWeight: 500 }}> (ersetzt)</span>}
@@ -181,7 +181,7 @@ export default function NdaHochlegen({ projectId, partyId, contactId, kontakt, f
             nicht gelöscht, sondern als ersetzt gekennzeichnet.
           </div>
           <button onClick={hochlegen} disabled={laeuft}
-            style={{ marginTop: 8, background: laeuft ? C.muted : '#065f46', color: '#fff', border: 'none', borderRadius: 7, padding: '0.45rem 1rem', fontSize: '0.78rem', fontWeight: 700, cursor: laeuft ? 'default' : 'pointer' }}>
+            style={{ marginTop: 8, background: laeuft ? C.muted : 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.45rem 1rem', fontSize: '0.78rem', fontWeight: 700, cursor: laeuft ? 'default' : 'pointer' }}>
             {laeuft ? 'Wird hinterlegt…' : 'Hinterlegen und NDA auf unterschrieben setzen'}
           </button>
         </div>

@@ -4,7 +4,7 @@ import { api } from '../api/client';
 // Reduzierter, nur-lesender Funnel für den Mandanten (Verkäufer). Zeigt je Mandat,
 // wie weit die interessierten Parteien im Prozess sind, aber bewusst OHNE
 // Kontaktdaten und ohne Bezug zu anderen Mandaten. Mehrere Projekte als Reiter.
-const C = { navy: '#174a6a', steel: '#174a6a', lightBg: '#f7f5f0', gray: '#64748B', border: '#C8E4F4', bg: '#F8FAFC', card: '#FFFFFF' };
+const C = { navy: 'var(--f-primaer)', steel: 'var(--f-primaer)', lightBg: 'var(--pxl-papier)', gray: 'var(--f-leise)', border: 'var(--f-linie-stark)', bg: 'var(--f-weich)', card: 'var(--f-papier)' };
 
 export default function SellerFunnel({ projects = [], show }) {
   const active = projects.filter(p => p.status === 'active');
@@ -43,7 +43,7 @@ export default function SellerFunnel({ projects = [], show }) {
           {active.map(p => (
             <button key={p.id} onClick={() => setPid(p.id)} style={{
               padding: '0.4rem 0.9rem', borderRadius: 8, fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer',
-              border: `1px solid ${pid === p.id ? C.navy : C.border}`, background: pid === p.id ? C.navy : '#fff', color: pid === p.id ? '#fff' : C.gray,
+              border: `1px solid ${pid === p.id ? C.navy : C.border}`, background: pid === p.id ? C.navy : 'var(--f-papier)', color: pid === p.id ? 'var(--f-papier)' : C.gray,
             }}>{p.codename}</button>
           ))}
         </div>
@@ -70,7 +70,7 @@ export default function SellerFunnel({ projects = [], show }) {
                   style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.45rem 0.3rem', textAlign: 'center', minWidth: 0 }}>
                   <div style={{ fontSize: '1rem', fontWeight: 800, color: r > 0 ? C.navy : C.gray, lineHeight: 1.2 }}>{r}</div>
                   <div style={{ fontSize: '0.58rem', color: C.gray, fontWeight: 600, lineHeight: 1.25, hyphens: 'auto', overflowWrap: 'anywhere' }}>{s.label}</div>
-                  {conv !== null && <div style={{ fontSize: '0.58rem', color: conv >= 50 ? '#059669' : conv >= 25 ? '#d97706' : '#dc2626', fontWeight: 700 }}>{conv}%</div>}
+                  {conv !== null && <div style={{ fontSize: '0.58rem', color: conv >= 50 ? 'var(--f-gut)' : conv >= 25 ? 'var(--f-warn)' : 'var(--f-rot)', fontWeight: 700 }}>{conv}%</div>}
                 </div>
               );
             })}
@@ -86,11 +86,11 @@ export default function SellerFunnel({ projects = [], show }) {
                     <span style={{ fontSize: '0.72rem', fontWeight: 800, color: C.navy }}>{s.label}</span>
                     <span style={{ fontSize: '0.72rem', color: C.gray }}>{counts[s.key] || 0}</span>
                   </div>
-                  {!cards.length && <div style={{ fontSize: '0.68rem', color: '#cbd5e1', textAlign: 'center', padding: '0.6rem 0' }}>k. A.</div>}
+                  {!cards.length && <div style={{ fontSize: '0.68rem', color: 'var(--f-linie-stark)', textAlign: 'center', padding: '0.6rem 0' }}>k. A.</div>}
                   {cards.map((p, i) => (
                     <div key={i} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.45rem 0.55rem', marginBottom: '0.4rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: p.active ? '#10b981' : '#cbd5e1', flexShrink: 0 }} />
+                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: p.active ? 'var(--f-gut)' : 'var(--f-linie-stark)', flexShrink: 0 }} />
                         <span style={{ fontSize: '0.8rem', fontWeight: 700, color: C.navy }}>{p.name}</span>
                       </div>
                       {p.company && <div style={{ fontSize: '0.68rem', color: C.gray, marginLeft: 13 }}>{p.company}</div>}
