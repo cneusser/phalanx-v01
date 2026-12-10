@@ -55,7 +55,10 @@ async function hole(pfad, dateiname, setFehler, body = null, fehlertext = 'Downl
   } catch (e) { setFehler('Download fehlgeschlagen: ' + e.message); return false; }
 }
 
-export default function SafeDataRoom({ projectId, C, dokId }) {
+// Die Farben kommen seit v0.533 aus arbeitsflaeche.css, nicht mehr als
+// Eigenschaft von aussen. Das Farbobjekt der aufrufenden Seite wird hier
+// deshalb nicht mehr entgegengenommen.
+export default function SafeDataRoom({ projectId, dokId }) {
   const uebersetze = useT();
   const fehlertext = uebersetze('dr.download_fehler', 'Download nicht möglich.');
   const [daten, setDaten] = useState({ items: [], breadcrumb: [] });
@@ -191,165 +194,158 @@ export default function SafeDataRoom({ projectId, C, dokId }) {
 
   const Kopf = ({ feld, children, breite }) => (
     <th onClick={() => setSortierung((s) => ({ feld, auf: s.feld === feld ? !s.auf : true }))}
-      style={{ textAlign: 'left', padding: '0.5rem 0.7rem', fontSize: '0.7rem', fontWeight: 700, color: C.muted,
-        textTransform: 'uppercase', letterSpacing: '0.04em', cursor: 'pointer', userSelect: 'none', width: breite, whiteSpace: 'nowrap' }}>
+      style={{ cursor: 'pointer', userSelect: 'none', width: breite }}>
       {children}
       {sortierung.feld === feld && (sortierung.auf ? <ChevronUp size={11} style={{ marginLeft: 3, verticalAlign: -1 }} /> : <ChevronDown size={11} style={{ marginLeft: 3, verticalAlign: -1 }} />)}
     </th>
   );
 
-  const Knopf = ({ onClick, disabled, ton = 'still', children, titel }) => {
-    const farben = {
-      stark: { background: C.navy, color: '#fff' },
-      gut: { background: '#dcfce7', color: '#166534' },
-      still: { background: '#f1f5f9', color: C.navy },
-    }[ton];
-    return (
-      <button onClick={onClick} disabled={disabled} title={titel}
-        style={{ ...farben, display: 'inline-flex', alignItems: 'center', gap: 5, border: 'none', borderRadius: 7,
-          padding: '0.42rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.55 : 1 }}>
-        {children}
-      </button>
-    );
-  };
+  // Drei Knopfformen statt dreier Farbpaare (v0.533): die Regel aus
+  // arbeitsflaeche.css. „stark" ist die eine Handlung, die eine Ansicht
+  // anbietet, alles andere ist still.
+  const Knopf = ({ onClick, disabled, ton = 'still', children, titel }) => (
+    <button onClick={onClick} disabled={disabled} title={titel}
+      className={`knopf klein${ton === 'stark' ? ' erste' : ''}`}>
+      {children}
+    </button>
+  );
 
   return (
-    <div>
+    <div className="flaeche eingebettet">
       {/* Kopfzeile: Was liegt hier, und wie bekomme ich es? */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.8rem', flexWrap: 'wrap',
-        background: '#F8FAFC', border: `1px solid ${C.border}`, borderRadius: 10, padding: '0.7rem 0.9rem', marginBottom: '0.8rem' }}>
-        <div style={{ fontSize: '0.83rem', color: C.text }}>
-          {daten.gesamt_dateien ? (
-            <>
-              <strong>{daten.gesamt_dateien}</strong> {daten.gesamt_dateien === 1 ? 'Dokument' : 'Dokumente'} für Sie freigegeben
-              {daten.gesamt_groesse ? <span style={{ color: C.muted }}> · {kb(daten.gesamt_groesse)}</span> : null}
-              <div style={{ fontSize: '0.74rem', color: C.muted, marginTop: 2 }}>
-                Sie können alles in einem Zug laden oder einzelne Zeilen markieren.
-              </div>
-            </>
+      <div className="tafel" style={{ marginBottom: '0.8rem' }}>
+        <div className="tafel-koerper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.8rem', flexWrap: 'wrap' }}>
+          <div>
+            {daten.gesamt_dateien ? (
+              <>
+                <span className="haupt">{daten.gesamt_dateien} {daten.gesamt_dateien === 1 ? 'Dokument' : 'Dokumente'} für Sie freigegeben</span>
+                {daten.gesamt_groesse ? <span className="leise"> · {kb(daten.gesamt_groesse)}</span> : null}
+                <div className="leise">Sie können alles in einem Zug laden oder einzelne Zeilen markieren.</div>
+              </>
+            ) : (
+              <>
+                <span className="haupt">Datenraum</span>
+                <div className="leise">{uebersetze('dr.hinweis', 'Ordner öffnen Sie mit einem Klick, ansehen können Sie jedes Dokument.')}</div>
+              </>
+            )}
+          </div>
+          {daten.gesamt_dateien === 0 ? (
+            // Ehrlich statt ein Knopf, der nichts tut: Wenn fuer diesen Zugang nur
+            // das Ansehen freigegeben ist, soll das dastehen und nicht erst beim
+            // Klick als Fehlermeldung erscheinen.
+            <span className="kennzeichen warnt" style={{ maxWidth: 420, whiteSpace: 'normal', padding: '5px 9px' }}>
+              Für Ihren Zugang ist bisher das Ansehen freigegeben, nicht das Herunterladen. Sprechen Sie uns an, wenn Sie die Unterlagen als Datei benötigen.
+            </span>
           ) : (
-            <><strong>Datenraum</strong>
-              <div style={{ fontSize: '0.74rem', color: C.muted, marginTop: 2 }}>{uebersetze('dr.hinweis', 'Ordner öffnen Sie mit einem Klick, ansehen können Sie jedes Dokument.')}</div>
-            </>
+            <Knopf onClick={ladeAlles} disabled={busy === 'alles'} ton="stark" titel="Den gesamten freigegebenen Datenraum als Archiv laden">
+              <Package size={13} /> {busy === 'alles' ? uebersetze('dr.archiv_packt', 'Archiv wird gepackt…') : 'Alles herunterladen'}
+            </Knopf>
           )}
         </div>
-        {daten.gesamt_dateien === 0 ? (
-          // Ehrlich statt ein Knopf, der nichts tut: Wenn fuer diesen Zugang nur
-          // das Ansehen freigegeben ist, soll das dastehen und nicht erst beim
-          // Klick als Fehlermeldung erscheinen.
-          <span style={{ fontSize: '0.78rem', color: '#92400e', background: '#FFFBEB', border: '1px solid #fcd34d', borderRadius: 7, padding: '0.45rem 0.7rem', maxWidth: 420 }}>
-            Für Ihren Zugang ist bisher das Ansehen freigegeben, nicht das Herunterladen. Sprechen Sie uns an, wenn Sie die Unterlagen als Datei benötigen.
-          </span>
-        ) : (
-          <Knopf onClick={ladeAlles} disabled={busy === 'alles'} ton="stark" titel="Den gesamten freigegebenen Datenraum als ZIP laden">
-            <Package size={14} /> {busy === 'alles' ? uebersetze('dr.archiv_packt', 'Archiv wird gepackt…') : 'Alles herunterladen'}
-          </Knopf>
-        )}
       </div>
 
       {/* Suche */}
-      <form onSubmit={suchen} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.8rem' }}>
-        <div style={{ position: 'relative', flex: 1 }}>
-          <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: C.muted }} />
+      <form onSubmit={suchen} className="werkzeuge">
+        <div className="wachsend" style={{ position: 'relative' }}>
+          <Search size={13} style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--f-leise)' }} />
           <input value={suche} onChange={(e) => { setSuche(e.target.value); if (!e.target.value) setTreffer(null); }}
             placeholder={uebersetze('dr.suche', 'Im Datenraum suchen, auch im Text der Dokumente')}
-            style={{ width: '100%', boxSizing: 'border-box', padding: '0.5rem 0.7rem 0.5rem 2rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.83rem' }} />
+            style={{ paddingLeft: 28 }} />
         </div>
-        <button type="submit" style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer' }}>Suchen</button>
+        <button type="submit" className="knopf">Suchen</button>
       </form>
 
-      {fehler && <p style={{ background: '#fef2f2', color: '#991b1b', borderRadius: 8, padding: '0.5rem 0.8rem', fontSize: '0.8rem' }}>{fehler}</p>}
-      {verweisFehler && (
-        <p style={{ background: '#fffbeb', color: '#78350f', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.6rem 0.85rem', fontSize: '0.82rem', lineHeight: 1.55 }}>
-          {verweisFehler}
-        </p>
-      )}
-      {hervor && !verweisFehler && (
-        <p style={{ background: '#fffbeb', color: '#78350f', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.6rem 0.85rem', fontSize: '0.82rem' }}>
-          Das verwiesene Dokument ist unten hervorgehoben.
-        </p>
-      )}
+      {fehler && <div className="meldung ernst">{fehler}</div>}
+      {verweisFehler && <div className="meldung">{verweisFehler}</div>}
+      {hervor && !verweisFehler && <div className="meldung">Das verwiesene Dokument ist unten hervorgehoben.</div>}
 
       {treffer ? (
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
-            <strong style={{ fontSize: '0.85rem', color: C.text }}>{treffer.length} Treffer</strong>
-            <button onClick={() => { setTreffer(null); setSuche(''); }} style={{ background: 'none', border: 'none', color: C.navy, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}>{uebersetze('dr.zurueck', 'Zurück zum Ordner')}</button>
+        <div className="tafel">
+          <div className="tafel-kopf">
+            <h2>{treffer.length} Treffer</h2>
+            <button onClick={() => { setTreffer(null); setSuche(''); }} className="knopf schlicht">
+              {uebersetze('dr.zurueck', 'Zurück zum Ordner')}
+            </button>
           </div>
-          {treffer.length === 0 && <p style={{ color: C.muted, fontSize: '0.83rem' }}>Nichts gefunden.</p>}
-          {treffer.map((t) => (
-            <div key={t.id} style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.6rem 0.8rem', marginBottom: '0.5rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'center' }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, fontSize: '0.83rem', color: C.text, overflowWrap: 'break-word' }}>{t.name}</div>
-                  <div style={{ fontSize: '0.72rem', color: C.muted }}>{t.folder || 'Hauptordner'}</div>
-                  {t.snippet && <div style={{ fontSize: '0.74rem', color: C.muted, marginTop: 3 }}>{trefferAusschnitt(t.snippet, C.text)}</div>}
-                </div>
-                {t.darf_download && (
-                  <Knopf onClick={() => hole(`/api/safe/${projectId}/item/${t.id}/download`, t.name, setFehler, null, fehlertext)}>
-                    <Download size={12} /> Laden
-                  </Knopf>
-                )}
-              </div>
-            </div>
-          ))}
+          <div className="tafel-koerper">
+          {treffer.length === 0 && <div className="nichts">Nichts gefunden.</div>}
+          <table className="liste">
+            <tbody>
+              {treffer.map((t) => (
+                <tr key={t.id}>
+                  <td>
+                    <div className="haupt">{t.name}</div>
+                    <div className="leise">{t.folder || 'Hauptordner'}</div>
+                    {t.snippet && <div className="leise">{trefferAusschnitt(t.snippet, 'var(--f-tinte)')}</div>}
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    {t.darf_download && (
+                      <Knopf onClick={() => hole(`/api/safe/${projectId}/item/${t.id}/download`, t.name, setFehler, null, fehlertext)}>
+                        <Download size={12} /> Laden
+                      </Knopf>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          </div>
         </div>
       ) : (
         <>
           {/* Pfadleiste */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.8rem', flexWrap: 'wrap' }}>
+          <div className="werkzeuge">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
               {parent && (
                 <button onClick={() => { const bc = daten.breadcrumb || []; lade(bc.length > 1 ? bc[bc.length - 2].id : null); }}
-                  title={uebersetze('dr.hoeher', 'Eine Ebene höher (Rücktaste)')}
-                  style={{ display: 'inline-flex', alignItems: 'center', background: 'none', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.2rem 0.35rem', marginRight: 4, cursor: 'pointer', color: C.navy }}>
-                  <CornerLeftUp size={13} />
+                  title={uebersetze('dr.hoeher', 'Eine Ebene höher (Rücktaste)')} className="knopf klein">
+                  <CornerLeftUp size={12} />
                 </button>
               )}
-              <button onClick={() => lade(null)} style={{ background: 'none', border: 'none', color: C.navy, cursor: 'pointer', fontWeight: 700, padding: 0, fontSize: '0.8rem' }}>Datenraum</button>
+              <button onClick={() => lade(null)} className="knopf schlicht" style={{ fontWeight: 700 }}>Datenraum</button>
               {(daten.breadcrumb || []).map((c) => (
-                <span key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <ChevronRight size={12} color={C.muted} />
-                  <button onClick={() => lade(c.id)} style={{ background: 'none', border: 'none', color: C.navy, cursor: 'pointer', padding: 0, fontSize: '0.8rem' }}>{c.name}</button>
+                <span key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <ChevronRight size={11} color="var(--f-leiser)" />
+                  <button onClick={() => lade(c.id)} className="knopf schlicht">{c.name}</button>
                 </span>
               ))}
             </div>
+            <span className="wachsend" />
             {parent && (
               <Knopf onClick={() => ladeOrdner({ id: parent, name: (daten.breadcrumb || []).slice(-1)[0]?.name || 'Ordner' })}
-                disabled={busy === 'o' + parent} ton="gut" titel="Diesen Ordner mit allen Unterordnern laden">
-                <Package size={13} /> {busy === 'o' + parent ? uebersetze('dr.archiv_packt', 'Archiv wird gepackt…') : 'Diesen Ordner laden'}
+                disabled={busy === 'o' + parent} titel="Diesen Ordner mit allen Unterordnern laden">
+                <Package size={12} /> {busy === 'o' + parent ? uebersetze('dr.archiv_packt', 'Archiv wird gepackt…') : 'Diesen Ordner laden'}
               </Knopf>
             )}
           </div>
 
           {/* Auswahlleiste, erscheint nur wenn etwas markiert ist */}
           {auswahl.length > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.7rem', flexWrap: 'wrap',
-              background: '#EFF6FF', border: '1px solid #bfdbfe', borderRadius: 8, padding: '0.5rem 0.8rem', marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '0.8rem', color: '#1e3a8a', fontWeight: 600 }}>
+            <div className="meldung" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.7rem', flexWrap: 'wrap' }}>
+              <span className="haupt">
                 {gewaehlteDateien > 0 && `${gewaehlteDateien} ${gewaehlteDateien === 1 ? 'Dokument' : 'Dokumente'}`}
                 {gewaehlteDateien > 0 && gewaehlteOrdner > 0 && uebersetze('dr.und', ' und ')}
-                {gewaehlteOrdner > 0 && `${gewaehlteOrdner} ${gewaehlteOrdner === 1 ? 'Ordner' : 'Ordner'}`}
+                {gewaehlteOrdner > 0 && `${gewaehlteOrdner} Ordner`}
                 {' '}markiert
               </span>
               <span style={{ display: 'flex', gap: '0.4rem' }}>
                 <Knopf onClick={() => setAuswahl([])}>Auswahl aufheben</Knopf>
                 <Knopf onClick={ladeAuswahl} disabled={busy === 'auswahl'} ton="stark">
-                  <Download size={13} /> {busy === 'auswahl' ? uebersetze('dr.archiv_packt', 'Archiv wird gepackt…') : 'Auswahl herunterladen'}
+                  <Download size={12} /> {busy === 'auswahl' ? uebersetze('dr.archiv_packt', 'Archiv wird gepackt…') : 'Auswahl herunterladen'}
                 </Knopf>
               </span>
             </div>
           )}
 
-          {laden ? <p style={{ color: C.muted, fontSize: '0.83rem' }}>Laden…</p> : (
-            <div ref={listeRef} style={{ border: `1px solid ${C.border}`, borderRadius: 8, overflow: 'hidden' }}>
+          {laden ? <div className="nichts">Wird geladen.</div> : (
+            <div ref={listeRef} className="tafel">
               {zeilen.length === 0 ? (
-                <p style={{ color: C.muted, fontSize: '0.83rem', padding: '1rem', margin: 0 }}>{uebersetze('dr.leer', 'Dieser Ordner ist leer.')}</p>
+                <div className="nichts">{uebersetze('dr.leer', 'Dieser Ordner ist leer.')}</div>
               ) : (
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <table className="liste">
                   <thead>
-                    <tr style={{ background: '#F8FAFC', borderBottom: `1px solid ${C.border}` }}>
-                      <th style={{ width: 34, padding: '0.5rem 0 0.5rem 0.7rem' }}>
+                    <tr>
+                      <th style={{ width: 30 }}>
                         <input type="checkbox" checked={alleGewaehlt} title={uebersetze('dr.alles_markieren', 'Alles auf dieser Ebene markieren')}
                           onChange={() => setAuswahl(alleGewaehlt ? [] : waehlbar.map((i) => i.id))} />
                       </th>
@@ -363,45 +359,48 @@ export default function SafeDataRoom({ projectId, C, dokId }) {
                     {zeilen.map((f) => {
                       const ordner = Number(f.is_folder) === 1;
                       const markiert = auswahl.includes(f.id);
+                      // Hervorgehoben wird mit einer Kante, markiert mit der
+                      // Auswahlflaeche der Regel. Drei Hintergruende fuer drei
+                      // Zustaende waren einer zu viel.
                       return (
                         <tr key={f.id} id={`safe-zeile-${f.id}`}
                           onDoubleClick={() => ordner && !f.gesperrt && lade(f.id)}
-                          style={{ borderBottom: `1px solid ${C.border}`,
-                            background: Number(hervor) === Number(f.id) ? '#FEF3C7' : (markiert ? '#EFF6FF' : (f.gesperrt ? '#FAFAFA' : '#fff')),
-                            boxShadow: Number(hervor) === Number(f.id) ? 'inset 3px 0 0 #c9a96e' : 'none',
-                            cursor: ordner && !f.gesperrt ? 'pointer' : 'default' }}>
-                          <td style={{ padding: '0.5rem 0 0.5rem 0.7rem' }}>
+                          className={ordner && !f.gesperrt ? 'waehlbar' : undefined}
+                          style={{
+                            background: markiert ? 'var(--f-gewaehlt)' : undefined,
+                            boxShadow: Number(hervor) === Number(f.id) ? 'inset 2px 0 0 var(--pxl-gold)' : 'none',
+                          }}>
+                          <td>
                             {!f.gesperrt && (ordner || f.darf_download) && (
                               <input type="checkbox" checked={markiert} onChange={() => {}} onClick={(e) => { e.stopPropagation(); markiere(f, e); }} />
                             )}
                           </td>
-                          <td style={{ padding: '0.5rem 0.7rem' }}
-                            onClick={(e) => { if (ordner && !f.gesperrt && !e.shiftKey) lade(f.id); }}>
+                          <td onClick={(e) => { if (ordner && !f.gesperrt && !e.shiftKey) lade(f.id); }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', minWidth: 0 }}>
-                              {f.gesperrt ? <Lock size={15} color="#b45309" style={{ flex: 'none' }} />
-                                : ordner ? <Folder size={15} color={C.navy} style={{ flex: 'none' }} />
-                                  : <FileText size={15} color={C.muted} style={{ flex: 'none' }} />}
+                              {f.gesperrt ? <Lock size={14} color="var(--f-warn)" style={{ flex: 'none' }} />
+                                : ordner ? <Folder size={14} color="var(--f-tinte)" style={{ flex: 'none' }} />
+                                  : <FileText size={14} color="var(--f-leiser)" style={{ flex: 'none' }} />}
                               <div style={{ minWidth: 0 }}>
-                                <div style={{ fontSize: '0.84rem', fontWeight: ordner ? 600 : 400, color: f.gesperrt ? C.muted : C.text, overflowWrap: 'break-word' }}>
-                                  {f.number && <span style={{ color: C.muted, fontWeight: 500, marginRight: 6 }}>{f.number}</span>}
+                                <div className={ordner ? 'haupt' : undefined} style={{ overflowWrap: 'break-word' }}>
+                                  {f.number && <span className="leise" style={{ marginRight: 6 }}>{f.number}</span>}
                                   {f.name}
-                                  {f.vertraulich && !f.gesperrt && <span style={{ marginLeft: 6, background: '#fef3c7', color: '#92400e', borderRadius: 20, padding: '1px 7px', fontSize: '0.66rem', fontWeight: 700 }}>vertraulich</span>}
+                                  {f.vertraulich && !f.gesperrt && <span className="kennzeichen warnt" style={{ marginLeft: 6 }}>vertraulich</span>}
                                 </div>
-                                {f.gesperrt && <div style={{ fontSize: '0.72rem', color: '#b45309' }}>{uebersetze('dr.vertraulich', 'Vertraulich, Freigabe erforderlich. Sprechen Sie uns an.')}</div>}
+                                {f.gesperrt && <div className="leise">{uebersetze('dr.vertraulich', 'Vertraulich, Freigabe erforderlich. Sprechen Sie uns an.')}</div>}
                               </div>
                             </div>
                           </td>
-                          <td style={{ padding: '0.5rem 0.7rem', fontSize: '0.76rem', color: C.muted, whiteSpace: 'nowrap' }}>
+                          <td className="zahl leise">
                             {ordner ? (f.anzahl != null ? `${f.anzahl} Objekte` : '') : kb(f.size)}
                           </td>
-                          <td style={{ padding: '0.5rem 0.7rem', fontSize: '0.76rem', color: C.muted, whiteSpace: 'nowrap' }}>
+                          <td className="leise" style={{ whiteSpace: 'nowrap' }}>
                             {datum(f.updated_at || f.created_at)}
-                            {!ordner && endung(f.name) && <span style={{ marginLeft: 6, opacity: 0.7 }}>{endung(f.name)}</span>}
+                            {!ordner && endung(f.name) && <span style={{ marginLeft: 6 }}>{endung(f.name)}</span>}
                           </td>
-                          <td style={{ padding: '0.4rem 0.7rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                             {!f.gesperrt && ordner && (
-                              <Knopf onClick={() => ladeOrdner(f)} disabled={busy === 'o' + f.id} ton="gut" titel="Ordner mit allen Unterordnern laden">
-                                <Package size={12} /> {busy === 'o' + f.id ? 'Packt…' : 'Laden'}
+                              <Knopf onClick={() => ladeOrdner(f)} disabled={busy === 'o' + f.id} titel="Ordner mit allen Unterordnern laden">
+                                <Package size={12} /> {busy === 'o' + f.id ? 'Packt' : 'Laden'}
                               </Knopf>
                             )}
                             {!f.gesperrt && !ordner && (
@@ -410,7 +409,7 @@ export default function SafeDataRoom({ projectId, C, dokId }) {
                                   <Eye size={12} /> Ansehen
                                 </Knopf>
                                 {f.darf_download && (
-                                  <Knopf onClick={() => hole(`/api/safe/${projectId}/item/${f.id}/download`, f.name, setFehler, null, fehlertext)} ton="gut">
+                                  <Knopf onClick={() => hole(`/api/safe/${projectId}/item/${f.id}/download`, f.name, setFehler, null, fehlertext)}>
                                     <Download size={12} /> Laden
                                   </Knopf>
                                 )}
@@ -425,7 +424,7 @@ export default function SafeDataRoom({ projectId, C, dokId }) {
               )}
             </div>
           )}
-          <p style={{ fontSize: '0.72rem', color: C.muted, marginTop: '0.6rem' }}>
+          <p className="leise" style={{ marginTop: '0.6rem' }}>
             Doppelklick öffnet einen Ordner, die Rücktaste geht eine Ebene zurück. Mit gedrückter Umschalttaste markieren Sie mehrere Zeilen auf einmal.
             Jeder Abruf wird zur Nachvollziehbarkeit protokolliert, Vorschauen tragen ein persönliches Wasserzeichen.
           </p>

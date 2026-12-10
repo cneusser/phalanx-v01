@@ -114,6 +114,25 @@ console.log('\n══ Keine eigenen Farben mehr im Verwaltungsbereich (v0.532) �
   ok('und holt sie aus dem Regelwerk', /var\(--f-tinte\)/.test(jsx) && /var\(--f-linie\)/.test(jsx));
 }
 
+console.log('\n══ Der Datenraum (v0.533) ══');
+{
+  const kaeufer = readFileSync(join(hier, '../../client/src/components/SafeDataRoom.jsx'), 'utf8');
+  const pflege = readFileSync(join(hier, '../../client/src/pages/ProjectSafe.jsx'), 'utf8');
+  for (const [name, text] of [['die Kaeufersicht', kaeufer], ['die Pflegeseite', pflege]]) {
+    const hexe = (text.match(/#[0-9a-fA-F]{3,6}\b/g) || []);
+    ok(`${name} fuehrt keinen eigenen Farbwert mehr`, hexe.length === 0, hexe.join(' '));
+  }
+  ok('die Kaeufersicht benutzt die eine Tabellenform', /className="liste"/.test(kaeufer));
+  ok('und die Knopfformen', /className=\{`knopf/.test(kaeufer) || /className="knopf/.test(kaeufer));
+  // Eingebettet: Der Datenraum sitzt in einer Seite, die ihren Grund schon
+  // mitbringt. Ohne diese Abwandlung entstuende dort eine zweite Flaeche.
+  ok('die Kaeufersicht haengt unter der Regel, ohne zweiten Grund', /className="flaeche eingebettet"/.test(kaeufer));
+  ok('und das Regelwerk kennt diese Abwandlung', /\.flaeche\.eingebettet/.test(css));
+  ok('die Pflegeseite haengt unter der Regel', /className="flaeche"/.test(pflege));
+  ok('die Kaeufersicht nimmt keine Farben mehr von aussen entgegen',
+    !/SafeDataRoom\(\{[^}]*\bC\b/.test(kaeufer));
+}
+
 console.log('\n══ Der Rahmen ══');
 {
   ok('die Seite trägt die Klasse', /className="flaeche"/.test(jsx));

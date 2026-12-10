@@ -789,7 +789,7 @@ export default function ProjectDetail() {
             ) : approved ? (
               /* Nach persönlicher Freigabe: der echte Datenraum (Safe) mit Ordnerbaum,
                  Suche, Archiv-Download und gesperrten Clean-Team-Bereichen. */
-              <SafeDataRoom projectId={id} C={C} dokId={dokVerweis} />
+              <SafeDataRoom projectId={id} dokId={dokVerweis} />
             ) : ndaDocs.length === 0 ? (
               <p style={{ color: C.muted, fontSize: '0.83rem' }}>{t('pd.keine_vertraulichen', 'Noch keine vertraulichen Dokumente hochgeladen.')}</p>
             ) : (

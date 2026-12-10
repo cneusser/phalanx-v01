@@ -66,6 +66,10 @@
   background: var(--f-grund);
 }
 
+/* Eingebettet: Der Datenraum sitzt in einer Seite, die ihren eigenen Grund
+   mitbringt. Dort soll die Regel gelten, aber keine zweite Flaeche entstehen. */
+.flaeche.eingebettet { background: transparent; }
+
 /* ── Die Leiste links (v0.530, Gestalt ab v0.531) ───────────────────────── */
 .flaeche .admin-leiste .gruppe { margin-bottom: 16px; }
 .flaeche .admin-leiste .eintrag {

@@ -5,7 +5,14 @@ import { Folder, File, Image as ImageIcon, Upload, FolderPlus, Trash2, Download,
 import GrantsDialog from '../components/GrantsDialog';
 import { ladeAlles } from '../utils/hochladen';
 
-const C = { navy: '#111820', accent: '#1D4E89', steel: '#174a6a', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.533 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Damit sieht der Datenraum aus wie der Rest des
+// angemeldeten Bereichs, ohne dass jede Stelle angefasst werden muss.
+const C = {
+  navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', steel: 'var(--f-primaer)',
+  bg: 'var(--f-grund)', card: 'var(--f-papier)', border: 'var(--f-linie)',
+  text: 'var(--f-tinte)', muted: 'var(--f-leise)',
+};
 const fmtBytes = (b) => { b = Number(b) || 0; if (b < 1024) return b + ' B'; if (b < 1048576) return (b / 1024).toFixed(1) + ' KB'; if (b < 1073741824) return (b / 1048576).toFixed(1) + ' MB'; return (b / 1073741824).toFixed(2) + ' GB'; };
 const isImage = (m) => (m || '').startsWith('image/');
 const authHeaders = () => ({ Authorization: `Bearer ${getToken()}` });
@@ -329,7 +336,7 @@ export default function ProjectSafe() {
   // man drei Ordner früher angehakt hat.
   const stapelBtn = {
     border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.25rem 0.7rem',
-    background: '#fff', fontSize: '0.76rem', fontWeight: 700, color: C.navy, cursor: 'pointer',
+    background: 'var(--f-papier)', fontSize: '0.76rem', fontWeight: 700, color: C.navy, cursor: 'pointer',
   };
 
   const waehleUm = (id) => setGewaehlt((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
@@ -470,7 +477,7 @@ export default function ProjectSafe() {
   // beim Klick geöffnet, sonst blockiert der Browser das Popup nach dem await.
   async function preview(item) {
     const win = window.open('', '_blank');
-    if (win) win.document.write('<p style="font-family:sans-serif;color:#555;padding:1rem">Vorschau wird geladen…</p>');
+    if (win) win.document.write('<p style="font-family:sans-serif;color:var(--f-leise);padding:1rem">Vorschau wird geladen…</p>');
     try {
       const res = await fetch(`/api/safe/${pid}/item/${item.id}/preview`, { headers: authHeaders() });
       if (!res.ok) throw new Error('Fehler beim Laden');
@@ -587,16 +594,16 @@ export default function ProjectSafe() {
     const on = !!level;
     return (
       <span title={on ? `Im Datenraum · ${PUB_LABEL[level] || level}` : 'Noch nicht in den Datenraum übernommen'}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 96, fontSize: '0.7rem', color: on ? '#166534' : '#b91c1c', fontWeight: 600 }}>
-        <span style={{ width: 8, height: 8, borderRadius: '50%', background: on ? '#22c55e' : '#ef4444', flexShrink: 0 }} />
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 96, fontSize: '0.7rem', color: on ? 'var(--f-gut)' : 'var(--f-rot)', fontWeight: 600 }}>
+        <span style={{ width: 8, height: 8, borderRadius: '50%', background: on ? 'var(--f-gut)' : 'var(--f-rot)', flexShrink: 0 }} />
         {on ? (PUB_LABEL[level] || level) : 'nicht freigegeben'}
       </span>
     );
   };
 
   return (
-    <div style={{ background: C.bg, minHeight: '100vh' }}>
-      <div style={{ background: C.navy, color: '#fff', padding: '1.75rem 1.5rem' }}>
+    <div className="flaeche" style={{ minHeight: '100vh' }}>
+      <div style={{ background: C.navy, color: 'var(--f-papier)', padding: '1.75rem 1.5rem' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
           <Link to={`/projekte/${pid}`} style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.82rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, marginBottom: '0.6rem' }}><ChevronLeft size={14} /> Zurück zum Mandat{project ? ` „${project.codename}"` : ''}</Link>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem' }}>
@@ -606,7 +613,7 @@ export default function ProjectSafe() {
               </div>
               <h1 style={{ fontSize: '1.6rem', fontWeight: 800, marginTop: 4, display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
                 {project ? project.codename : `Mandat #${pid}`}
-                {project && <span style={{ fontSize: '0.66rem', fontWeight: 700, background: project.mandate_type === 'fundraising' ? 'rgba(139,92,246,0.25)' : 'rgba(41,171,226,0.22)', color: '#fff', border: '1px solid rgba(255,255,255,0.25)', padding: '0.15rem 0.55rem', borderRadius: 20, letterSpacing: '0.03em' }}>{project.mandate_type === 'fundraising' ? 'STARTUP' : 'M&A'}</span>}
+                {project && <span style={{ fontSize: '0.66rem', fontWeight: 700, background: project.mandate_type === 'fundraising' ? 'rgba(139,92,246,0.25)' : 'rgba(41,171,226,0.22)', color: 'var(--f-papier)', border: '1px solid rgba(255,255,255,0.25)', padding: '0.15rem 0.55rem', borderRadius: 20, letterSpacing: '0.03em' }}>{project.mandate_type === 'fundraising' ? 'STARTUP' : 'M&A'}</span>}
               </h1>
               {/* v0.488: Fuer einen Interessenten ist „Container-Safe" und der
                   Satz darueber, was Kaeufer sehen, interne Sprache. Er sieht
@@ -627,28 +634,28 @@ export default function ProjectSafe() {
             laedt; alles andere waere ein Angebot, das der Server ablehnt. */}
         {!nurLesend && (
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem', alignItems: 'center' }}>
-          <button onClick={createFolder} style={btn(C.navy, '#fff')}><FolderPlus size={15} /> Neuer Ordner</button>
-          <button onClick={() => fileInput.current?.click()} style={btn('#fff', C.navy, true)}><Upload size={15} /> Dateien</button>
-          <button onClick={() => dirInput.current?.click()} style={btn('#fff', C.navy, true)}><Folder size={15} /> Ordner hochladen</button>
-          <button onClick={() => { setStructVal(''); setStructOpen(true); }} title="Leere Ordnerstruktur anlegen (auch verschachtelt)" style={btn('#fff', C.navy, true)}><FolderPlus size={15} /> Ordnerstruktur</button>
-          <button onClick={dedupeStructure} title="Doppelte Ordner zusammenführen (Inhalte werden in den ersten verschoben)" style={btn('#fff', C.navy, true)}><RotateCcw size={15} /> Bereinigen</button>
+          <button onClick={createFolder} style={btn(C.navy, 'var(--f-papier)')}><FolderPlus size={15} /> Neuer Ordner</button>
+          <button onClick={() => fileInput.current?.click()} style={btn('var(--f-papier)', C.navy, true)}><Upload size={15} /> Dateien</button>
+          <button onClick={() => dirInput.current?.click()} style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Ordner hochladen</button>
+          <button onClick={() => { setStructVal(''); setStructOpen(true); }} title="Leere Ordnerstruktur anlegen (auch verschachtelt)" style={btn('var(--f-papier)', C.navy, true)}><FolderPlus size={15} /> Ordnerstruktur</button>
+          <button onClick={dedupeStructure} title="Doppelte Ordner zusammenführen (Inhalte werden in den ersten verschoben)" style={btn('var(--f-papier)', C.navy, true)}><RotateCcw size={15} /> Bereinigen</button>
           <div style={{ flex: 1 }} />
-          <button onClick={buildTeaserIm} title="Teaser und IM als PDF bereitstellen (Master bevorzugt, sonst generiert)" style={btn('#fff', C.navy, true)}><File size={15} /> Teaser & IM</button>
-          <button onClick={notifyDataroom} title="Käufer mit Datenraum-Zugang über neue Unterlagen per E-Mail informieren" style={btn('#fff', C.navy, true)}><Bell size={15} /> Käufer benachrichtigen</button>
-          <button onClick={() => setPublishItem({ all: true, name: 'Alle Dateien' })} title="Alle Dateien dieses Mandats in den Datenraum übernehmen" style={btn('#fff', C.navy, true)}><Share2 size={15} /> Alles in Datenraum</button>
-          <button onClick={uebernehmeDokumente} title="Einmalig: Dokumente aus der alten, flachen Datenraum-Liste mit ihrem Ordnerpfad in den Safe holen" style={btn('#fff', C.navy, true)}><Package size={15} /> Alte Dokumente übernehmen</button>
-          <button onClick={speicherUmzug} disabled={!!umzug} title="Dateien dieses Mandats in den Cloudflare-Speicher kopieren (nichts wird gelöscht)" style={btn('#fff', C.navy, true)}><HardDrive size={15} /> {umzug || 'Speicher-Umzug'}</button>
-          <button onClick={() => { setStdOffen(true); setStdPlan(null); stdVorschau(); }} title="Diesen Datenraum auf die einheitliche Struktur umbauen: sieben Bereiche, zwei Ebenen" style={btn('#fff', C.navy, true)}><Folder size={15} /> Einheitliche Struktur</button>
-          <button onClick={() => { setPlanOffen(true); setPlanVorschau(null); }} title="Zwei Gliederungen zu einer zusammenführen und die Tiefe begrenzen" style={btn('#fff', C.navy, true)}><Folder size={15} /> Struktur aufräumen</button>
-          <button onClick={() => showReport ? setShowReport(false) : loadReport()} style={btn('#fff', showReport ? C.accent : C.muted, true)}><BarChart3 size={15} /> Zugriffe</button>
-          <button onClick={() => showTrash ? setShowTrash(false) : loadTrash()} style={btn('#fff', showTrash ? '#991b1b' : C.muted, true)}><Trash2 size={15} /> Papierkorb</button>
+          <button onClick={buildTeaserIm} title="Teaser und IM als PDF bereitstellen (Master bevorzugt, sonst generiert)" style={btn('var(--f-papier)', C.navy, true)}><File size={15} /> Teaser & IM</button>
+          <button onClick={notifyDataroom} title="Käufer mit Datenraum-Zugang über neue Unterlagen per E-Mail informieren" style={btn('var(--f-papier)', C.navy, true)}><Bell size={15} /> Käufer benachrichtigen</button>
+          <button onClick={() => setPublishItem({ all: true, name: 'Alle Dateien' })} title="Alle Dateien dieses Mandats in den Datenraum übernehmen" style={btn('var(--f-papier)', C.navy, true)}><Share2 size={15} /> Alles in Datenraum</button>
+          <button onClick={uebernehmeDokumente} title="Einmalig: Dokumente aus der alten, flachen Datenraum-Liste mit ihrem Ordnerpfad in den Safe holen" style={btn('var(--f-papier)', C.navy, true)}><Package size={15} /> Alte Dokumente übernehmen</button>
+          <button onClick={speicherUmzug} disabled={!!umzug} title="Dateien dieses Mandats in den Cloudflare-Speicher kopieren (nichts wird gelöscht)" style={btn('var(--f-papier)', C.navy, true)}><HardDrive size={15} /> {umzug || 'Speicher-Umzug'}</button>
+          <button onClick={() => { setStdOffen(true); setStdPlan(null); stdVorschau(); }} title="Diesen Datenraum auf die einheitliche Struktur umbauen: sieben Bereiche, zwei Ebenen" style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Einheitliche Struktur</button>
+          <button onClick={() => { setPlanOffen(true); setPlanVorschau(null); }} title="Zwei Gliederungen zu einer zusammenführen und die Tiefe begrenzen" style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Struktur aufräumen</button>
+          <button onClick={() => showReport ? setShowReport(false) : loadReport()} style={btn('var(--f-papier)', showReport ? C.accent : C.muted, true)}><BarChart3 size={15} /> Zugriffe</button>
+          <button onClick={() => showTrash ? setShowTrash(false) : loadTrash()} style={btn('var(--f-papier)', showTrash ? 'var(--f-rot)' : C.muted, true)}><Trash2 size={15} /> Papierkorb</button>
           <input ref={fileInput} type="file" multiple hidden onChange={e => doUpload(Array.from(e.target.files), false)} />
           <input ref={dirInput} type="file" hidden multiple onChange={e => doUpload(Array.from(e.target.files), true)} />
         </div>
         )}
 
         {nurLesend && (
-          <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start', background: '#f1f5f9', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.7rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: C.muted }}>
+          <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start', background: 'var(--f-weich)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.7rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: C.muted }}>
             <Lock size={15} style={{ flexShrink: 0, marginTop: 2 }} />
             <div>
               Sie sehen den Datenraum als Interessent. Unterlagen lassen sich öffnen, laden und durchsuchen.
@@ -664,17 +671,17 @@ export default function ProjectSafe() {
             <input value={safeQ} onChange={e => setSafeQ(e.target.value)} placeholder="Im Safe suchen (Name und Dateiinhalt)…"
               style={{ width: '100%', boxSizing: 'border-box', padding: '0.5rem 0.7rem 0.5rem 1.9rem', fontSize: '0.85rem', border: `1px solid ${C.border}`, borderRadius: 8, outline: 'none' }} />
           </div>
-          {safeQ && <button onClick={() => setSafeQ('')} style={btn('#fff', C.muted, true)}>Zurück zur Ordneransicht</button>}
-          {!nurLesend && <button onClick={reindex} disabled={reindexing} title="Text aus vorhandenen PDFs für die Suche nachziehen" style={btn('#fff', C.muted, true)}>{reindexing ? 'Indexiere…' : 'Index aktualisieren'}</button>}
+          {safeQ && <button onClick={() => setSafeQ('')} style={btn('var(--f-papier)', C.muted, true)}>Zurück zur Ordneransicht</button>}
+          {!nurLesend && <button onClick={reindex} disabled={reindexing} title="Text aus vorhandenen PDFs für die Suche nachziehen" style={btn('var(--f-papier)', C.muted, true)}>{reindexing ? 'Indexiere…' : 'Index aktualisieren'}</button>}
         </div>
 
-        {msg &&<div style={{ background: msg.includes('Fehler') ? '#fee2e2' : '#d1fae5', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: msg.includes('Fehler') ? '#991b1b' : '#065f46' }}>{msg}</div>}
+        {msg &&<div style={{ background: msg.includes('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: msg.includes('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{msg}</div>}
         {uploading && (
-          <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: C.accent }}>
+          <div style={{ background: 'var(--f-weich)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: C.accent }}>
             {stand
               ? `Wird hochgeladen… ${stand.prozent} Prozent, Paket ${stand.paket} von ${stand.pakete}`
               : 'Wird hochgeladen…'}
-            <div style={{ height: 4, background: '#dbeafe', borderRadius: 2, marginTop: 6, overflow: 'hidden' }}>
+            <div style={{ height: 4, background: 'var(--f-weich)', borderRadius: 2, marginTop: 6, overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${stand ? stand.prozent : 0}%`, background: C.accent, transition: 'width 0.2s' }} />
             </div>
           </div>
@@ -723,7 +730,7 @@ export default function ProjectSafe() {
                       {report.per_user.map((u, i) => (
                         <tr key={i} style={{ borderBottom: `1px solid ${C.border}` }}>
                           <td style={tdS}>{u.name || 'k. A.'}<div style={{ fontSize: '0.7rem', color: C.muted }}>{u.email}{u.role ? ' · ' + u.role : ''}</div></td>
-                          <td style={tdS}>{u.views}</td><td style={{ ...tdS, fontWeight: 700, color: u.downloads > 0 ? '#166534' : C.muted }}>{u.downloads}</td>
+                          <td style={tdS}>{u.views}</td><td style={{ ...tdS, fontWeight: 700, color: u.downloads > 0 ? 'var(--f-gut)' : C.muted }}>{u.downloads}</td>
                           <td style={tdS}>{u.documents}</td><td style={tdS}>{fmtDate(u.last_access)}</td>
                         </tr>
                       ))}
@@ -738,7 +745,7 @@ export default function ProjectSafe() {
                       {report.per_item.map((it, i) => (
                         <tr key={i} style={{ borderBottom: `1px solid ${C.border}` }}>
                           <td style={tdS}>{it.name || '(gelöscht)'}</td>
-                          <td style={tdS}>{it.views}</td><td style={{ ...tdS, fontWeight: 700, color: it.downloads > 0 ? '#166534' : C.muted }}>{it.downloads}</td>
+                          <td style={tdS}>{it.views}</td><td style={{ ...tdS, fontWeight: 700, color: it.downloads > 0 ? 'var(--f-gut)' : C.muted }}>{it.downloads}</td>
                           <td style={tdS}>{it.users}</td><td style={tdS}>{fmtDate(it.last_access)}</td>
                         </tr>
                       ))}
@@ -756,14 +763,14 @@ export default function ProjectSafe() {
                 <span style={{ fontSize: '0.86rem' }}>{t.is_folder ? <Folder size={14} style={{ verticalAlign: -2 }} /> : <File size={14} style={{ verticalAlign: -2 }} />} {t.name}</span>
                 <span style={{ display: 'flex', gap: 6 }}>
                   <button onClick={() => restore(t)} style={miniBtn}><RotateCcw size={13} /> Wiederherstellen</button>
-                  <button onClick={() => purge(t)} style={{ ...miniBtn, color: '#991b1b', borderColor: '#fca5a5' }}><X size={13} /> Endgültig</button>
+                  <button onClick={() => purge(t)} style={{ ...miniBtn, color: 'var(--f-rot)', borderColor: 'var(--f-linie-stark)' }}><X size={13} /> Endgültig</button>
                 </span>
               </div>
             ))}
           </div>
         ) : (
           <div onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}
-            style={{ border: `2px dashed ${drag ? C.steel : C.border}`, borderRadius: 10, background: drag ? '#eff6ff' : 'transparent', padding: '0.5rem', transition: 'all 0.15s' }}>
+            style={{ border: `2px dashed ${drag ? C.steel : C.border}`, borderRadius: 10, background: drag ? 'var(--f-weich)' : 'transparent', padding: '0.5rem', transition: 'all 0.15s' }}>
             {/* Breadcrumb */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', padding: '0.5rem 0.75rem', flexWrap: 'wrap' }}>
               <button onClick={() => load(null)} style={crumbBtn}>Start</button>
@@ -791,14 +798,14 @@ export default function ProjectSafe() {
                         <button onClick={() => stapel('vertraulich')} style={stapelBtn}>Vertraulich</button>
                         <button onClick={() => stapel('oeffentlich')} style={stapelBtn}>Nicht vertraulich</button>
                         <button onClick={stapelVerschieben} style={stapelBtn}>Verschieben</button>
-                        <button onClick={() => stapel('loeschen')} style={{ ...stapelBtn, color: '#991b1b', borderColor: '#fecaca' }}>In den Papierkorb</button>
+                        <button onClick={() => stapel('loeschen')} style={{ ...stapelBtn, color: 'var(--f-rot)', borderColor: 'var(--f-linie-stark)' }}>In den Papierkorb</button>
                         <button onClick={() => setGewaehlt([])} style={{ ...stapelBtn, color: C.muted }}>Auswahl aufheben</button>
                       </>
                     )}
                   </div>
                   {/* Ordner + Nicht-Bild-Dateien in strukturierter Reihenfolge */}
                   {listItems.map((it, i) => (
-                    <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.6rem 0.75rem', borderBottom: `1px solid ${C.border}`, background: gewaehlt.includes(it.id) ? '#f0fdf4' : 'transparent' }}>
+                    <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.6rem 0.75rem', borderBottom: `1px solid ${C.border}`, background: gewaehlt.includes(it.id) ? 'var(--f-gut-hell)' : 'transparent' }}>
                       <input type="checkbox" checked={gewaehlt.includes(it.id)} onChange={() => waehleUm(it.id)}
                         title="Für eine Sammelhandlung auswählen" style={{ cursor: 'pointer' }} />
                       <span style={{ minWidth: 46, fontSize: '0.78rem', fontWeight: 700, color: C.navy, fontVariantNumeric: 'tabular-nums' }}>{it.number}</span>
@@ -815,7 +822,7 @@ export default function ProjectSafe() {
                       )}
                       {it.confidential && (
                         <span title="Vertraulich: für Käufer nur mit Einzelfreigabe sichtbar"
-                          style={{ background: '#fef3c7', color: '#92400e', borderRadius: 20, padding: '1px 8px', fontSize: '0.66rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                          style={{ background: 'var(--f-warn-hell)', color: 'var(--f-warn)', borderRadius: 20, padding: '1px 8px', fontSize: '0.66rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
                           Clean Team
                         </span>
                       )}
@@ -828,11 +835,11 @@ export default function ProjectSafe() {
                           auf die Unterlagen eines fremden Verkaeufers. */}
                       <span style={{ display: 'flex', gap: 2, alignItems: 'center' }}>
                         {!nurLesend && <>
-                        <button title="Nach oben" disabled={i === 0} onClick={() => moveItem(it, 'up')} style={{ ...iconBtn, color: i === 0 ? '#cbd5e1' : C.muted }}><ChevronUp size={15} /></button>
-                        <button title="Nach unten" disabled={i === listItems.length - 1} onClick={() => moveItem(it, 'down')} style={{ ...iconBtn, color: i === listItems.length - 1 ? '#cbd5e1' : C.muted }}><ChevronDown size={15} /></button>
+                        <button title="Nach oben" disabled={i === 0} onClick={() => moveItem(it, 'up')} style={{ ...iconBtn, color: i === 0 ? 'var(--f-linie-stark)' : C.muted }}><ChevronUp size={15} /></button>
+                        <button title="Nach unten" disabled={i === listItems.length - 1} onClick={() => moveItem(it, 'down')} style={{ ...iconBtn, color: i === listItems.length - 1 ? 'var(--f-linie-stark)' : C.muted }}><ChevronDown size={15} /></button>
                         <button title={it.confidential ? 'Vertraulichkeit aufheben' : 'Als vertraulich kennzeichnen (Clean Team, nur mit Einzelfreigabe sichtbar)'}
                           onClick={() => setzeVertraulich(it)}
-                          style={{ ...iconBtn, color: it.confidential ? '#b45309' : C.muted }}>
+                          style={{ ...iconBtn, color: it.confidential ? 'var(--f-warn)' : C.muted }}>
                           {it.confidential ? <Lock size={15} /> : <Unlock size={15} />}
                         </button>
                         <button title="Einzelfreigaben verwalten (wer darf dieses Objekt sehen oder laden)"
@@ -847,24 +854,24 @@ export default function ProjectSafe() {
                           {(it.darf_download !== false) && <button title="Herunterladen" onClick={() => download(it)} style={iconBtn}><Download size={15} /></button>}
                           {!nurLesend && (String(it.mime || '').includes('pdf') || /\.pdf$/i.test(it.name || '')) && <button title="Schwärzen (Begriffe unkenntlich machen)" onClick={() => openRedact(it)} style={iconBtn}><Eraser size={15} /></button>}
                           {!nurLesend && <button title="In Datenraum übernehmen" onClick={() => setPublishItem(it)} style={iconBtn}><Share2 size={15} /></button>}</>}
-                        {it.gesperrt && <span title="Als vertraulich gekennzeichnet, für Sie nicht freigegeben" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.74rem', color: '#b45309' }}><Lock size={14} /> gesperrt</span>}
-                        {!nurLesend && <button title="Löschen" onClick={() => del(it)} style={{ ...iconBtn, color: '#991b1b' }}><Trash2 size={15} /></button>}
+                        {it.gesperrt && <span title="Als vertraulich gekennzeichnet, für Sie nicht freigegeben" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.74rem', color: 'var(--f-warn)' }}><Lock size={14} /> gesperrt</span>}
+                        {!nurLesend && <button title="Löschen" onClick={() => del(it)} style={{ ...iconBtn, color: 'var(--f-rot)' }}><Trash2 size={15} /></button>}
                       </span>
                     </div>
                   ))}
                   {zielDialog && (
         <div onClick={() => setZielDialog(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 60, padding: '1rem' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.4rem 1.5rem', width: 'min(560px, 100%)', maxHeight: '80vh', overflow: 'auto' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.4rem 1.5rem', width: 'min(560px, 100%)', maxHeight: '80vh', overflow: 'auto' }}>
             <h3 style={{ margin: '0 0 0.3rem', fontSize: '1.05rem', color: C.navy }}>Verschieben</h3>
             <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', color: C.muted }}>
               „{displayName(zielDialog.name)}" in welchen Ordner?
             </p>
             <div style={{ display: 'grid', gap: 4 }}>
-              <button onClick={() => verschiebe(null)} style={{ textAlign: 'left', padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 7, background: '#fff', cursor: 'pointer', fontSize: '0.85rem' }}>
+              <button onClick={() => verschiebe(null)} style={{ textAlign: 'left', padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 7, background: 'var(--f-papier)', cursor: 'pointer', fontSize: '0.85rem' }}>
                 Start (oberste Ebene)
               </button>
               {baumPfade(baum).filter((o) => o.id !== Number(zielDialog.id)).map((o) => (
-                <button key={o.id} onClick={() => verschiebe(o.id)} style={{ textAlign: 'left', padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 7, background: '#fff', cursor: 'pointer', fontSize: '0.85rem' }}>
+                <button key={o.id} onClick={() => verschiebe(o.id)} style={{ textAlign: 'left', padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 7, background: 'var(--f-papier)', cursor: 'pointer', fontSize: '0.85rem' }}>
                   {o.pfad}
                 </button>
               ))}
@@ -882,13 +889,13 @@ export default function ProjectSafe() {
                       <div style={{ fontSize: '0.75rem', fontWeight: 700, color: C.navy, margin: '0.5rem 0.75rem' }}>BILDER</div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '0.75rem', padding: '0 0.75rem' }}>
                         {images.map(im => (
-                          <div key={im.id} style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 6, background: '#fff' }}>
+                          <div key={im.id} style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 6, background: 'var(--f-papier)' }}>
                             <Thumb pid={pid} item={im} />
                             <div style={{ fontSize: '0.72rem', color: C.text, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{im.name}</div>
                             <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
                               <button onClick={() => download(im)} style={{ ...miniBtn, flex: 1, justifyContent: 'center' }}><Download size={12} /></button>
                               <button onClick={() => setPublishItem(im)} style={{ ...miniBtn, flex: 1, justifyContent: 'center' }}><Share2 size={12} /></button>
-                              <button onClick={() => del(im)} style={{ ...miniBtn, color: '#991b1b', borderColor: '#fca5a5' }}><Trash2 size={12} /></button>
+                              <button onClick={() => del(im)} style={{ ...miniBtn, color: 'var(--f-rot)', borderColor: 'var(--f-linie-stark)' }}><Trash2 size={12} /></button>
                             </div>
                           </div>
                         ))}
@@ -904,7 +911,7 @@ export default function ProjectSafe() {
       {/* Ordnerstruktur-Dialog */}
       {structOpen && (
         <div onClick={() => setStructOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 300 }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.5rem', maxWidth: 520, width: '92%' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.5rem', maxWidth: 520, width: '92%' }}>
             <div style={{ fontWeight: 700, color: C.navy, marginBottom: '0.4rem' }}>Ordnerstruktur anlegen</div>
             <div style={{ fontSize: '0.82rem', color: C.muted, marginBottom: '0.8rem' }}>Eine Zeile je Ordner. Verschachtelung entweder mit Schrägstrich („01 Recht/Vertraege") oder mit Einrückung (zwei Leerzeichen je Ebene). Leere Ordner werden angelegt, unter dem aktuellen Ordner.</div>
             <textarea autoFocus value={structVal} onChange={e => setStructVal(e.target.value)} rows={9}
@@ -912,7 +919,7 @@ export default function ProjectSafe() {
               style={{ width: '100%', boxSizing: 'border-box', fontFamily: 'ui-monospace, monospace', fontSize: '0.82rem', padding: '0.6rem', border: `1px solid ${C.border}`, borderRadius: 8, outline: 'none', resize: 'vertical' }} />
             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.9rem', justifyContent: 'flex-end' }}>
               <button onClick={() => setStructOpen(false)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: '0.85rem' }}>Abbrechen</button>
-              <button onClick={createStructure} style={btn(C.navy, '#fff')}><FolderPlus size={15} /> Struktur anlegen</button>
+              <button onClick={createStructure} style={btn(C.navy, 'var(--f-papier)')}><FolderPlus size={15} /> Struktur anlegen</button>
             </div>
           </div>
         </div>
@@ -921,7 +928,7 @@ export default function ProjectSafe() {
       {/* Schwärzen-Dialog */}
       {redactItem && (
         <div onClick={() => setRedactItem(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 300 }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.5rem', maxWidth: 520, width: '92%' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.5rem', maxWidth: 520, width: '92%' }}>
             <div style={{ fontWeight: 700, color: C.navy, marginBottom: '0.3rem' }}>Schwärzen: {displayName(redactItem.name)}</div>
             <div style={{ fontSize: '0.82rem', color: C.muted, marginBottom: '0.9rem' }}>
               Begriffe eingeben (einer je Zeile oder mit Komma getrennt). Alle Fundstellen werden geschwärzt und der Text an diesen Stellen wirklich entfernt. Es entsteht eine neue Kopie „(geschwärzt)", das Original bleibt unverändert.
@@ -930,15 +937,15 @@ export default function ProjectSafe() {
               placeholder={'z. B.\nMüller GmbH\nHerr Schmidt\n3,2 Mio'}
               style={{ width: '100%', boxSizing: 'border-box', fontSize: '0.86rem', padding: '0.6rem', border: `1px solid ${C.border}`, borderRadius: 8, outline: 'none', resize: 'vertical' }} />
             {redactPreview && (
-              <div style={{ fontSize: '0.8rem', color: redactPreview.total ? '#166534' : '#b91c1c', marginTop: '0.6rem' }}>
+              <div style={{ fontSize: '0.8rem', color: redactPreview.total ? 'var(--f-gut)' : 'var(--f-rot)', marginTop: '0.6rem' }}>
                 {redactPreview.total ? `${redactPreview.total} Fundstelle(n) gefunden: ` : 'Keine Fundstellen (bei gescannten Bild-PDFs ohne Textebene findet die Suche nichts).'}
                 {redactPreview.total ? Object.entries(redactPreview.per_term).map(([t, c]) => `„${t}" (${c})`).join(', ') : ''}
               </div>
             )}
             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button onClick={() => setRedactItem(null)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: '0.85rem' }}>Abbrechen</button>
-              <button onClick={runRedactPreview} disabled={redactBusy || !redactTermList().length} style={btn('#fff', C.navy, true)}>{redactBusy ? 'Prüfe…' : 'Vorschau: Fundstellen zählen'}</button>
-              <button onClick={runRedact} disabled={redactBusy || !redactTermList().length} style={btn(C.navy, '#fff')}><Eraser size={15} /> Geschwärzte Kopie erstellen</button>
+              <button onClick={runRedactPreview} disabled={redactBusy || !redactTermList().length} style={btn('var(--f-papier)', C.navy, true)}>{redactBusy ? 'Prüfe…' : 'Vorschau: Fundstellen zählen'}</button>
+              <button onClick={runRedact} disabled={redactBusy || !redactTermList().length} style={btn(C.navy, 'var(--f-papier)')}><Eraser size={15} /> Geschwärzte Kopie erstellen</button>
             </div>
           </div>
         </div>
@@ -947,7 +954,7 @@ export default function ProjectSafe() {
       {/* Einheitliche Struktur und Übernahme aus fremden Datenräumen (v0.404) */}
       {stdOffen && (
         <div onClick={() => setStdOffen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, width: 'min(820px, 96vw)', maxHeight: '90vh', overflow: 'auto', padding: '1.2rem 1.4rem' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, width: 'min(820px, 96vw)', maxHeight: '90vh', overflow: 'auto', padding: '1.2rem 1.4rem' }}>
             <h3 style={{ margin: '0 0 4px', color: C.navy }}>Einheitliche Struktur</h3>
             <p style={{ fontSize: '0.83rem', color: C.muted, margin: '0 0 12px', lineHeight: 1.55 }}>
               Sieben Bereiche, darunter je drei bis fünf Unterordner, nicht tiefer. Dateien werden nach ihrem Namen
@@ -981,7 +988,7 @@ export default function ProjectSafe() {
             )}
             {stdPlan && stdPlan.offen.length > 0 && (
               <details style={{ marginBottom: 10 }}>
-                <summary style={{ cursor: 'pointer', fontSize: '0.83rem', fontWeight: 700, color: '#92400e' }}>Bleiben liegen, bitte selbst einsortieren ({stdPlan.offen.length})</summary>
+                <summary style={{ cursor: 'pointer', fontSize: '0.83rem', fontWeight: 700, color: 'var(--f-warn)' }}>Bleiben liegen, bitte selbst einsortieren ({stdPlan.offen.length})</summary>
                 <div style={{ maxHeight: 160, overflow: 'auto', marginTop: 6, fontSize: '0.76rem', color: C.muted }}>
                   {stdPlan.offen.map((o) => <div key={o.id}>{o.jetzt}</div>)}
                 </div>
@@ -989,10 +996,10 @@ export default function ProjectSafe() {
             )}
 
             <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-              <button onClick={stdVorschau} disabled={stdBusy} style={btn('#fff', C.navy, true)}>Vorschau neu berechnen</button>
-              <button onClick={stdAnwenden} disabled={stdBusy || !stdPlan} style={btn(C.navy, '#fff')}>{stdBusy ? 'Läuft…' : 'Umbau ausführen'}</button>
+              <button onClick={stdVorschau} disabled={stdBusy} style={btn('var(--f-papier)', C.navy, true)}>Vorschau neu berechnen</button>
+              <button onClick={stdAnwenden} disabled={stdBusy || !stdPlan} style={btn(C.navy, 'var(--f-papier)')}>{stdBusy ? 'Läuft…' : 'Umbau ausführen'}</button>
               <div style={{ flex: 1 }} />
-              <button onClick={() => setStdOffen(false)} style={btn('#fff', C.muted, true)}>Schließen</button>
+              <button onClick={() => setStdOffen(false)} style={btn('var(--f-papier)', C.muted, true)}>Schließen</button>
             </div>
 
             <h4 style={{ margin: '0 0 4px', color: C.navy, fontSize: '0.9rem' }}>Struktur aus einem anderen Datenraum übernehmen</h4>
@@ -1004,14 +1011,14 @@ export default function ProjectSafe() {
               placeholder={'1. Finanzen\n  1.1 Jahresabschluss 2023\n  1.2 BWA\n2. Personal\n  2.1 Gehaltsliste'}
               style={{ width: '100%', boxSizing: 'border-box', padding: '0.6rem 0.8rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.8rem', fontFamily: 'monospace', resize: 'vertical' }} />
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-              <button onClick={listeLesen} disabled={stdBusy || listeText.trim().length < 3} style={btn(C.navy, '#fff')}>Liste zuordnen</button>
+              <button onClick={listeLesen} disabled={stdBusy || listeText.trim().length < 3} style={btn(C.navy, 'var(--f-papier)')}>Liste zuordnen</button>
             </div>
             {listePlan && (
               <div style={{ marginTop: 10, maxHeight: 240, overflow: 'auto', fontSize: '0.78rem', border: `1px solid ${C.border}`, borderRadius: 8 }}>
                 {listePlan.plan.map((z, i) => (
-                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '4px 8px', borderBottom: `1px solid ${C.border}`, background: z.ziel ? '#fff' : '#FFFBEB' }}>
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '4px 8px', borderBottom: `1px solid ${C.border}`, background: z.ziel ? 'var(--f-papier)' : 'var(--f-warn-hell)' }}>
                     <span style={{ paddingLeft: z.ebene * 14, color: C.text }}>{z.name}</span>
-                    <span style={{ color: z.ziel ? C.navy : '#92400e', whiteSpace: 'nowrap' }}>{z.ziel || 'nicht zuzuordnen'}</span>
+                    <span style={{ color: z.ziel ? C.navy : 'var(--f-warn)', whiteSpace: 'nowrap' }}>{z.ziel || 'nicht zuzuordnen'}</span>
                   </div>
                 ))}
               </div>
@@ -1023,7 +1030,7 @@ export default function ProjectSafe() {
       {/* Struktur aufräumen */}
       {planOffen && (
         <div onClick={() => setPlanOffen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 320, padding: '1rem' }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.3rem', width: '100%', maxWidth: 760, maxHeight: '88vh', overflowY: 'auto' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.3rem', width: '100%', maxWidth: 760, maxHeight: '88vh', overflowY: 'auto' }}>
             <div style={{ fontWeight: 700, color: C.navy, fontSize: '1.02rem', marginBottom: '0.3rem' }}>Struktur aufräumen</div>
             <p style={{ fontSize: '0.82rem', color: C.muted, marginTop: 0 }}>
               Je Zeile „Quelle =&gt; Ziel". Der Inhalt der Quelle wandert in das Ziel, der leere Quellordner geht in den Papierkorb.
@@ -1033,10 +1040,10 @@ export default function ProjectSafe() {
             <textarea value={planText} onChange={e => setPlanText(e.target.value)} rows={12}
               style={{ width: '100%', boxSizing: 'border-box', fontFamily: 'ui-monospace, monospace', fontSize: '0.79rem', padding: '0.6rem', border: `1px solid ${C.border}`, borderRadius: 8 }} />
             <div style={{ display: 'flex', gap: '0.6rem', marginTop: '0.7rem', flexWrap: 'wrap' }}>
-              <button onClick={planPruefen} disabled={planBusy} style={btn('#fff', C.navy, true)}>{planBusy ? 'Prüfe…' : 'Vorschau'}</button>
-              <button onClick={planAnwenden} disabled={planBusy || !planVorschau} style={btn(planVorschau ? '#166534' : '#9ca3af', '#fff')}>Umbauen</button>
+              <button onClick={planPruefen} disabled={planBusy} style={btn('var(--f-papier)', C.navy, true)}>{planBusy ? 'Prüfe…' : 'Vorschau'}</button>
+              <button onClick={planAnwenden} disabled={planBusy || !planVorschau} style={btn(planVorschau ? 'var(--f-gut)' : 'var(--f-leiser)', 'var(--f-papier)')}>Umbauen</button>
               <span style={{ flex: 1 }} />
-              <button onClick={() => setPlanOffen(false)} style={btn('#fff', C.muted, true)}>Abbrechen</button>
+              <button onClick={() => setPlanOffen(false)} style={btn('var(--f-papier)', C.muted, true)}>Abbrechen</button>
             </div>
             {planVorschau && (
               <div style={{ marginTop: '0.9rem', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.7rem', background: C.bg }}>
@@ -1046,7 +1053,7 @@ export default function ProjectSafe() {
                 {planVorschau.aktionen.length === 0
                   ? <div style={{ fontSize: '0.8rem', color: C.muted }}>Nichts zu tun.</div>
                   : planVorschau.aktionen.map((a, i) => (
-                    <div key={i} style={{ fontSize: '0.78rem', color: /nicht gefunden|übersprungen/.test(a) ? '#b91c1c' : C.text }}>{a}</div>
+                    <div key={i} style={{ fontSize: '0.78rem', color: /nicht gefunden|übersprungen/.test(a) ? 'var(--f-rot)' : C.text }}>{a}</div>
                   ))}
               </div>
             )}
@@ -1067,11 +1074,11 @@ export default function ProjectSafe() {
           sollte statt zu entscheiden. */}
       {plan && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 320 }}>
-          <div style={{ background: '#fff', borderRadius: 12, padding: '1.4rem 1.5rem', maxWidth: 760, width: '92%', maxHeight: '82vh', overflow: 'auto' }}>
+          <div style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.4rem 1.5rem', maxWidth: 760, width: '92%', maxHeight: '82vh', overflow: 'auto' }}>
             <div style={{ fontWeight: 700, color: C.navy, marginBottom: '0.3rem' }}>Abgleich mit dem Datenraum</div>
 
             {plan.fremd && (
-              <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.84rem', lineHeight: 1.55, margin: '0.6rem 0 0.9rem' }}>
+              <div style={{ background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', color: 'var(--f-rot)', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.84rem', lineHeight: 1.55, margin: '0.6rem 0 0.9rem' }}>
                 <strong>Gehört das hierher?</strong><br />{plan.fremd}
               </div>
             )}
@@ -1102,7 +1109,7 @@ export default function ProjectSafe() {
                 </div>
                 <div style={{ maxHeight: 120, overflow: 'auto', border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.4rem 0.6rem' }}>
                   {plan.neue_ordner.map((o) => (
-                    <div key={o} style={{ fontSize: '0.74rem', color: o.includes('/') ? '#444' : '#92400e' }}>
+                    <div key={o} style={{ fontSize: '0.74rem', color: o.includes('/') ? 'var(--f-tinte)' : 'var(--f-warn)' }}>
                       {o}{o.includes('/') ? '' : '  (auf der obersten Ebene)'}
                     </div>
                   ))}
@@ -1113,12 +1120,12 @@ export default function ProjectSafe() {
             {plan.zahlen.geaendert > 0 && (
               <div style={{ display: 'flex', gap: 8, marginBottom: '0.6rem' }}>
                 <button onClick={() => setPlan((p) => ({ ...p, entscheidungen: {} }))}
-                  style={{ border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', background: '#fff', fontSize: '0.76rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                  style={{ border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', background: 'var(--f-papier)', fontSize: '0.76rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
                   Alle übernehmen
                 </button>
                 <button onClick={() => setPlan((p) => ({ ...p, entscheidungen: Object.fromEntries(
                   p.eintraege.filter((e) => e.art === 'geaendert').map((e) => [e.pfad, 'belassen'])) }))}
-                  style={{ border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', background: '#fff', fontSize: '0.76rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                  style={{ border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.3rem 0.7rem', background: 'var(--f-papier)', fontSize: '0.76rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
                   Alle belassen
                 </button>
               </div>
@@ -1126,11 +1133,11 @@ export default function ProjectSafe() {
 
             <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, maxHeight: 280, overflow: 'auto' }}>
               {plan.eintraege.map((e) => (
-                <div key={e.pfad} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '0.35rem 0.6rem', borderBottom: '1px solid #f1f1f1', fontSize: '0.76rem' }}>
-                  <span style={{ minWidth: 92, fontWeight: 700, color: e.art === 'neu' ? '#065f46' : e.art === 'geaendert' ? '#92400e' : C.muted }}>
+                <div key={e.pfad} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '0.35rem 0.6rem', borderBottom: '1px solid var(--f-linie)', fontSize: '0.76rem' }}>
+                  <span style={{ minWidth: 92, fontWeight: 700, color: e.art === 'neu' ? 'var(--f-gut)' : e.art === 'geaendert' ? 'var(--f-warn)' : C.muted }}>
                     {e.art === 'neu' ? 'neu' : e.art === 'geaendert' ? 'geändert' : 'unverändert'}
                   </span>
-                  <span style={{ flex: 1, color: '#444' }}>
+                  <span style={{ flex: 1, color: 'var(--f-tinte)' }}>
                     {e.ordner ? <span style={{ color: C.muted }}>{e.ordner}/</span> : null}{e.name}
                   </span>
                   {e.art === 'geaendert' && (
@@ -1147,11 +1154,11 @@ export default function ProjectSafe() {
 
             <div style={{ display: 'flex', gap: 8, marginTop: '1rem', justifyContent: 'flex-end' }}>
               <button onClick={() => { setPlan(null); setMsg('Abgebrochen, es wurde nichts hochgeladen.'); }}
-                style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 1rem', background: '#fff', fontWeight: 700, color: C.navy, cursor: 'pointer', fontSize: '0.82rem' }}>
+                style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 1rem', background: 'var(--f-papier)', fontWeight: 700, color: C.navy, cursor: 'pointer', fontSize: '0.82rem' }}>
                 Abbrechen
               </button>
               <button onClick={() => schreiben(plan.fileEntries, plan.folderPaths, plan.entscheidungen)}
-                style={{ border: 'none', borderRadius: 8, padding: '0.5rem 1.1rem', background: '#065f46', color: '#fff', fontWeight: 700, cursor: 'pointer', fontSize: '0.82rem' }}>
+                style={{ border: 'none', borderRadius: 8, padding: '0.5rem 1.1rem', background: 'var(--f-gut)', color: 'var(--f-papier)', fontWeight: 700, cursor: 'pointer', fontSize: '0.82rem' }}>
                 Hochladen
               </button>
             </div>
@@ -1162,11 +1169,11 @@ export default function ProjectSafe() {
       {/* Publish-Dialog */}
       {publishItem && (
         <div onClick={() => setPublishItem(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 300 }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: '1.5rem', maxWidth: 420, width: '90%' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.5rem', maxWidth: 420, width: '90%' }}>
             <div style={{ fontWeight: 700, color: C.navy, marginBottom: '0.4rem' }}>In Datenraum übernehmen</div>
             <div style={{ fontSize: '0.83rem', color: C.muted, marginBottom: '1rem' }}>{publishItem.all ? 'Alle Dateien dieses Mandats werden als freigebbare Dokumente kopiert (bereits vorhandene werden übersprungen). ' : publishItem.is_folder ? `Alle Dateien im Ordner „${publishItem.name}" (inkl. Unterordner) werden kopiert. ` : `„${publishItem.name}" wird als freigebbares Dokument kopiert. `}Zugriffsebene wählen:</div>
             {[['public', 'Teaser (öffentlich)'], ['nda', 'IM (nach NDA)'], ['approved', 'Datenraum (nach Freigabe)']].map(([lvl, lbl]) => (
-              <button key={lvl} onClick={() => doPublish(lvl)} style={{ display: 'block', width: '100%', textAlign: 'left', padding: '0.7rem 0.9rem', marginBottom: '0.5rem', border: `1px solid ${C.border}`, borderRadius: 8, background: '#fff', cursor: 'pointer', fontSize: '0.86rem', fontWeight: 600, color: C.navy }}>{lbl}</button>
+              <button key={lvl} onClick={() => doPublish(lvl)} style={{ display: 'block', width: '100%', textAlign: 'left', padding: '0.7rem 0.9rem', marginBottom: '0.5rem', border: `1px solid ${C.border}`, borderRadius: 8, background: 'var(--f-papier)', cursor: 'pointer', fontSize: '0.86rem', fontWeight: 600, color: C.navy }}>{lbl}</button>
             ))}
             <button onClick={() => setPublishItem(null)} style={{ marginTop: '0.5rem', background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: '0.82rem' }}>Abbrechen</button>
           </div>
@@ -1181,10 +1188,10 @@ const iconBtn = { background: 'none', border: 'none', cursor: 'pointer', color: 
 // Trefferausschnitt: Server markiert Fundstellen mit « … », hier hervorgehoben.
 function renderSafeSnippet(s) {
   return String(s).split(/[«»]/).map((p, i) => (i % 2 === 1
-    ? <mark key={i} style={{ background: '#fde68a', padding: '0 1px', borderRadius: 2 }}>{p}</mark>
+    ? <mark key={i} style={{ background: 'var(--f-linie-stark)', padding: '0 1px', borderRadius: 2 }}>{p}</mark>
     : <span key={i}>{p}</span>));
 }
 const thS = { padding: '0.5rem 0.7rem', textAlign: 'left', fontWeight: 600, color: C.navy, fontSize: '0.68rem' };
-const tdS = { padding: '0.5rem 0.7rem', color: '#334155' };
-const miniBtn = { display: 'inline-flex', alignItems: 'center', gap: 4, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.3rem 0.55rem', fontSize: '0.72rem', cursor: 'pointer', color: C.navy };
+const tdS = { padding: '0.5rem 0.7rem', color: 'var(--f-leise)' };
+const miniBtn = { display: 'inline-flex', alignItems: 'center', gap: 4, background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.3rem 0.55rem', fontSize: '0.72rem', cursor: 'pointer', color: C.navy };
 const crumbBtn = { background: 'none', border: 'none', color: C.accent, cursor: 'pointer', fontSize: '0.82rem', fontWeight: 600, padding: 0 };
