@@ -79,19 +79,39 @@ console.log('\n══ Die umgestellten Reiter ══');
   };
   const nutzer = stueck("{activeTab === 'users' && (", "{/* Sprint 6: Bewertungs-Leads Tab */}");
   const ndas = stueck("{activeTab === 'ndas' && (\n", "{activeTab === 'phalanx' && (");
+  const projekte = stueck("{activeTab === 'projects' && (\n", "{/* NDAs Tab */}");
+  const kontakte = stueck("{activeTab === 'contacts' && (\n", "{drawerContact && (");
+  const pruefpfad = stueck("{activeTab === 'audit' && (\n", "{/* New Project Modal */}");
 
   ok('der Reiter Nutzer wurde gefunden', nutzer.length > 500, String(nutzer.length));
   ok('der Reiter NDA-Anfragen wurde gefunden', ndas.length > 500, String(ndas.length));
+  ok('der Reiter Projekte wurde gefunden', projekte.length > 500, String(projekte.length));
+  ok('der Reiter Kontakte wurde gefunden', kontakte.length > 500, String(kontakte.length));
+  ok('der Pruefpfad wurde gefunden', pruefpfad.length > 500, String(pruefpfad.length));
 
-  for (const [name, text] of [['Nutzer', nutzer], ['NDA-Anfragen', ndas]]) {
+  for (const [name, text] of [['Nutzer', nutzer], ['NDA-Anfragen', ndas], ['Projekte', projekte], ['Kontakte', kontakte], ['Pruefpfad', pruefpfad]]) {
     const hexe = (text.match(/#[0-9a-f]{6}\b/gi) || []);
     ok(`${name} setzt keine eigenen Farben mehr`, hexe.length === 0, hexe.join(' '));
     ok(`${name} benutzt die eine Tabellenform`, /className="liste"/.test(text));
-    ok(`${name} benutzt die Knopfformen`, /className="knopf/.test(text));
+    // Kontakte hat keine Knoepfe in der Zeile: Dort oeffnet der Klick auf die
+    // Zeile die ganze Sicht. Das ist Absicht und keine Luecke.
+    if (name === 'Kontakte') ok('Kontakte macht die Zeile selbst waehlbar', /className="waehlbar"/.test(text));
+    else ok(`${name} benutzt die Knopfformen`, /className="knopf/.test(text));
     ok(`${name} sagt, wenn nichts da ist`, /className="nichts"/.test(text));
   }
   ok('Nutzer zeigt den Stand als Kennzeichen', /kennzeichen gut|kennzeichen warnt/.test(nutzer));
   ok('NDA-Anfragen leitet die Art des Kennzeichens aus dem Stand ab', /const art =/.test(ndas));
+}
+
+console.log('\n══ Keine eigenen Farben mehr im Verwaltungsbereich (v0.532) ══');
+{
+  // Nicht nur die umgestellten Reiter: Im ganzen Verwaltungsbereich steht
+  // kein Farbwert mehr im Code. Die Farben kommen aus dem Regelwerk, auch an
+  // den Stellen, die noch nicht Zeile fuer Zeile umgeschrieben sind, weil die
+  // Bausteine CARD, BTN, TH, TD und das Objekt C darauf zeigen.
+  const hexe = (jsx.match(/#[0-9a-fA-F]{3,6}\b/g) || []);
+  ok('Admin.jsx fuehrt keinen eigenen Farbwert mehr', hexe.length === 0, hexe.join(' '));
+  ok('und holt sie aus dem Regelwerk', /var\(--f-tinte\)/.test(jsx) && /var\(--f-linie\)/.test(jsx));
 }
 
 console.log('\n══ Der Rahmen ══');

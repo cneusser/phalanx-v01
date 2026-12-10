@@ -29,15 +29,20 @@ const fieldOptions = (key, mandateType) => {
   return null;
 };
 
+// Die Farben dieser Seite zeigen seit v0.532 auf das Gestaltungsregelwerk.
+// Damit folgen auch die Stellen, die noch nicht Zeile für Zeile umgeschrieben
+// sind, derselben Palette: Wer C.border benutzt, bekommt dieselbe Linie wie
+// eine Tafel, ohne dass die Stelle angefasst werden muss. Die Werte selbst
+// stehen in arbeitsflaeche.css und nirgends sonst.
 const C = {
-  navy:   '#111820',
-  accent: '#1D4E89',
-  steel:  '#8AB4D4',
-  bg:     '#F8FAFC',
-  card:   '#FFFFFF',
-  border: '#E2E8F0',
-  text:   '#0F172A',
-  muted:  '#64748B',
+  navy:   'var(--f-tinte)',
+  accent: 'var(--f-primaer)',
+  steel:  'var(--f-leiser)',
+  bg:     'var(--f-grund)',
+  card:   'var(--f-papier)',
+  border: 'var(--f-linie)',
+  text:   'var(--f-tinte)',
+  muted:  'var(--f-leise)',
 };
 
 const KPICard = ({ label, value, sub, icon: Icon, color = C.navy, onClick }) => (
@@ -48,7 +53,7 @@ const KPICard = ({ label, value, sub, icon: Icon, color = C.navy, onClick }) => 
       <div>
         <div style={{ fontSize: '2rem', fontWeight: 700, color }}>{value}</div>
         <div style={{ fontSize: '0.82rem', color: C.muted, marginTop: '0.15rem' }}>{label}</div>
-        {sub && <div style={{ fontSize: '0.72rem', color: '#aaa', marginTop: '0.1rem' }}>{sub}</div>}
+        {sub && <div style={{ fontSize: '0.72rem', color: 'var(--f-leiser)', marginTop: '0.1rem' }}>{sub}</div>}
       </div>
       <div style={{ width: 40, height: 40, background: `${color}12`, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Icon size={18} color={color} />
@@ -76,46 +81,49 @@ const Sparkline = ({ data = [], color = C.accent, w = 240, h = 40 }) => {
 
 const sum = (arr = []) => arr.reduce((a, b) => a + (b.v || 0), 0);
 
+// Die Beschriftung eines Standes. Die Farbpaare, die hier bis v0.532 standen,
+// sind entfallen: Welche Farbe ein Stand hat, entscheidet seit dem
+// Gestaltungsregelwerk die Art des Kennzeichens, nicht diese Tabelle.
 const statusMap = {
-  requested: { label: 'Angefordert', color: '#f59e0b', bg: '#fef3c7' },
-  sent:      { label: 'Versendet',   color: '#3b82f6', bg: '#dbeafe' },
-  signed:    { label: 'Unterschrieben', color: '#8b5cf6', bg: '#ede9fe' },
-  approved:  { label: 'Freigegeben', color: '#10b981', bg: '#d1fae5' },
-  rejected:  { label: 'Abgelehnt',   color: '#ef4444', bg: '#fee2e2' },
+  requested: { label: 'Angefragt' },
+  sent:      { label: 'Versendet' },
+  signed:    { label: 'Unterzeichnet' },
+  approved:  { label: 'Freigegeben' },
+  rejected:  { label: 'Abgelehnt' },
 };
 
-// Audit-Trail Action Badge
-const auditActionStyle = (action) => {
-  if (!action) return { bg: '#f1f5f9', color: '#334155' };
-  const a = action.toUpperCase();
-  if (a.includes('UPLOAD') || a.includes('CREATE')) return { bg: '#dbeafe', color: '#1e40af' };
-  if (a.includes('DOWNLOAD')) return { bg: '#dcfce7', color: '#166534' };
-  if (a.includes('DELETE')) return { bg: '#fee2e2', color: '#991b1b' };
-  if (a.includes('APPROVED') || a.includes('APPROVE')) return { bg: '#d1fae5', color: '#065f46' };
-  if (a.includes('REJECTED') || a.includes('REJECT')) return { bg: '#fee2e2', color: '#991b1b' };
-  if (a.includes('SIGNED') || a.includes('SIGN')) return { bg: '#ede9fe', color: '#5b21b6' };
-  if (a.includes('UPDATE')) return { bg: '#fef3c7', color: '#92400e' };
-  return { bg: '#f1f5f9', color: '#334155' };
-};
+// Die sieben Farbpaare, die einen Eintrag im Prüfpfad einfärbten, sind in
+// v0.532 entfallen. Ein Prüfpfad soll gelesen und nicht überflogen werden; wer
+// nach etwas Bestimmtem sucht, nimmt den Filter, nicht die Farbe.
 
+// Vier Bausteine, die an vielen Stellen dieser Seite verwendet werden. Sie
+// lesen seit v0.532 aus dem Gestaltungsregelwerk (arbeitsflaeche.css) statt
+// eigene Werte zu führen. Das ist der billigste Weg, die Stellen mitzunehmen,
+// die noch nicht Zeile für Zeile umgeschrieben sind: Wer CARD benutzt, sieht
+// damit aus wie eine Tafel, ohne dass die Stelle angefasst werden muss.
 const INPUT_STYLE = {
-  width: '100%', padding: '0.6rem 0.8rem',
-  border: `1px solid ${C.border}`, borderRadius: 6,
-  fontSize: '0.875rem', outline: 'none', boxSizing: 'border-box',
-  background: '#fff',
+  width: '100%', padding: '8px 10px',
+  border: '1px solid var(--f-linie-stark)', borderRadius: 'var(--f-radius)',
+  fontSize: '13px', boxSizing: 'border-box',
+  background: 'var(--f-papier)', color: 'var(--f-tinte)',
 };
 
 // Für den Reiter „Berichte" (v0.418).
 const CARD = {
-  background: '#fff', border: `1px solid ${C.border}`, borderRadius: 10,
-  padding: '1.25rem',
+  background: 'var(--f-papier)', border: '1px solid var(--f-linie)',
+  borderRadius: 'var(--f-radius)', padding: '16px',
 };
 const BTN = {
-  background: C.navy, color: '#fff', border: 'none', borderRadius: 8,
-  padding: '0.55rem 1.1rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer',
+  background: 'var(--f-tinte)', color: 'var(--f-papier)', border: '1px solid var(--f-tinte)',
+  borderRadius: 'var(--f-radius)', padding: '8px 13px', fontWeight: 700,
+  fontSize: '12.5px', cursor: 'pointer',
 };
-const TH = { padding: '0.4rem 0.5rem', fontWeight: 700 };
-const TD = { padding: '0.4rem 0.5rem', verticalAlign: 'top' };
+const TH = {
+  padding: '9px 12px', fontWeight: 700, fontSize: '11px', letterSpacing: '.08em',
+  textTransform: 'uppercase', color: 'var(--f-leise)', textAlign: 'left',
+  borderBottom: '1px solid var(--f-linie-stark)',
+};
+const TD = { padding: '10px 12px', verticalAlign: 'top', borderBottom: '1px solid var(--f-linie)' };
 
 // ── Konten und Kontakte abgleichen (v0.403) ─────────────────────────────────
 // Findet Interessenten, die in einem Mandat stehen, aber kein verknüpftes
@@ -157,7 +165,7 @@ function KontoAbgleich({ C, show }) {
           </div>
         </div>
         <button onClick={pruefen} disabled={laden}
-          style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 7, padding: '0.5rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: laden ? 'default' : 'pointer' }}>
+          style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.5rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: laden ? 'default' : 'pointer' }}>
           {laden ? 'Wird geprüft…' : 'Bestand prüfen'}
         </button>
       </div>
@@ -165,13 +173,13 @@ function KontoAbgleich({ C, show }) {
       {offen && daten && (
         <div style={{ marginTop: '0.8rem' }}>
           {faelle.length === 0 ? (
-            <div style={{ background: '#ECFDF5', border: '1px solid #a7f3d0', color: '#065f46', borderRadius: 7, padding: '0.6rem 0.8rem', fontSize: '0.82rem' }}>
+            <div style={{ background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', color: 'var(--f-gut)', borderRadius: 7, padding: '0.6rem 0.8rem', fontSize: '0.82rem' }}>
               Keine offenen Fälle. {daten.geprueft} Kontakte ohne Konto geprüft, zu keinem davon gibt es ein passendes Konto.
               Wer kein Konto hat, muss zur Plattform eingeladen werden.
             </div>
           ) : (
             <>
-              <div style={{ fontSize: '0.8rem', color: '#92400e', marginBottom: 6 }}>
+              <div style={{ fontSize: '0.8rem', color: 'var(--f-warn)', marginBottom: 6 }}>
                 {faelle.length} {faelle.length === 1 ? 'Kontakt' : 'Kontakte'} ohne Verknüpfung, zu denen es ein passendes Konto gibt.
                 Prüfen Sie jeden Vorschlag, bevor Sie ihn übernehmen.
               </div>
@@ -184,18 +192,18 @@ function KontoAbgleich({ C, show }) {
                     {f.email || 'keine E-Mail am Kontakt'}{f.company ? ` · ${f.company}` : ''}
                   </div>
                   {f.kandidaten.map((k) => (
-                    <div key={k.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem', flexWrap: 'wrap', background: '#F8FAFC', borderRadius: 6, padding: '0.45rem 0.6rem', marginTop: 4 }}>
+                    <div key={k.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem', flexWrap: 'wrap', background: 'var(--f-weich)', borderRadius: 6, padding: '0.45rem 0.6rem', marginTop: 4 }}>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontSize: '0.8rem', color: C.navy }}>
                           <strong>{k.name || k.email}</strong> · {k.email}
-                          <span style={{ marginLeft: 8, background: k.punkte >= 85 ? '#dcfce7' : '#fef3c7', color: k.punkte >= 85 ? '#166534' : '#92400e', borderRadius: 20, padding: '1px 8px', fontSize: '0.68rem', fontWeight: 700 }}>
+                          <span style={{ marginLeft: 8, background: k.punkte >= 85 ? 'var(--f-gut-hell)' : 'var(--f-warn-hell)', color: k.punkte >= 85 ? 'var(--f-gut)' : 'var(--f-warn)', borderRadius: 20, padding: '1px 8px', fontSize: '0.68rem', fontWeight: 700 }}>
                             {k.punkte >= 85 ? 'sehr wahrscheinlich' : 'zu prüfen'}
                           </span>
                         </div>
                         <div style={{ fontSize: '0.72rem', color: C.muted }}>{k.gruende.join(' · ')}</div>
                       </div>
                       <button onClick={() => verknuepfen(f.kontakt_id, k.id, k.name || k.email)}
-                        style={{ background: '#065f46', color: '#fff', border: 'none', borderRadius: 6, padding: '0.35rem 0.8rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                        style={{ background: 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.35rem 0.8rem', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                         Verknüpfen
                       </button>
                     </div>
@@ -272,19 +280,19 @@ export default function Admin() {
   };
 
   const stapelLeiste = (art) => (
-    <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 8, paddingTop: 8, borderTop: '1px solid #e2e8f0' }}>
-      <span style={{ fontSize: '0.74rem', color: '#777' }}>{stapel[art].length} ausgewählt</span>
+    <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--f-linie)' }}>
+      <span style={{ fontSize: '0.74rem', color: 'var(--f-leise)' }}>{stapel[art].length} ausgewählt</span>
       <select value={stapelFeld[art]} onChange={(e) => setStapelFeld((f) => ({ ...f, [art]: e.target.value }))}
-        style={{ border: '1px solid #ddd', borderRadius: 6, padding: '0.25rem 0.4rem', fontSize: '0.74rem' }}>
+        style={{ border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.25rem 0.4rem', fontSize: '0.74rem' }}>
         {Object.entries(STAPEL_FELDER[art]).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
       </select>
       <input value={stapelWert[art]} onChange={(e) => setStapelWert((w) => ({ ...w, [art]: e.target.value }))}
-        placeholder="Wert" style={{ border: '1px solid #ddd', borderRadius: 6, padding: '0.25rem 0.4rem', fontSize: '0.74rem', width: 130 }} />
+        placeholder="Wert" style={{ border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.25rem 0.4rem', fontSize: '0.74rem', width: 130 }} />
       <button onClick={() => stapelSetzen(art)} disabled={!stapel[art].length || !stapelWert[art].trim()}
-        style={{ background: stapel[art].length && stapelWert[art].trim() ? '#065f46' : '#cbd5e1', color: '#fff', border: 'none', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: stapel[art].length ? 'pointer' : 'default' }}>
+        style={{ background: stapel[art].length && stapelWert[art].trim() ? 'var(--f-gut)' : 'var(--f-linie-stark)', color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: stapel[art].length ? 'pointer' : 'default' }}>
         Setzen
       </button>
-      <span style={{ fontSize: '0.7rem', color: '#999' }}>Nur leere Felder</span>
+      <span style={{ fontSize: '0.7rem', color: 'var(--f-leiser)' }}>Nur leere Felder</span>
     </div>
   );
 
@@ -1511,49 +1519,41 @@ export default function Admin() {
       {/* Overview */}
       {activeTab === 'overview' && (
         <>
-        {/* Sprint 16: Cockpit-Toolbar: Zeitraum + Export */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
-          <div style={{ display: 'flex', gap: '0.3rem', background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.25rem' }}>
-            {[['1d', 'Heute'], ['3d', '3 Tage'], ['7d', '7 Tage'], ['30d', '30 Tage'], ['90d', '90 Tage'], ['ytd', 'YTD']].map(([k, lbl]) => (
-              <button key={k} onClick={() => setRange(k)} style={{
-                border: 'none', cursor: 'pointer', borderRadius: 6, padding: '0.35rem 0.8rem', fontSize: '0.8rem', fontWeight: 600,
-                background: range === k ? C.navy : 'transparent', color: range === k ? '#fff' : C.muted,
-              }}>{lbl}</button>
-            ))}
-          </div>
-          <button onClick={exportAnalyticsCSV} disabled={!analytics} style={{
-            display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: C.card, color: C.navy,
-            border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.4rem 0.9rem', fontSize: '0.8rem', fontWeight: 600,
-            cursor: analytics ? 'pointer' : 'default',
-          }}><Download size={14} /> Kennzahlen exportieren (CSV)</button>
+        {/* Zeitraum und Ausfuhr (v0.532: aus der Regel gestaltet) */}
+        <div className="werkzeuge">
+          {[['1d', 'Heute'], ['3d', '3 Tage'], ['7d', '7 Tage'], ['30d', '30 Tage'], ['90d', '90 Tage'], ['ytd', 'Jahr']].map(([k, lbl]) => (
+            <button key={k} onClick={() => setRange(k)} className={range === k ? 'knopf erste klein' : 'knopf klein'}>{lbl}</button>
+          ))}
+          <span className="wachsend" />
+          <button onClick={exportAnalyticsCSV} disabled={!analytics} className="knopf klein">
+            <Download size={12} /> Kennzahlen als CSV
+          </button>
         </div>
 
-        {/* Datengetragene Schnellzugriff-Kacheln (Live-Kennzahl statt statischer Links) */}
+        {/* Was im Zeitraum hereinkam. Vorher acht Kacheln in acht Farben;
+            die Farbe sagte nichts, sie war nur da. Jetzt eine Zeile in einer
+            Schrift, und was null ist, bleibt leise. */}
         {(() => {
           const B = (analytics && analytics.badges) || {};
           // „im Zeitraum" reagiert auf den Umschalter oben, „aktuell" ist eine Momentaufnahme.
           const tiles = [
-            ['pipeline', 'Pipeline (CRM)', B.pipeline, 'in Prozess (aktuell)', C.accent],
-            ['ndas', 'NDA-Anfragen', B.ndas, 'im Zeitraum', '#f59e0b'],
-            ['users', 'Nutzer', B.users, 'neu im Zeitraum', '#8b5cf6'],
-            ['feedback', 'Feedback', B.feedback, 'im Zeitraum', '#0ea5e9'],
-            ['detvals', 'Ausf. Bewertungen', B.detvals, 'im Zeitraum', '#10b981'],
-            ['leads', 'Bewertungs-Leads', B.leads, 'im Zeitraum', C.accent],
-            ['projects', 'Projekte', B.projects, 'aktiv (aktuell)', C.navy],
-            ['activity', 'Aktivität', B.activity_today, 'Ereignisse im Zeitraum', C.muted],
+            ['pipeline', 'Pipeline (CRM)', B.pipeline, 'in Prozess, aktuell'],
+            ['ndas', 'NDA-Anfragen', B.ndas, 'im Zeitraum'],
+            ['users', 'Nutzer', B.users, 'neu im Zeitraum'],
+            ['feedback', 'Feedback', B.feedback, 'im Zeitraum'],
+            ['detvals', 'Ausführliche Bewertungen', B.detvals, 'im Zeitraum'],
+            ['leads', 'Bewertungs-Leads', B.leads, 'im Zeitraum'],
+            ['projects', 'Mandate', B.projects, 'aktiv, aktuell'],
+            ['activity', 'Aktivität', B.activity_today, 'Ereignisse im Zeitraum'],
           ];
           return (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.8rem', marginBottom: '1.5rem' }}>
-              {tiles.map(([key, label, val, suffix, color]) => (
-                <button key={key} onClick={() => setActiveTab(key)} style={{
-                  textAlign: 'left', background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.85rem 1rem',
-                  cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '0.15rem',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem' }}>
-                    <span style={{ fontSize: '1.5rem', fontWeight: 800, color: (val > 0 ? color : C.muted) }}>{val ?? '–'}</span>
-                    <span style={{ fontSize: '0.7rem', color: C.muted }}>{suffix}</span>
-                  </div>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: C.navy }}>{label}</span>
+            <div className="zahlen" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginBottom: '1.5rem' }}>
+              {tiles.map(([key, label, val, suffix], i) => (
+                <button key={key} onClick={() => setActiveTab(key)}
+                  style={i > 3 ? { borderTop: '1px solid var(--f-linie)' } : undefined}>
+                  <div className="wert">{val ?? 0}</div>
+                  <div className="was">{label}</div>
+                  <div className="dazu">{suffix}</div>
                 </button>
               ))}
             </div>
@@ -1562,63 +1562,52 @@ export default function Admin() {
 
         {/* Herkunft der Kontakte: von welcher Plattform kamen die Leads? */}
         {leadSources.length > 0 && (
-          <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: '1.25rem', marginBottom: '1.5rem' }}>
-            <h3 style={{ fontWeight: 700, color: C.text, marginBottom: '0.9rem', fontSize: '0.95rem' }}>
-              Herkunft der Kontakte <span style={{ fontWeight: 400, color: C.muted, fontSize: '0.8rem' }}>· woher unsere Leads kamen</span>
-            </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.7rem' }}>
-              {leadSources.map(s => (
-                <div key={s.source} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem', background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.7rem 0.9rem' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 700, color: C.navy, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.source}</div>
-                    <div style={{ fontSize: '0.7rem', color: C.muted }}>zuletzt {s.last_at ? new Date(s.last_at).toLocaleDateString('de-DE') : '–'}</div>
-                  </div>
-                  <span style={{ fontSize: '1.3rem', fontWeight: 800, color: C.accent }}>{s.count}</span>
+          <div className="tafel" style={{ marginBottom: '1.5rem' }}>
+            <div className="tafel-kopf">
+              <h2>Herkunft der Kontakte</h2>
+              <span className="beiwort">woher unsere Leads kamen</span>
+            </div>
+            <div className="zahlen" style={{ gridTemplateColumns: `repeat(${Math.min(leadSources.length, 5)}, 1fr)`, border: 0, borderRadius: 0, borderBottom: '1px solid var(--f-linie)' }}>
+              {leadSources.slice(0, 10).map(s => (
+                <div key={s.source}>
+                  <div className="wert">{s.count}</div>
+                  <div className="was">{s.source}</div>
+                  <div className="dazu">zuletzt {s.last_at ? new Date(s.last_at).toLocaleDateString('de-DE') : 'nie'}</div>
                 </div>
               ))}
             </div>
 
             {/* Was kam konkret herein und auf welches Mandat lief es? */}
             {leadRecent.length > 0 && (
-              <div style={{ marginTop: '1rem' }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: C.text, marginBottom: '0.4rem' }}>
-                  Zuletzt eingegangen <span style={{ fontWeight: 400, color: C.muted }}>· was kam herein und wohin lief es</span>
-                </div>
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
+              <div className="tafel-koerper">
+                <div className="werkzeuge"><span className="haupt">Zuletzt eingegangen</span></div>
+                <div className="cm-scroll-x">
+                  <table className="liste">
                     <thead>
-                      <tr style={{ color: C.muted, textAlign: 'left' }}>
-                        {['Kontakt', 'Quelle', 'Eingang (Input)', 'Mandat', 'Art', 'Datum'].map(h => (
-                          <th key={h} style={{ padding: '0.35rem 0.5rem', fontWeight: 600 }}>{h}</th>
-                        ))}
-                      </tr>
+                      <tr><th>Kontakt</th><th>Quelle</th><th>Eingang</th><th>Mandat</th><th>Art</th><th>Datum</th></tr>
                     </thead>
                     <tbody>
                       {leadRecent.map(r => (
-                        <tr key={r.id} style={{ borderTop: `1px solid ${C.border}` }}>
-                          <td style={{ padding: '0.4rem 0.5rem' }}>
+                        <tr key={r.id}>
+                          <td>
                             <button onClick={() => navigate(`/crm?contact=${r.id}`)}
-                              title="Kontakt im CRM öffnen"
-                              style={{ background: 'none', border: 'none', padding: 0, color: '#1D4E89', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', fontSize: '0.78rem' }}>
+                              title="Kontakt im CRM öffnen" className="knopf schlicht" style={{ fontWeight: 700 }}>
                               {[r.first_name, r.last_name].filter(Boolean).join(' ') || r.email}
                             </button>
                           </td>
-                          <td style={{ padding: '0.4rem 0.5rem', color: '#555' }}>{r.lead_source}</td>
-                          <td style={{ padding: '0.4rem 0.5rem', color: C.text }}>
-                            {r.lead_ref || <span style={{ color: C.muted }}>ohne Referenz</span>}
-                          </td>
-                          <td style={{ padding: '0.4rem 0.5rem' }}>
+                          <td>{r.lead_source}</td>
+                          <td>{r.lead_ref || <span className="leise">ohne Referenz</span>}</td>
+                          <td>
                             {r.project_id ? (
-                              <button onClick={() => setActiveTab('projects')}
-                                style={{ background: 'none', border: 'none', padding: 0, color: '#1D4E89', fontWeight: 700, cursor: 'pointer', fontSize: '0.78rem' }}>
+                              <button onClick={() => setActiveTab('projects')} className="knopf schlicht" style={{ fontWeight: 700 }}>
                                 {r.codename}
                               </button>
-                            ) : <span style={{ color: C.muted }}>keinem Mandat zugeordnet</span>}
+                            ) : <span className="leise">keinem Mandat zugeordnet</span>}
                           </td>
-                          <td style={{ padding: '0.4rem 0.5rem', color: C.muted }}>
-                            {{ marketplace: 'Marktplatz-Anfrage', nda: 'NDA', interest: 'Interesse', watchlist: 'beobachtet', mailing: 'Mailing' }[r.inbound_signal] || r.inbound_signal || '–'}
+                          <td className="leise">
+                            {{ marketplace: 'Marktplatz-Anfrage', nda: 'Vereinbarung', interest: 'Interesse', watchlist: 'beobachtet', mailing: 'Mailing' }[r.inbound_signal] || r.inbound_signal || ''}
                           </td>
-                          <td style={{ padding: '0.4rem 0.5rem', color: C.muted, whiteSpace: 'nowrap' }}>
+                          <td className="leise" style={{ whiteSpace: 'nowrap' }}>
                             {new Date(r.inbound_at || r.created_at).toLocaleDateString('de-DE')}
                           </td>
                         </tr>
@@ -1641,15 +1630,18 @@ export default function Admin() {
               return f.map((s, i) => {
                 const prev = i > 0 ? f[i - 1].value : null;
                 const conv = prev ? Math.round((s.value / Math.max(prev, 1)) * 100) : null;
-                const colors = ['#1D4E89', '#2563eb', '#8b5cf6', '#0ea5e9', '#f59e0b', '#10b981'];
+                // Ein Trichter liest sich an der Laenge der Balken, nicht an
+                // ihrer Farbe. Sechs Farben waren Schmuck und haben sechs
+                // Bedeutungen vorgetaeuscht, die es nicht gibt.
+                const balken = 'var(--f-primaer)';
                 return (
                   <div key={s.key} style={{ marginBottom: '0.6rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 3 }}>
                       <span style={{ color: C.text, fontWeight: 600 }}>{s.label}</span>
-                      <span style={{ color: C.muted }}>{s.value}{conv !== null && <span style={{ marginLeft: 8, color: conv >= 50 ? '#059669' : conv >= 25 ? '#d97706' : '#dc2626' }}>({conv}%)</span>}</span>
+                      <span style={{ color: C.muted }}>{s.value}{conv !== null && <span style={{ marginLeft: 8, color: conv >= 50 ? 'var(--f-gut)' : conv >= 25 ? 'var(--f-warn)' : 'var(--f-rot)' }}>({conv}%)</span>}</span>
                     </div>
                     <div style={{ background: C.bg, borderRadius: 5, height: 12, overflow: 'hidden' }}>
-                      <div style={{ width: `${Math.max(2, (s.value / max) * 100)}%`, height: '100%', background: colors[i % colors.length], borderRadius: 5 }} />
+                      <div style={{ width: `${Math.max(2, (s.value / max) * 100)}%`, height: '100%', background: balken, borderRadius: 5 }} />
                     </div>
                   </div>
                 );
@@ -1662,10 +1654,10 @@ export default function Admin() {
         {analytics && analytics.timeseries && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
             {[
-              ['new_users', 'Neue Nutzer', '#8b5cf6'],
-              ['ndas', 'NDA-Anfragen', '#f59e0b'],
-              ['dataroom', 'Datenraum-Zugriffe', '#0ea5e9'],
-              ['messages', 'Nachrichten', '#10b981'],
+              ['new_users', 'Neue Nutzer', 'var(--f-primaer)'],
+              ['ndas', 'NDA-Anfragen', 'var(--f-warn)'],
+              ['dataroom', 'Datenraum-Zugriffe', 'var(--f-primaer)'],
+              ['messages', 'Nachrichten', 'var(--f-gut)'],
             ].map(([key, label, color]) => {
               const series = (analytics.timeseries[key] || []).slice(range === 'ytd' ? -90 : 0);
               return (
@@ -1708,8 +1700,8 @@ export default function Admin() {
                     <td style={{ padding: '0.45rem 0.5rem', textAlign: 'right', color: C.muted }}>{m.age_days} T</td>
                     <td style={{ padding: '0.45rem 0.5rem' }}>
                       {m.stagnating
-                        ? <span style={{ background: '#fef3c7', color: '#92400e', padding: '0.1rem 0.5rem', borderRadius: 20, fontSize: '0.68rem', fontWeight: 700 }}>Stagniert · {m.idle_days} T</span>
-                        : <span style={{ color: '#059669', fontSize: '0.72rem' }}>aktiv · vor {m.idle_days} T</span>}
+                        ? <span style={{ background: 'var(--f-warn-hell)', color: 'var(--f-warn)', padding: '0.1rem 0.5rem', borderRadius: 20, fontSize: '0.68rem', fontWeight: 700 }}>Stagniert · {m.idle_days} T</span>
+                        : <span style={{ color: 'var(--f-gut)', fontSize: '0.72rem' }}>aktiv · vor {m.idle_days} T</span>}
                     </td>
                   </tr>
                 ))}
@@ -1735,7 +1727,7 @@ export default function Admin() {
                     </span>
                   ) : <strong>{a.actor}</strong>}
                   {' '}
-                  <span style={{ color: '#475569' }}>{a.text || a.action}</span>
+                  <span style={{ color: 'var(--f-leise)' }}>{a.text || a.action}</span>
                   {/* Wo: Klick öffnet das Mandat */}
                   {a.project && (
                     <>
@@ -1767,7 +1759,7 @@ export default function Admin() {
                   <div style={{ fontWeight: 600, fontSize: '0.85rem', color: C.text }}>{p.codename}</div>
                   <div style={{ fontSize: '0.72rem', color: C.muted }}>{p.industry} · {p.nda_count} NDAs</div>
                 </div>
-                <span style={{ background: p.status === 'active' ? '#d1fae5' : '#f0f0f0', color: p.status === 'active' ? '#065f46' : '#666', padding: '0.2rem 0.55rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 600 }}>
+                <span style={{ background: p.status === 'active' ? 'var(--f-gut-hell)' : 'var(--f-weich)', color: p.status === 'active' ? 'var(--f-gut)' : 'var(--f-leise)', padding: '0.2rem 0.55rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 600 }}>
                   {p.status === 'active' ? 'Aktiv' : p.status === 'draft' ? 'Entwurf' : 'Geschlossen'}
                 </span>
               </div>
@@ -1783,29 +1775,29 @@ export default function Admin() {
                 </div>
                 <div style={{ display: 'flex', gap: '0.4rem' }}>
                   {n.status === 'requested' && (
-                    <button onClick={() => sendNDA(n)} style={{ background: '#dbeafe', color: '#1d4ed8', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
+                    <button onClick={() => sendNDA(n)} style={{ background: 'var(--f-weich)', color: 'var(--f-primaer)', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
                       Versenden
                     </button>
                   )}
-                  <button onClick={() => approveNDA(n.id)} style={{ background: '#d1fae5', color: '#065f46', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
+                  <button onClick={() => approveNDA(n.id)} style={{ background: 'var(--f-gut-hell)', color: 'var(--f-gut)', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
                     Freigeben
                   </button>
-                  <button onClick={() => rejectNDA(n.id)} style={{ background: '#fee2e2', color: '#991b1b', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
+                  <button onClick={() => rejectNDA(n.id)} style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', border: 'none', padding: '0.25rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
                     Ablehnen
                   </button>
                 </div>
               </div>
             ))}
             {ndas.filter(n => ['requested', 'signed'].includes(n.status)).length === 0 && (
-              <p style={{ color: '#999', fontSize: '0.875rem', textAlign: 'center', padding: '1.5rem 0' }}>Keine offenen Anfragen</p>
+              <p style={{ color: 'var(--f-leiser)', fontSize: '0.875rem', textAlign: 'center', padding: '1.5rem 0' }}>Keine offenen Anfragen</p>
             )}
           </div>
         </div>
 
         {/* Pending User Approvals */}
         {users.filter(u => !u.is_approved).length > 0 && (
-          <div style={{ background: C.card, borderRadius: 6, padding: '1.5rem', border: `1px solid #fcd34d`, marginTop: '1.5rem' }}>
-            <h3 style={{ fontWeight: 600, color: '#92400e', marginBottom: '1rem', fontSize: '0.95rem' }}>
+          <div style={{ background: C.card, borderRadius: 6, padding: '1.5rem', border: `1px solid var(--f-linie-stark)`, marginTop: '1.5rem' }}>
+            <h3 style={{ fontWeight: 600, color: 'var(--f-warn)', marginBottom: '1rem', fontSize: '0.95rem' }}>
               Ausstehende Registrierungen ({users.filter(u => !u.is_approved).length})
             </h3>
             {users.filter(u => !u.is_approved).map(u => (
@@ -1815,17 +1807,17 @@ export default function Admin() {
                   <div style={{ fontSize: '0.72rem', color: C.muted }}>{u.email} · {u.role === 'seller' ? 'Verkäufer' : 'Käufer'} · {new Date(u.created_at).toLocaleDateString('de-DE')}</div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.4rem' }}>
-                  <button onClick={() => approveUser(u.id)} style={{ background: '#d1fae5', color: '#065f46', border: 'none', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
+                  <button onClick={() => approveUser(u.id)} style={{ background: 'var(--f-gut-hell)', color: 'var(--f-gut)', border: 'none', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
                     Freigeben
                   </button>
                   {u.nda_offen > 0 && (
                     <button onClick={() => approveUser(u.id, true)}
                       title={`Zugang freigeben und die Vereinbarung für ${u.nda_offen_mandate || 'das Mandat'} zur Unterschrift freigeben`}
-                      style={{ background: '#e0e7ff', color: '#3730a3', border: '1px solid #c7d2fe', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
+                      style={{ background: 'var(--f-weich)', color: 'var(--f-primaer)', border: '1px solid var(--f-linie-stark)', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
                       Freigeben und NDA ({u.nda_offen_mandate || u.nda_offen})
                     </button>
                   )}
-                  <button onClick={() => deactivateUser(u.id)} style={{ background: '#fee2e2', color: '#991b1b', border: 'none', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
+                  <button onClick={() => deactivateUser(u.id)} style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', border: 'none', padding: '0.3rem 0.65rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
                     Ablehnen
                   </button>
                 </div>
@@ -1841,117 +1833,112 @@ export default function Admin() {
         <>
         {/* Prüf-Queue: vom Verkäufer eingereichte Inserate (Stufe B) */}
         {reviewQueue.length > 0 && (
-          <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8, padding: '1rem 1.25rem', marginBottom: '1.25rem' }}>
-            <div style={{ fontWeight: 700, color: '#92400e', fontSize: '0.9rem', marginBottom: '0.75rem' }}>
-              Zur Prüfung eingereicht ({reviewQueue.length})
+          <div className="tafel" style={{ marginBottom: '1.25rem' }}>
+            <div className="tafel-kopf">
+              <h2>Zur Prüfung eingereicht</h2>
+              <span className="beiwort">{reviewQueue.length} offen</span>
             </div>
-            {reviewQueue.map(r => (
-              <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', padding: '0.6rem 0', borderTop: '1px solid #fde68a' }}>
+            <div className="tafel-koerper">
+            {reviewQueue.map((r, i) => (
+              <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap', padding: '0.7rem 0', borderTop: i > 0 ? '1px solid var(--f-linie)' : 'none' }}>
                 <div>
-                  <div style={{ fontWeight: 700, color: C.text, fontSize: '0.85rem' }}>{r.codename} <span style={{ fontWeight: 500, color: C.muted, fontSize: '0.75rem' }}>· {r.mandate_type === 'fundraising' ? 'Startup' : 'M&A'} · {[r.industry, r.region].filter(Boolean).join(' · ')}</span></div>
-                  <div style={{ fontSize: '0.74rem', color: C.muted }}>
-                    von {[r.first_name, r.last_name].filter(Boolean).join(' ') || r.email || 'unbekannt'}{r.submitted_at ? ` · eingereicht ${new Date(r.submitted_at).toLocaleDateString('de-DE')}` : ''}
+                  <div className="haupt">{r.codename}
+                    <span className="leise"> · {r.mandate_type === 'fundraising' ? 'Startup' : 'M&A'} · {[r.industry, r.region].filter(Boolean).join(' · ')}</span>
                   </div>
-                  {r.short_description && <div style={{ fontSize: '0.78rem', color: '#555', marginTop: 3, maxWidth: 620 }}>{r.short_description}</div>}
+                  <div className="leise">
+                    von {[r.first_name, r.last_name].filter(Boolean).join(' ') || r.email || 'unbekannt'}{r.submitted_at ? `, eingereicht ${new Date(r.submitted_at).toLocaleDateString('de-DE')}` : ''}
+                  </div>
+                  {r.short_description && <div style={{ marginTop: 3, maxWidth: 620 }}>{r.short_description}</div>}
                 </div>
                 <div style={{ display: 'flex', gap: '0.4rem' }}>
-                  <button onClick={() => moderateListing(r.id, 'approve')} style={{ background: '#d1fae5', color: '#065f46', border: 'none', padding: '0.4rem 0.9rem', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem', fontWeight: 700 }}>Freigeben</button>
-                  <button onClick={() => moderateListing(r.id, 'reject')} style={{ background: '#fee2e2', color: '#991b1b', border: 'none', padding: '0.4rem 0.9rem', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem', fontWeight: 700 }}>Zurückweisen</button>
+                  <button onClick={() => moderateListing(r.id, 'approve')} className="knopf erste klein">Freigeben</button>
+                  <button onClick={() => moderateListing(r.id, 'reject')} className="knopf ernst klein">Zurückweisen</button>
                 </div>
               </div>
             ))}
+            </div>
           </div>
         )}
-        <div style={{ background: C.card, borderRadius: 6, overflow: 'hidden', border: `1px solid ${C.border}` }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+        <div className="tafel">
+          <div className="tafel-koerper">
+          <table className="liste">
             <thead>
-              <tr style={{ background: C.bg }}>
-                {['Typ', 'Name / Codename', 'Branche', 'Deal-Typ', 'Pflege', 'Status', 'NDAs', 'Aktionen'].map(h => (
-                  <th key={h} style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 600, color: C.navy, fontSize: '0.75rem', letterSpacing: '0.04em' }}>{h.toUpperCase()}</th>
-                ))}
+              <tr>
+                <th>Art</th><th>Deckname</th><th>Branche</th><th>Deal-Typ</th>
+                <th>Pflege</th><th>Stand</th><th className="zahl">Vereinbarungen</th><th></th>
               </tr>
             </thead>
             <tbody>
               {projects.map(p => (
-                <tr key={p.id} style={{ borderBottom: `1px solid ${C.border}` }}>
-                  <td style={{ padding: '0.75rem 1rem' }}>
-                    <span style={{ background: p.mandate_type === 'fundraising' ? '#ede9fe' : C.bg, color: p.mandate_type === 'fundraising' ? '#5b21b6' : C.navy, padding: '0.2rem 0.5rem', borderRadius: 6, fontSize: '0.68rem', fontWeight: 700 }}>
-                      {p.mandate_type === 'fundraising' ? 'Startup' : 'M&A'}
-                    </span>
+                <tr key={p.id}>
+                  <td>
+                    <span className="kennzeichen ruhig">{p.mandate_type === 'fundraising' ? 'Startup' : 'M&A'}</span>
                   </td>
-                  <td style={{ padding: '0.75rem 1rem' }}>
-                    <div style={{ fontWeight: 600, color: C.text, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <td>
+                    <div className="haupt" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                       {p.codename}
                       {p.visibility === 'invite_only' && (
-                        <span title="Vertraulich: nur für eingeladene Personen sichtbar, kein Marktplatz, kein Matching"
-                          style={{ background: '#fef3c7', color: '#92400e', padding: '0.05rem 0.4rem', borderRadius: 10, fontSize: '0.62rem', fontWeight: 800 }}>
-                          Vertraulich
+                        <span className="kennzeichen warnt" title="Vertraulich: nur für eingeladene Personen sichtbar, kein Marktplatz, kein Matching">
+                          vertraulich
                         </span>
                       )}
                     </div>
                     {p.mandate_type === 'fundraising' && p.stage && (
-                      <div style={{ fontSize: '0.7rem', color: C.muted }}>{p.stage} · {p.investment_needed || 'k. A.'}</div>
+                      <div className="leise">{p.stage} · {p.investment_needed || 'ohne Angabe'}</div>
                     )}
                   </td>
-                  <td style={{ padding: '0.75rem 1rem', color: '#555', fontSize: '0.82rem' }}>{p.industry}</td>
-                  <td style={{ padding: '0.75rem 1rem', color: '#555', fontSize: '0.82rem' }}>{p.deal_type}</td>
+                  <td>{p.industry}</td>
+                  <td>{p.deal_type}</td>
                   {/* Wer darf pflegen? Klick öffnet den Kontakt im CRM (dort Bearbeiten und Birdview) */}
-                  <td style={{ padding: '0.75rem 1rem', fontSize: '0.78rem' }}>
-                    {(p.managers || []).length === 0 && <span style={{ color: C.muted }}>k. A.</span>}
+                  <td>
+                    {(p.managers || []).length === 0 && <span className="leise">ohne Angabe</span>}
                     {(p.managers || []).map(m => (
-                      <div key={`${m.user_id}-${m.via}`} style={{ marginBottom: 2 }}>
+                      <div key={`${m.user_id}-${m.via}`}>
                         {m.contact_id ? (
                           <button
                             onClick={() => navigate(`/crm?contact=${m.contact_id}`)}
                             title="Im CRM öffnen (bearbeiten, Birdview)"
-                            style={{ background: 'none', border: 'none', padding: 0, color: '#1D4E89', fontWeight: 700, cursor: 'pointer', fontSize: '0.78rem', textDecoration: 'underline' }}>
+                            className="knopf schlicht" style={{ fontWeight: 700 }}>
                             {m.name}
                           </button>
                         ) : (
-                          <span style={{ fontWeight: 600, color: C.text }}>{m.name}</span>
+                          <span className="haupt">{m.name}</span>
                         )}
-                        <span style={{ color: C.muted, marginLeft: 4 }}>· {m.via}</span>
+                        <span className="leise"> · {m.via}</span>
                       </div>
                     ))}
                   </td>
-                  <td style={{ padding: '0.75rem 1rem' }}>
+                  <td>
                     {(() => {
-                      const M = { active: ['#d1fae5', '#065f46', 'Aktiv'], in_review: ['#fef3c7', '#92400e', 'In Prüfung'], draft: ['#f1f5f9', '#64748b', 'Entwurf'], paused: ['#e0f2fe', '#0369a1', 'Pausiert'], closed: ['#f0f0f0', '#555', 'Geschlossen'] };
-                      const [bg, color, label] = M[p.status] || M.closed;
-                      return <span style={{ background: bg, color, padding: '0.2rem 0.55rem', borderRadius: 6, fontSize: '0.7rem', fontWeight: 600 }}>{label}</span>;
+                      // Fünf Farbpaare waren es vorher. Ein Mandat ist aktiv,
+                      // in Prüfung, oder es ist noch nichts: mehr Abstufungen
+                      // trägt der Zustand nicht.
+                      const W = { active: ['gut', 'aktiv'], in_review: ['warnt', 'in Prüfung'], draft: ['ruhig', 'Entwurf'], paused: ['ruhig', 'pausiert'], closed: ['ruhig', 'geschlossen'] };
+                      const [art, label] = W[p.status] || W.closed;
+                      return <span className={`kennzeichen ${art}`}>{label}</span>;
                     })()}
                   </td>
-                  <td style={{ padding: '0.75rem 1rem', color: '#555', textAlign: 'center', fontSize: '0.82rem' }}>{p.nda_count}</td>
-                  <td style={{ padding: '0.75rem 1rem' }}>
-                    <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                      {p.status !== 'active' ? (
-                        <button onClick={() => publishProject(p.id)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#d1fae5', color: '#065f46', border: 'none', padding: '0.3rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
-                          Veröffentlichen
-                        </button>
-                      ) : (
-                        <button onClick={() => unpublishProject(p.id)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#fef3c7', color: '#92400e', border: 'none', padding: '0.3rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
-                          Zurück in den Entwurf
-                        </button>
-                      )}
-                      <Link to={`/projekte/${p.id}`} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: C.bg, color: C.navy, padding: '0.3rem 0.6rem', borderRadius: 5, fontSize: '0.72rem', fontWeight: 600, textDecoration: 'none', border: `1px solid ${C.border}` }}>
+                  <td className="zahl">{p.nda_count}</td>
+                  <td>
+                    <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                      {p.status !== 'active'
+                        ? <button onClick={() => publishProject(p.id)} className="knopf erste klein">Veröffentlichen</button>
+                        : <button onClick={() => unpublishProject(p.id)} className="knopf klein">Zurück in den Entwurf</button>}
+                      <Link to={`/projekte/${p.id}`} className="knopf klein" style={{ textDecoration: 'none' }}>
                         <Eye size={11} /> Ansehen
                       </Link>
-                      <button onClick={() => setEditProject({ ...p })} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#e0e7ff', color: '#3730a3', border: 'none', padding: '0.3rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
+                      <button onClick={() => setEditProject({ ...p })} className="knopf klein">
                         <Edit2 size={11} /> Bearbeiten
                       </button>
-                      <button onClick={() => { openUpload(p); loadProjectDocs(p.id); }} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#dcfce7', color: '#166534', border: 'none', padding: '0.3rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
-                        <Upload size={11} /> Dokumente
+                      <button onClick={() => { openUpload(p); loadProjectDocs(p.id); }} className="knopf klein">
+                        <Upload size={11} /> Unterlagen
                       </button>
-                      <button onClick={() => setKontaktProjekt(p.id)} title="Kontaktdaten zwischen Verkäufer und Interessent offenlegen" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#ede9fe', color: '#5b21b6', border: 'none', padding: '0.3rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 600 }}>
+                      <button onClick={() => setKontaktProjekt(p.id)} title="Kontaktdaten zwischen Verkäufer und Interessent offenlegen" className="knopf klein">
                         Kontakt
                       </button>
-                      <Link to={`/mandat/${p.id}/safe`} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#111820', color: '#fff', padding: '0.3rem 0.6rem', borderRadius: 5, fontSize: '0.72rem', fontWeight: 600, textDecoration: 'none' }}>
-                        Datenraum
-                      </Link>
-                      <Link to={`/mandat/${p.id}/expose`} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#1D4E89', color: '#fff', padding: '0.3rem 0.6rem', borderRadius: 5, fontSize: '0.72rem', fontWeight: 600, textDecoration: 'none' }}>
-                        Exposé
-                      </Link>
-                      <button onClick={() => killProject(p)} title="Endgültig löschen (Killswitch)" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5', padding: '0.3rem 0.6rem', borderRadius: 5, cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700 }}>
+                      <Link to={`/mandat/${p.id}/safe`} className="knopf klein" style={{ textDecoration: 'none' }}>Datenraum</Link>
+                      <Link to={`/mandat/${p.id}/expose`} className="knopf klein" style={{ textDecoration: 'none' }}>Exposé</Link>
+                      <button onClick={() => killProject(p)} title="Endgültig löschen (Killswitch)" className="knopf ernst klein">
                         <Trash2 size={11} /> Löschen
                       </button>
                     </div>
@@ -1960,6 +1947,8 @@ export default function Admin() {
               ))}
             </tbody>
           </table>
+          {projects.length === 0 && <div className="nichts">Noch keine Mandate.</div>}
+          </div>
         </div>
         </>
       )}
@@ -2137,8 +2126,8 @@ export default function Admin() {
             </div>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <button onClick={pingPhalanx} disabled={phalanxBusy} style={{ background: C.card, color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: phalanxBusy ? 'default' : 'pointer' }}>Verbindung prüfen</button>
-              <button onClick={() => runPhalanxSync(false)} disabled={phalanxBusy || !phalanx?.configured} style={{ background: (phalanxBusy || !phalanx?.configured) ? '#9ca3af' : '#166534', color: '#fff', border: 'none', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: (phalanxBusy || !phalanx?.configured) ? 'default' : 'pointer' }}>{phalanxBusy ? 'Bitte warten…' : 'Jetzt synchronisieren'}</button>
-              <button onClick={() => runPhalanxSync(true)} disabled={phalanxBusy || !phalanx?.configured} title="Liest den ganzen Pool, nicht nur das seit dem letzten Lauf Geänderte" style={{ background: '#fff', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: (phalanxBusy || !phalanx?.configured) ? 'default' : 'pointer' }}>Vollabgleich</button>
+              <button onClick={() => runPhalanxSync(false)} disabled={phalanxBusy || !phalanx?.configured} style={{ background: (phalanxBusy || !phalanx?.configured) ? 'var(--f-leiser)' : 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: (phalanxBusy || !phalanx?.configured) ? 'default' : 'pointer' }}>{phalanxBusy ? 'Bitte warten…' : 'Jetzt synchronisieren'}</button>
+              <button onClick={() => runPhalanxSync(true)} disabled={phalanxBusy || !phalanx?.configured} title="Liest den ganzen Pool, nicht nur das seit dem letzten Lauf Geänderte" style={{ background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: (phalanxBusy || !phalanx?.configured) ? 'default' : 'pointer' }}>Vollabgleich</button>
             </div>
           </div>
 
@@ -2150,13 +2139,13 @@ export default function Admin() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.7rem', fontSize: '0.8rem' }}>
                 <div>
                   <span style={{ color: C.muted }}>Scope</span><br />
-                  <strong style={{ color: korrStand.konfiguriert ? '#166534' : '#b45309' }}>
+                  <strong style={{ color: korrStand.konfiguriert ? 'var(--f-gut)' : 'var(--f-warn)' }}>
                     {korrStand.scope}{korrStand.konfiguriert ? '' : ' (Zugangsdaten fehlen)'}
                   </strong>
                 </div>
                 <div>
                   <span style={{ color: C.muted }}>Ansichten</span><br />
-                  <strong style={{ color: korrStand.aktiv ? '#166534' : '#b45309' }}>
+                  <strong style={{ color: korrStand.aktiv ? 'var(--f-gut)' : 'var(--f-warn)' }}>
                     {korrStand.aktiv ? 'eingeschaltet' : 'abgeschaltet'}
                   </strong>
                 </div>
@@ -2166,7 +2155,7 @@ export default function Admin() {
                 </div>
                 <div>
                   <span style={{ color: C.muted }}>Letzter Fehler</span><br />
-                  <strong style={{ color: korrStand.letzter_fehler ? '#991b1b' : C.muted }}>
+                  <strong style={{ color: korrStand.letzter_fehler ? 'var(--f-rot)' : C.muted }}>
                     {korrStand.letzter_fehler || 'keiner'}
                   </strong>
                 </div>
@@ -2189,7 +2178,7 @@ export default function Admin() {
                   <input value={probeKontakt} onChange={e => setProbeKontakt(e.target.value)} placeholder="Pool-Kontaktnummer (optional)"
                     style={{ padding: '0.35rem 0.55rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.8rem', width: 220 }} />
                   <button onClick={pruefeKorrespondenz} disabled={probeLaeuft || (!probeMandat && !probeKontakt)}
-                    style={{ background: (!probeMandat && !probeKontakt) ? '#cbd5e1' : C.navy, color: '#fff', border: 'none', borderRadius: 6, padding: '0.38rem 0.9rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
+                    style={{ background: (!probeMandat && !probeKontakt) ? 'var(--f-linie-stark)' : C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.38rem 0.9rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
                     {probeLaeuft ? 'Läuft…' : 'Je ein Abruf mit limit=1'}
                   </button>
                 </div>
@@ -2197,10 +2186,10 @@ export default function Admin() {
                   Es werden Statuscode und Feldnamen gemeldet, keine Betreffzeilen und keine Texte.
                 </div>
                 {probe && probe.fehler && (
-                  <div style={{ marginTop: 7, fontSize: '0.78rem', color: '#991b1b' }}>{probe.fehler}</div>
+                  <div style={{ marginTop: 7, fontSize: '0.78rem', color: 'var(--f-rot)' }}>{probe.fehler}</div>
                 )}
                 {probe && probe.proben && probe.proben.map((p, i) => (
-                  <div key={i} style={{ marginTop: 7, background: p.ok ? '#ECFDF5' : '#FEF2F2', border: `1px solid ${p.ok ? '#a7f3d0' : '#fca5a5'}`, borderRadius: 7, padding: '0.5rem 0.7rem', fontSize: '0.76rem', lineHeight: 1.6, color: p.ok ? '#065f46' : '#991b1b' }}>
+                  <div key={i} style={{ marginTop: 7, background: p.ok ? 'var(--f-gut-hell)' : 'var(--f-rot-hell)', border: `1px solid ${p.ok ? 'var(--f-linie-stark)' : 'var(--f-linie-stark)'}`, borderRadius: 7, padding: '0.5rem 0.7rem', fontSize: '0.76rem', lineHeight: 1.6, color: p.ok ? 'var(--f-gut)' : 'var(--f-rot)' }}>
                     <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.72rem' }}>{p.pfad}</div>
                     <div><strong>HTTP {p.status === null ? 'keine Antwort' : p.status}</strong>{p.dauer_ms != null ? ` · ${p.dauer_ms} ms` : ''}{p.ok ? ` · ${p.total} Einträge insgesamt` : ''}</div>
                     {p.fehler && <div>{p.fehler}</div>}
@@ -2208,7 +2197,7 @@ export default function Admin() {
                     {p.felder_aussen && <div>Antwort: {p.felder_aussen.join(', ')}</div>}
                     {p.felder_eintrag && <div>Eintrag: {p.felder_eintrag.join(', ')}</div>}
                     {p.fehlende_felder && p.fehlende_felder.length > 0 && (
-                      <div style={{ color: '#92400e' }}>Erwartet, aber nicht geliefert: {p.fehlende_felder.join(', ')}</div>
+                      <div style={{ color: 'var(--f-warn)' }}>Erwartet, aber nicht geliefert: {p.fehlende_felder.join(', ')}</div>
                     )}
                     {p.unbekannte_felder && p.unbekannte_felder.length > 0 && (
                       <div style={{ color: C.muted }}>Zusätzlich geliefert, wird nicht angezeigt: {p.unbekannte_felder.join(', ')}</div>
@@ -2224,14 +2213,14 @@ export default function Admin() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
                 <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: '0.9rem' }}>
                   <div style={{ fontSize: '0.72rem', color: C.muted, textTransform: 'uppercase' }}>Status</div>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 700, color: phalanx.configured ? '#166534' : '#b45309' }}>{phalanx.configured ? 'Konfiguriert' : 'Nicht konfiguriert'}</div>
+                  <div style={{ fontSize: '0.95rem', fontWeight: 700, color: phalanx.configured ? 'var(--f-gut)' : 'var(--f-warn)' }}>{phalanx.configured ? 'Konfiguriert' : 'Nicht konfiguriert'}</div>
                   {phalanx.configured ? (
                     <div style={{ fontSize: '0.72rem', color: C.muted, marginTop: 4, wordBreak: 'break-all' }}>{phalanx.base_url}</div>
                   ) : (
                     <div style={{ fontSize: '0.72rem', color: C.muted, marginTop: 4 }}>
                       Es fehlt in Railway:
                       <ul style={{ margin: '4px 0 0', paddingLeft: '1.1rem' }}>
-                        {(phalanx.fehlend || []).map(v => <li key={v} style={{ fontFamily: 'ui-monospace, monospace', color: '#b45309' }}>{v}</li>)}
+                        {(phalanx.fehlend || []).map(v => <li key={v} style={{ fontFamily: 'ui-monospace, monospace', color: 'var(--f-warn)' }}>{v}</li>)}
                       </ul>
                       {(phalanx.fehlend || []).length === 0 && <span>Alle Variablen gesetzt, aber noch nicht neu gestartet?</span>}
                     </div>
@@ -2241,9 +2230,9 @@ export default function Admin() {
                   <div style={{ fontSize: '0.72rem', color: C.muted, textTransform: 'uppercase' }}>Letzter Sync</div>
                   {phalanx.last_sync ? (
                     <>
-                      <div style={{ fontSize: '0.95rem', fontWeight: 700, color: phalanx.last_sync.status === 'ok' ? '#166534' : (phalanx.last_sync.status === 'error' ? '#b91c1c' : '#b45309') }}>{phalanx.last_sync.status}</div>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 700, color: phalanx.last_sync.status === 'ok' ? 'var(--f-gut)' : (phalanx.last_sync.status === 'error' ? 'var(--f-rot)' : 'var(--f-warn)') }}>{phalanx.last_sync.status}</div>
                       <div style={{ fontSize: '0.72rem', color: C.muted, marginTop: 4 }}>gelesen {phalanx.last_sync.read_count} · neu {phalanx.last_sync.new_count} · angereichert {phalanx.last_sync.enriched_count} · mehrdeutig {phalanx.last_sync.ambiguous_count} · Fehler {phalanx.last_sync.error_count}</div>
-                      {phalanx.last_sync.finished_at && <div style={{ fontSize: '0.7rem', color: '#aaa', marginTop: 2 }}>{new Date(phalanx.last_sync.finished_at).toLocaleString('de-DE')}</div>}
+                      {phalanx.last_sync.finished_at && <div style={{ fontSize: '0.7rem', color: 'var(--f-leiser)', marginTop: 2 }}>{new Date(phalanx.last_sync.finished_at).toLocaleString('de-DE')}</div>}
                     </>
                   ) : <div style={{ fontSize: '0.85rem', color: C.muted }}>noch kein Lauf</div>}
                 </div>
@@ -2257,13 +2246,13 @@ export default function Admin() {
               <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: '0.9rem', marginBottom: '1rem' }}>
                 <div style={{ fontSize: '0.72rem', color: C.muted, textTransform: 'uppercase', marginBottom: 6 }}>Konfigurierte Segmente</div>
                 <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                  {(phalanx.tags || []).map(tg => <span key={tg} style={{ background: '#eef2ff', color: '#3730a3', borderRadius: 6, padding: '0.2rem 0.55rem', fontSize: '0.72rem', fontWeight: 600 }}>{tg}</span>)}
+                  {(phalanx.tags || []).map(tg => <span key={tg} style={{ background: 'var(--f-weich)', color: 'var(--f-primaer)', borderRadius: 6, padding: '0.2rem 0.55rem', fontSize: '0.72rem', fontWeight: 600 }}>{tg}</span>)}
                 </div>
               </div>
 
               {phalanxPing && (
-                <div style={{ background: phalanxPing.ok ? '#f0fdf4' : '#fef2f2', border: `1px solid ${phalanxPing.ok ? '#bbf7d0' : '#fecaca'}`, borderRadius: 10, padding: '0.9rem', marginBottom: '1rem' }}>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: phalanxPing.ok ? '#166534' : '#b91c1c', marginBottom: 6 }}>{phalanxPing.ok ? 'Verbindung ok' : `Verbindung fehlgeschlagen: ${phalanxPing.error || ''}`}</div>
+                <div style={{ background: phalanxPing.ok ? 'var(--f-gut-hell)' : 'var(--f-rot-hell)', border: `1px solid ${phalanxPing.ok ? 'var(--f-linie-stark)' : 'var(--f-linie-stark)'}`, borderRadius: 10, padding: '0.9rem', marginBottom: '1rem' }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: phalanxPing.ok ? 'var(--f-gut)' : 'var(--f-rot)', marginBottom: 6 }}>{phalanxPing.ok ? 'Verbindung ok' : `Verbindung fehlgeschlagen: ${phalanxPing.error || ''}`}</div>
                   {phalanxPing.gesamt != null && (
                     <div style={{ fontSize: '0.78rem', color: C.text, fontWeight: 700 }}>Im Pool insgesamt: {phalanxPing.gesamt} Kontakte</div>
                   )}
@@ -2271,12 +2260,12 @@ export default function Admin() {
                     <div key={s.tag} style={{ fontSize: '0.78rem', color: C.text }}>{s.tag}: {s.reachable ? (s.total != null ? `${s.total} Kontakte` : 'erreichbar') : `nicht erreichbar (${s.error || ''})`}</div>
                   ))}
                   {phalanxPing.hinweis && (
-                    <div style={{ fontSize: '0.78rem', color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8, padding: '0.5rem 0.7rem', marginTop: 6 }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--f-warn)', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.5rem 0.7rem', marginTop: 6 }}>
                       {phalanxPing.hinweis}
                       {phalanxPing.vorschlag && (
                         <div style={{ marginTop: 6 }}>
                           Vorschlag für <code>PHALANX_SYNC_TAGS</code>:
-                          <div style={{ fontFamily: 'ui-monospace, monospace', background: '#fff', border: '1px solid #fde68a', borderRadius: 6, padding: '0.35rem 0.5rem', marginTop: 4, wordBreak: 'break-all' }}>{phalanxPing.vorschlag}</div>
+                          <div style={{ fontFamily: 'ui-monospace, monospace', background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.35rem 0.5rem', marginTop: 4, wordBreak: 'break-all' }}>{phalanxPing.vorschlag}</div>
                         </div>
                       )}
                     </div>
@@ -2287,7 +2276,7 @@ export default function Admin() {
                       <div style={{ fontSize: '0.72rem', color: C.muted, textTransform: 'uppercase', marginBottom: 4 }}>Segmente im Pool</div>
                       <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', maxHeight: 130, overflowY: 'auto' }}>
                         {phalanxPing.verfuegbar.map(t => (
-                          <span key={t.name} style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.15rem 0.5rem', fontSize: '0.72rem', color: C.text }}>
+                          <span key={t.name} style={{ background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.15rem 0.5rem', fontSize: '0.72rem', color: C.text }}>
                             {t.name} <span style={{ color: C.muted }}>{t.anzahl}</span>
                           </span>
                         ))}
@@ -2307,7 +2296,7 @@ export default function Admin() {
                           <div style={{ fontSize: '0.85rem', fontWeight: 600, color: C.text }}>{r.display_name || '(ohne Namen)'}</div>
                           <div style={{ fontSize: '0.72rem', color: C.muted }}>{r.email || 'keine E-Mail'}{r.linkedin_url ? ' · ' + r.linkedin_url : ''} · mehrdeutiger Name</div>
                         </div>
-                        <button onClick={() => resolveReview(r.id)} style={{ background: '#e0f2fe', color: '#0369a1', border: 'none', padding: '0.3rem 0.7rem', borderRadius: 6, fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}>Erledigt</button>
+                        <button onClick={() => resolveReview(r.id)} style={{ background: 'var(--f-weich)', color: 'var(--f-primaer)', border: 'none', padding: '0.3rem 0.7rem', borderRadius: 6, fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}>Erledigt</button>
                       </div>
                     ))}
                   </div>
@@ -2343,8 +2332,8 @@ export default function Admin() {
                     setDragDeal(null); setDragOverCol(null);
                   }}
                   style={{
-                    background: isOver ? '#eef6ff' : C.bg,
-                    border: `1px ${dragDeal ? (isValidTarget ? 'dashed' : 'solid') : 'solid'} ${isOver ? C.accent : isValidTarget ? '#93c5fd' : C.border}`,
+                    background: isOver ? 'var(--f-weich)' : C.bg,
+                    border: `1px ${dragDeal ? (isValidTarget ? 'dashed' : 'solid') : 'solid'} ${isOver ? C.accent : isValidTarget ? 'var(--f-linie-stark)' : C.border}`,
                     borderRadius: 6, padding: '0.6rem', minHeight: 80, transition: 'background 0.12s, border-color 0.12s',
                   }}
                 >
@@ -2360,7 +2349,7 @@ export default function Admin() {
                       onDragEnd={() => { setDragDeal(null); setDragOverCol(null); }}
                       onClick={() => setDealCrm(p)}
                       style={{
-                        background: '#fff', border: `1px solid ${C.border}`, borderRadius: 6,
+                        background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 6,
                         padding: '0.6rem', marginBottom: '0.5rem', cursor: 'grab',
                         boxShadow: '0 1px 2px rgba(13,27,54,0.05)',
                         opacity: dragDeal && dragDeal.id === p.id ? 0.5 : 1,
@@ -2372,7 +2361,7 @@ export default function Admin() {
                       </div>
                     </div>
                   ))}
-                  {deals.length === 0 && <div style={{ fontSize: '0.7rem', color: '#bbb', textAlign: 'center', padding: '0.5rem 0' }}>k. A.</div>}
+                  {deals.length === 0 && <div style={{ fontSize: '0.7rem', color: 'var(--f-leiser)', textAlign: 'center', padding: '0.5rem 0' }}>k. A.</div>}
                 </div>
               );
             })}
@@ -2386,11 +2375,11 @@ export default function Admin() {
           <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '1rem' }}>
             <input value={succFilter.q} onChange={e => setSuccFilter(s => ({ ...s, q: e.target.value }))} placeholder="Suche: Name, Firma, Branche, Region..."
               style={{ flex: 1, minWidth: 220, padding: '0.5rem 0.8rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.85rem' }} />
-            <select value={succFilter.umsatz} onChange={e => setSuccFilter(s => ({ ...s, umsatz: e.target.value }))} style={{ padding: '0.5rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.82rem', background: '#fff' }}>
+            <select value={succFilter.umsatz} onChange={e => setSuccFilter(s => ({ ...s, umsatz: e.target.value }))} style={{ padding: '0.5rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.82rem', background: 'var(--f-papier)' }}>
               <option value="">Umsatz: alle</option>
               <option value="<1">unter 1 Mio.</option><option value="1-3">1 bis 3 Mio.</option><option value="3-10">3 bis 10 Mio.</option><option value="10-30">10 bis 30 Mio.</option><option value=">30">über 30 Mio.</option>
             </select>
-            <select value={succFilter.szenario} onChange={e => setSuccFilter(s => ({ ...s, szenario: e.target.value }))} style={{ padding: '0.5rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.82rem', background: '#fff' }}>
+            <select value={succFilter.szenario} onChange={e => setSuccFilter(s => ({ ...s, szenario: e.target.value }))} style={{ padding: '0.5rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.82rem', background: 'var(--f-papier)' }}>
               <option value="">Szenario: alle</option>
               <option value="reine_beteiligung">Reine Beteiligung</option><option value="partnerschaft">Strategische Partnerschaft</option><option value="operative_fuehrung">Operative Führung</option><option value="andere">Andere</option>
             </select>
@@ -2405,12 +2394,12 @@ export default function Admin() {
                 {succList.map(u => (
                   <tr key={u.id} style={{ borderBottom: `1px solid ${C.border}` }}>
                     <td style={{ padding: '0.7rem 1rem', fontWeight: 600, color: C.text }}>{[u.first_name, u.last_name].filter(Boolean).join(' ')}<div style={{ fontSize: '0.72rem', color: C.muted, fontWeight: 400 }}>{u.email}{u.company ? ' · ' + u.company : ''}</div></td>
-                    <td style={{ padding: '0.7rem 1rem', color: '#555' }}>{u.succession_type === 'mit_beteiligung' ? 'Mit Beteiligung' : u.succession_type === 'ohne_beteiligung' ? 'Ohne Beteiligung' : 'k. A.'}</td>
-                    <td style={{ padding: '0.7rem 1rem', color: '#555' }}>{(u.branchenfokus || []).slice(0, 3).join(', ') || 'k. A.'}</td>
-                    <td style={{ padding: '0.7rem 1rem', color: '#555' }}>{[...(u.ziel_laender || []), ...(u.ziel_regionen || [])].slice(0, 3).join(', ') || 'k. A.'}</td>
-                    <td style={{ padding: '0.7rem 1rem', color: '#555' }}>{u.umsatz_band || 'k. A.'}</td>
-                    <td style={{ padding: '0.7rem 1rem' }}>{u.has_profile ? <span style={{ color: '#166534', fontWeight: 600, fontSize: '0.75rem' }}>gepflegt</span> : <span style={{ color: '#92400e', fontWeight: 600, fontSize: '0.75rem' }}>offen</span>}</td>
-                    <td style={{ padding: '0.7rem 1rem', textAlign: 'right' }}><button onClick={() => openUserDetail(u.id)} style={{ background: '#fff', color: C.navy, border: `1px solid ${C.navy}`, borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}>Details</button></td>
+                    <td style={{ padding: '0.7rem 1rem', color: 'var(--f-leise)' }}>{u.succession_type === 'mit_beteiligung' ? 'Mit Beteiligung' : u.succession_type === 'ohne_beteiligung' ? 'Ohne Beteiligung' : 'k. A.'}</td>
+                    <td style={{ padding: '0.7rem 1rem', color: 'var(--f-leise)' }}>{(u.branchenfokus || []).slice(0, 3).join(', ') || 'k. A.'}</td>
+                    <td style={{ padding: '0.7rem 1rem', color: 'var(--f-leise)' }}>{[...(u.ziel_laender || []), ...(u.ziel_regionen || [])].slice(0, 3).join(', ') || 'k. A.'}</td>
+                    <td style={{ padding: '0.7rem 1rem', color: 'var(--f-leise)' }}>{u.umsatz_band || 'k. A.'}</td>
+                    <td style={{ padding: '0.7rem 1rem' }}>{u.has_profile ? <span style={{ color: 'var(--f-gut)', fontWeight: 600, fontSize: '0.75rem' }}>gepflegt</span> : <span style={{ color: 'var(--f-warn)', fontWeight: 600, fontSize: '0.75rem' }}>offen</span>}</td>
+                    <td style={{ padding: '0.7rem 1rem', textAlign: 'right' }}><button onClick={() => openUserDetail(u.id)} style={{ background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.navy}`, borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}>Details</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -2433,24 +2422,19 @@ export default function Admin() {
           {qaErfassenOffen
             ? <QaErfassen C={C} onFertig={() => { loadQuestions(); loadAll(); }} onAbbrechen={() => setQaErfassenOffen(false)} />
             : (
-              <button onClick={() => setQaErfassenOffen(true)}
-                style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 6, padding: '0.5rem 1.1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer', marginBottom: '1rem' }}>
-                Fragen erfassen
+              <button onClick={() => setQaErfassenOffen(true)} className="knopf erste" style={{ marginBottom: '1rem' }}>
+                Frage erfassen
               </button>
             )}
           {!questions.length && (
-            <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 6, padding: '2.5rem', textAlign: 'center', color: C.muted }}>
-              Keine Fragen von Interessenten.
-            </div>
+            <div className="tafel"><div className="nichts">Keine Fragen von Interessenten.</div></div>
           )}
           {questions.map(q => (
-            <div key={q.id} style={{
-              background: C.card, border: `1px solid ${q.status !== 'answered' ? '#fcd34d' : C.border}`,
-              borderRadius: 8, padding: '1rem', marginBottom: '0.8rem',
-            }}>
+            <div key={q.id} className="tafel" style={{ marginBottom: '0.8rem' }}>
+              <div className="tafel-koerper">
               <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <div style={{ fontSize: '0.8rem', color: C.muted }}>
-                  <strong style={{ color: C.navy }}>{q.codename || 'Mandat'}</strong>
+                <div className="leise">
+                  <span className="haupt">{q.codename || 'Mandat'}</span>
                   {' · '}{[q.first_name, q.last_name].filter(Boolean).join(' ')}
                   {q.company ? ` (${q.company})` : ''}
                   {' · '}{q.asked_at ? new Date(q.asked_at).toLocaleDateString('de-DE') : ''}
@@ -2458,23 +2442,19 @@ export default function Admin() {
                   {q.kategorie ? ` · ${q.kategorie}` : ''}
                   {q.verantwortlich_name ? ` · ${q.verantwortlich_name}` : ''}
                 </div>
-                {/* Vier Stände seit v0.460. Die Farbe sagt nur noch, ob etwas
-                    offen ist; welcher Zwischenstand, sagt das Wort. */}
+                {/* Vier Stände seit v0.460. Das Wort sagt den Stand, nicht die
+                    Farbe des Auswahlfeldes. */}
                 <select value={q.status} onChange={e => pflegeQuestion(q.id, { status: e.target.value })}
-                  style={{
-                    background: q.status !== 'answered' ? '#fef3c7' : '#d1fae5',
-                    color: q.status !== 'answered' ? '#92400e' : '#065f46',
-                    border: 'none', padding: '0.15rem 0.5rem', borderRadius: 20, fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer',
-                  }}>
+                  style={{ width: 'auto' }}>
                   <option value="open">offen</option>
                   <option value="in_bearbeitung">in Bearbeitung</option>
                   <option value="zurueckgestellt">zurückgestellt</option>
                   <option value="answered" disabled={!q.answer}>beantwortet</option>
                 </select>
               </div>
-              <div style={{ fontSize: '0.9rem', color: C.navy, fontWeight: 600, marginBottom: '0.6rem' }}>{q.question}</div>
+              <div className="haupt" style={{ fontSize: '14px', marginBottom: '0.6rem' }}>{q.question}</div>
               {q.interne_notiz && (
-                <div style={{ background: '#FFFBEB', border: '1px solid #fcd34d', borderRadius: 6, padding: '0.4rem 0.6rem', fontSize: '0.78rem', color: '#78350f', marginBottom: '0.6rem', lineHeight: 1.5 }}>
+                <div className="meldung" style={{ marginBottom: '0.6rem' }}>
                   Intern, nie für den Interessenten sichtbar: {q.interne_notiz}
                 </div>
               )}
@@ -2484,49 +2464,40 @@ export default function Admin() {
                     value={answers[q.id] || ''}
                     onChange={e => setAnswers(a => ({ ...a, [q.id]: e.target.value }))}
                     rows={3}
-                    placeholder="Antwort an den Interessenten…"
-                    style={{ width: '100%', padding: '0.6rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.85rem', fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical' }}
+                    placeholder="Antwort an den Interessenten"
+                    style={{ resize: 'vertical' }}
                   />
                   <div style={{ display: 'flex', gap: '1.2rem', flexWrap: 'wrap', margin: '0.6rem 0 0.2rem' }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: C.text, cursor: 'pointer' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                       <input type="checkbox" checked={qaOpt(q.id).notify} onChange={e => setQaOpt(q.id, { notify: e.target.checked })} />
                       Antwort per E-Mail zustellen
                     </label>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: C.text, cursor: 'pointer' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                       <input type="checkbox" checked={qaOpt(q.id).is_public} onChange={e => setQaOpt(q.id, { is_public: e.target.checked })} />
-                      Im Mandat für alle Interessenten anzeigen (FAQ, Fragesteller bleibt anonym)
+                      Im Mandat für alle Interessenten anzeigen (Fragesteller bleibt anonym)
                     </label>
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
-                    <button onClick={() => answerQuestion(q.id)} disabled={!(answers[q.id] || '').trim()} style={{
-                      background: (answers[q.id] || '').trim() ? C.navy : '#cbd5e1', color: '#fff',
-                      border: 'none', borderRadius: 6, padding: '0.5rem 1.1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
-                    }}>{qaOpt(q.id).notify ? 'Antwort senden' : 'Antwort speichern'}</button>
-                    <button onClick={() => deleteQuestion(q.id)} style={{
-                      background: '#fff', color: '#dc2626', border: '1px solid #fecaca', borderRadius: 6,
-                      padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
-                    }}>Löschen</button>
+                    <button onClick={() => answerQuestion(q.id)} disabled={!(answers[q.id] || '').trim()} className="knopf erste">
+                      {qaOpt(q.id).notify ? 'Antwort senden' : 'Antwort speichern'}
+                    </button>
+                    <button onClick={() => deleteQuestion(q.id)} className="knopf ernst">Löschen</button>
                   </div>
                 </>
               ) : (
                 <>
-                  <div style={{ background: C.bg, borderRadius: 6, padding: '0.7rem 0.9rem', fontSize: '0.85rem', color: C.text }}>
-                    {q.answer}
-                  </div>
+                  <div className="meldung gut" style={{ marginBottom: 0 }}>{q.answer}</div>
                   <div style={{ display: 'flex', gap: '0.9rem', alignItems: 'center', flexWrap: 'wrap', marginTop: '0.6rem' }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: C.text, cursor: 'pointer' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                       <input type="checkbox" checked={q.is_public === 1} onChange={e => toggleQaPublic(q.id, e.target.checked)} />
                       Im Mandat für alle Interessenten sichtbar
                     </label>
-                    {q.is_public === 1 && (
-                      <span style={{ background: '#dbeafe', color: '#1e40af', padding: '0.1rem 0.5rem', borderRadius: 20, fontSize: '0.68rem', fontWeight: 700 }}>FAQ</span>
-                    )}
-                    <button onClick={() => deleteQuestion(q.id)} style={{
-                      background: 'none', border: 'none', color: '#dc2626', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', padding: 0,
-                    }}>Löschen</button>
+                    {q.is_public === 1 && <span className="kennzeichen ruhig">im Mandat sichtbar</span>}
+                    <button onClick={() => deleteQuestion(q.id)} className="knopf schlicht">Löschen</button>
                   </div>
                 </>
               )}
+              </div>
             </div>
           ))}
         </div>
@@ -2537,59 +2508,56 @@ export default function Admin() {
       {activeTab === 'mails' && <MailOutbox show={showMsg} />}
 
       {activeTab === 'contacts' && (
-        <div style={{ background: C.card, borderRadius: 6, overflow: 'hidden', border: `1px solid ${C.border}` }}>
-          <div style={{ padding: '0.9rem 1rem', borderBottom: `1px solid ${C.border}`, background: C.bg, display: 'flex', gap: '0.8rem', alignItems: 'center', flexWrap: 'wrap' }}>
-            <input
-              value={contactSearch}
-              onChange={e => setContactSearch(e.target.value)}
-              placeholder="Kontakt suchen (Name, E-Mail, Unternehmen)…"
-              style={{ flex: 1, minWidth: 240, maxWidth: 420, padding: '0.5rem 0.75rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.83rem', outline: 'none', boxSizing: 'border-box' }}
-            />
-            <span style={{ fontSize: '0.78rem', color: C.muted }}>{crmContacts.length} Kontakt(e) · Klick öffnet die 360°-Ansicht</span>
-          </div>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.83rem' }}>
+        <div className="tafel">
+          <div className="tafel-koerper">
+            <div className="werkzeuge">
+              <div className="wachsend" style={{ maxWidth: 420 }}>
+                <input
+                  type="search"
+                  value={contactSearch}
+                  onChange={e => setContactSearch(e.target.value)}
+                  placeholder="Kontakt suchen, nach Name, E-Mail oder Unternehmen"
+                />
+              </div>
+              <span className="leise">{crmContacts.length} Kontakte, ein Klick öffnet die ganze Sicht</span>
+            </div>
+            <div className="cm-scroll-x">
+            <table className="liste">
               <thead>
-                <tr style={{ background: C.bg, textAlign: 'left', color: C.muted, fontSize: '0.7rem', textTransform: 'uppercase' }}>
-                  <th style={{ padding: '0.6rem 1rem' }}>Name</th>
-                  <th style={{ padding: '0.6rem' }}>Unternehmen</th>
-                  <th style={{ padding: '0.6rem' }}>Einwilligung</th>
-                  <th style={{ padding: '0.6rem' }}>Mandate</th>
-                  <th style={{ padding: '0.6rem' }}>Letzte Ansprache</th>
-                  <th style={{ padding: '0.6rem' }}>Konto</th>
+                <tr>
+                  <th>Name</th><th>Unternehmen</th><th>Einwilligung</th>
+                  <th className="zahl">Mandate</th><th>Letzte Ansprache</th><th>Konto</th>
                 </tr>
               </thead>
               <tbody>
                 {crmContacts.map(k => {
                   const blocked = k.consent_status === 'opt_out' || k.contact_status === 'do_not_contact';
                   return (
-                    <tr key={k.id} onClick={() => setDrawerContact(k.id)}
-                        style={{ borderTop: `1px solid ${C.border}`, cursor: 'pointer' }}>
-                      <td style={{ padding: '0.6rem 1rem' }}>
-                        <div style={{ fontWeight: 700, color: C.navy }}>
+                    <tr key={k.id} onClick={() => setDrawerContact(k.id)} className="waehlbar">
+                      <td>
+                        <div className="haupt">
                           {k.is_decision_maker === 1 ? 'Entscheider · ' : ''}{[k.title, k.first_name, k.last_name].filter(Boolean).join(' ')}
                         </div>
-                        <div style={{ color: C.muted, fontSize: '0.75rem' }}>{k.email || 'k. A.'}</div>
+                        <div className="leise">{k.email || 'ohne E-Mail'}</div>
                       </td>
-                      <td style={{ padding: '0.6rem', color: C.muted }}>{k.companies || 'k. A.'}</td>
-                      <td style={{ padding: '0.6rem' }}>
+                      <td className="leise">{k.companies || 'ohne Unternehmen'}</td>
+                      <td>
                         {blocked
-                          ? <span style={{ background: '#fee2e2', color: '#991b1b', padding: '0.1rem 0.45rem', borderRadius: 10, fontSize: '0.7rem', fontWeight: 700 }}>Widerspruch</span>
+                          ? <span className="kennzeichen ernst">Widerspruch</span>
                           : k.consent_status === 'opt_in'
-                            ? <span style={{ background: '#d1fae5', color: '#065f46', padding: '0.1rem 0.45rem', borderRadius: 10, fontSize: '0.7rem', fontWeight: 700 }}>erteilt</span>
-                            : <span style={{ background: '#fef3c7', color: '#92400e', padding: '0.1rem 0.45rem', borderRadius: 10, fontSize: '0.7rem', fontWeight: 700 }}>offen</span>}
+                            ? <span className="kennzeichen gut">erteilt</span>
+                            : <span className="kennzeichen warnt">offen</span>}
                       </td>
-                      <td style={{ padding: '0.6rem', color: C.muted }}>{k.deals || 0}</td>
-                      <td style={{ padding: '0.6rem', color: C.muted }}>{k.last_mail ? new Date(k.last_mail).toLocaleDateString('de-DE') : 'k. A.'}</td>
-                      <td style={{ padding: '0.6rem', color: k.user_id ? '#059669' : C.muted, fontWeight: k.user_id ? 700 : 400 }}>{k.user_id ? 'aktiv' : 'k. A.'}</td>
+                      <td className="zahl">{k.deals || 0}</td>
+                      <td className="leise">{k.last_mail ? new Date(k.last_mail).toLocaleDateString('de-DE') : 'noch keine'}</td>
+                      <td>{k.user_id ? <span className="kennzeichen gut">aktiv</span> : <span className="leise">keines</span>}</td>
                     </tr>
                   );
                 })}
-                {!crmContacts.length && (
-                  <tr><td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: C.muted }}>Keine Kontakte gefunden.</td></tr>
-                )}
               </tbody>
             </table>
+            </div>
+            {!crmContacts.length && <div className="nichts">Keine Kontakte gefunden.</div>}
           </div>
         </div>
       )}
@@ -2604,19 +2572,16 @@ export default function Admin() {
       )}
 
       {activeTab === 'users' && signupSources.length > 0 && (
-        <div style={{ background: C.card, borderRadius: 6, border: `1px solid ${C.border}`, padding: '0.9rem 1rem', marginBottom: '1rem' }}>
-          <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.6rem' }}>Registrierungen nach Herkunft</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
-            {signupSources.map(s => {
-              const isLi = s.source === 'linkedin';
-              return (
-                <div key={s.source} style={{ border: `1px solid ${isLi ? '#174a6a' : C.border}`, background: isLi ? '#EDF4FA' : '#fff', borderRadius: 8, padding: '0.5rem 0.8rem', minWidth: 110 }}>
-                  <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700, textTransform: 'capitalize' }}>{s.source}</div>
-                  <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#14314F' }}>{s.total}</div>
-                  <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>{s.last_30d} in 30 Tagen</div>
-                </div>
-              );
-            })}
+        <div className="tafel" style={{ marginBottom: '1rem' }}>
+          <div className="tafel-kopf"><h2>Registrierungen nach Herkunft</h2></div>
+          <div className="zahlen" style={{ gridTemplateColumns: `repeat(${Math.min(signupSources.length, 6)}, 1fr)`, border: 0, borderRadius: 0 }}>
+            {signupSources.map(s => (
+              <div key={s.source}>
+                <div className="wert">{s.total}</div>
+                <div className="was" style={{ textTransform: 'capitalize' }}>{s.source}</div>
+                <div className="dazu">{s.last_30d} in 30 Tagen</div>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -2762,7 +2727,7 @@ export default function Admin() {
                   <tr key={l.id} style={{ borderBottom: `1px solid ${C.border}` }}>
                     <td style={{ padding: '0.75rem 1rem', fontWeight: 600, color: C.text }}>{l.lead_name || 'k. A.'}</td>
                     <td style={{ padding: '0.75rem 1rem' }}><a href={`mailto:${l.lead_email}`} style={{ color: C.navy }}>{l.lead_email}</a></td>
-                    <td style={{ padding: '0.75rem 1rem', color: '#555', fontSize: '0.82rem' }}>{l.industry || l.nace_section}</td>
+                    <td style={{ padding: '0.75rem 1rem', color: 'var(--f-leise)', fontSize: '0.82rem' }}>{l.industry || l.nace_section}</td>
                     <td style={{ padding: '0.75rem 1rem', fontWeight: 600, color: C.text }}>{l.positive && l.corridor_base != null ? Math.round(l.corridor_base).toLocaleString('de-DE') + ' €' : 'n. b.'}</td>
                     <td style={{ padding: '0.75rem 1rem', color: C.muted, fontSize: '0.78rem' }}>{new Date(l.created_at).toLocaleString('de-DE')}</td>
                   </tr>
@@ -2776,7 +2741,7 @@ export default function Admin() {
       {/* Sprint 7: Ausführliche Bewertungen: Review */}
       {activeTab === 'detvals' && (
         <div>
-          {detMsg && <div style={{ background: detMsg.includes('Fehler') ? '#fee2e2' : '#d1fae5', borderRadius: 6, padding: '0.55rem 0.9rem', marginBottom: '0.85rem', fontSize: '0.82rem', color: detMsg.includes('Fehler') ? '#991b1b' : '#065f46' }}>{detMsg}</div>}
+          {detMsg && <div style={{ background: detMsg.includes('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', borderRadius: 6, padding: '0.55rem 0.9rem', marginBottom: '0.85rem', fontSize: '0.82rem', color: detMsg.includes('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{detMsg}</div>}
           {detVals.length === 0 ? (
             <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 6, padding: '3rem', textAlign: 'center', color: C.muted }}>Noch keine ausführlichen Bewertungen. Sie entstehen, wenn registrierte Nutzer unter <code>/bewertung</code> eine Bewertung berechnen.</div>
           ) : (
@@ -2790,19 +2755,19 @@ export default function Admin() {
                     <React.Fragment key={r.id}>
                       <tr style={{ borderBottom: `1px solid ${C.border}` }}>
                         <td style={{ padding: '0.7rem 1rem', fontWeight: 600, color: C.text }}>{r.title || '(ohne Titel)'}</td>
-                        <td style={{ padding: '0.7rem 1rem', color: '#555' }}>{r.owner}<div style={{ fontSize: '0.72rem', color: C.muted }}>{r.owner_email}</div></td>
-                        <td style={{ padding: '0.7rem 1rem' }}><span style={{ background: (r.status === 'reviewed' ? '#166534' : r.status === 'submitted' ? '#1D4E89' : '#64748B') + '18', color: r.status === 'reviewed' ? '#166534' : r.status === 'submitted' ? '#1D4E89' : '#64748B', fontWeight: 600, fontSize: '0.72rem', padding: '0.15rem 0.55rem', borderRadius: 20 }}>{r.status === 'reviewed' ? 'Geprüft' : r.status === 'submitted' ? 'Berechnet' : 'Entwurf'}</span></td>
+                        <td style={{ padding: '0.7rem 1rem', color: 'var(--f-leise)' }}>{r.owner}<div style={{ fontSize: '0.72rem', color: C.muted }}>{r.owner_email}</div></td>
+                        <td style={{ padding: '0.7rem 1rem' }}><span style={{ background: (r.status === 'reviewed' ? 'var(--f-gut)' : r.status === 'submitted' ? 'var(--f-primaer)' : 'var(--f-leise)') + '18', color: r.status === 'reviewed' ? 'var(--f-gut)' : r.status === 'submitted' ? 'var(--f-primaer)' : 'var(--f-leise)', fontWeight: 600, fontSize: '0.72rem', padding: '0.15rem 0.55rem', borderRadius: 20 }}>{r.status === 'reviewed' ? 'Geprüft' : r.status === 'submitted' ? 'Berechnet' : 'Entwurf'}</span></td>
                         <td style={{ padding: '0.7rem 1rem', fontWeight: 600 }}>{r.positive && r.corridor_base != null ? Math.round(r.corridor_base).toLocaleString('de-DE') + ' €' : (r.status === 'draft' ? 'k. A.' : 'n. b.')}</td>
-                        <td style={{ padding: '0.7rem 1rem', color: '#555' }}>{r.codename || 'k. A.'}</td>
+                        <td style={{ padding: '0.7rem 1rem', color: 'var(--f-leise)' }}>{r.codename || 'k. A.'}</td>
                         <td style={{ padding: '0.7rem 1rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
                           {r.status !== 'draft' && <button onClick={() => downloadDetPdf(r.id)} style={{ background: C.bg, color: C.navy, border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', marginRight: 6 }}>PDF</button>}
-                          <button onClick={() => openDetVal(r)} style={{ background: detOpen === r.id ? C.navy : '#fff', color: detOpen === r.id ? '#fff' : C.navy, border: `1px solid ${C.navy}`, borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}>{detOpen === r.id ? 'Schließen' : 'Prüfen'}</button>
+                          <button onClick={() => openDetVal(r)} style={{ background: detOpen === r.id ? C.navy : 'var(--f-papier)', color: detOpen === r.id ? 'var(--f-papier)' : C.navy, border: `1px solid ${C.navy}`, borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}>{detOpen === r.id ? 'Schließen' : 'Prüfen'}</button>
                         </td>
                       </tr>
                       {detOpen === r.id && detReview.full && (
                         <tr><td colSpan={6} style={{ padding: '1rem 1.25rem', background: C.bg, borderBottom: `1px solid ${C.border}` }}>
                           {detReview.full.results && detReview.full.results.corridor ? (
-                            <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', fontSize: '0.8rem', color: '#334155', marginBottom: '0.9rem' }}>
+                            <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', fontSize: '0.8rem', color: 'var(--f-leise)', marginBottom: '0.9rem' }}>
                               <span><strong>Korridor:</strong> {['conservative','base','optimistic'].map(k => Math.round(detReview.full.results.corridor[k]).toLocaleString('de-DE')).join(' / ')} €</span>
                               <span><strong>Multiple:</strong> {String(detReview.full.results.methods.multiple.chosenMultiple).replace('.', ',')}×</span>
                               <span><strong>Kapitaldienst:</strong> {detReview.full.results.affordability.verdict}</span>
@@ -2811,20 +2776,20 @@ export default function Admin() {
                           ) : <div style={{ fontSize: '0.8rem', color: C.muted, marginBottom: '0.9rem' }}>Noch nicht berechnet (Entwurf).</div>}
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', alignItems: 'end' }}>
                             <div>
-                              <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#334155', display: 'block', marginBottom: 4 }}>Mandat zuordnen (optional)</label>
+                              <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--f-leise)', display: 'block', marginBottom: 4 }}>Mandat zuordnen (optional)</label>
                               <select value={detReview.project_id} onChange={e => setDetReview(s => ({ ...s, project_id: e.target.value }))} style={{ width: '100%', padding: '0.5rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.82rem' }}>
                                 <option value="">, kein Mandat, </option>
                                 {projects.map(p => <option key={p.id} value={p.id}>{p.codename}</option>)}
                               </select>
                             </div>
                             <div>
-                              <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#334155', display: 'block', marginBottom: 4 }}>Kommentar (Review)</label>
+                              <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--f-leise)', display: 'block', marginBottom: 4 }}>Kommentar (Review)</label>
                               <input value={detReview.comment} onChange={e => setDetReview(s => ({ ...s, comment: e.target.value }))} placeholder="Anmerkung zur Bewertung" style={{ width: '100%', padding: '0.5rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.82rem', boxSizing: 'border-box' }} />
                             </div>
                           </div>
                           <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.9rem' }}>
-                            <button onClick={() => saveDetReview(r.id, false)} style={{ padding: '0.5rem 1rem', border: `1px solid ${C.navy}`, background: '#fff', color: C.navy, borderRadius: 6, fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer' }}>Speichern</button>
-                            {r.status !== 'reviewed' && <button onClick={() => saveDetReview(r.id, true)} style={{ padding: '0.5rem 1rem', border: 'none', background: '#166534', color: '#fff', borderRadius: 6, fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}>Als geprüft markieren</button>}
+                            <button onClick={() => saveDetReview(r.id, false)} style={{ padding: '0.5rem 1rem', border: `1px solid ${C.navy}`, background: 'var(--f-papier)', color: C.navy, borderRadius: 6, fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer' }}>Speichern</button>
+                            {r.status !== 'reviewed' && <button onClick={() => saveDetReview(r.id, true)} style={{ padding: '0.5rem 1rem', border: 'none', background: 'var(--f-gut)', color: 'var(--f-papier)', borderRadius: 6, fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}>Als geprüft markieren</button>}
                           </div>
                         </td></tr>
                       )}
@@ -2840,10 +2805,10 @@ export default function Admin() {
       {/* Sprint 6.1: Multiples-Pflege (Branche × Größenklasse) */}
       {activeTab === 'multiples' && (
         <div>
-          <div style={{ background: '#EDF4FA', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.9rem 1.1rem', marginBottom: '1rem', fontSize: '0.82rem', color: '#334155', lineHeight: 1.5 }}>
+          <div style={{ background: 'var(--f-weich)', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.9rem 1.1rem', marginBottom: '1rem', fontSize: '0.82rem', color: 'var(--f-leise)', lineHeight: 1.5 }}>
             EBIT-Multiples je Branche und Größenklasse (Micro &lt; 5 Mio. €, Small 5–50 Mio. €, Mid &gt; 50 Mio. € Umsatz). Der Rechner wählt die Größenklasse automatisch anhand des Ø-Umsatzes. Werte als „von–bis". Quelle: <strong>DUB KMU-Multiples (Q2/2026)</strong>. Änderungen wirken sofort auf neue Bewertungen.
           </div>
-          {multMsg && <div style={{ background: multMsg.startsWith('Fehler') ? '#fee2e2' : '#d1fae5', borderRadius: 6, padding: '0.55rem 0.9rem', marginBottom: '0.85rem', fontSize: '0.82rem', color: multMsg.startsWith('Fehler') ? '#991b1b' : '#065f46' }}>{multMsg}</div>}
+          {multMsg && <div style={{ background: multMsg.startsWith('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', borderRadius: 6, padding: '0.55rem 0.9rem', marginBottom: '0.85rem', fontSize: '0.82rem', color: multMsg.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{multMsg}</div>}
           <div style={{ background: C.card, borderRadius: 6, overflowX: 'auto', border: `1px solid ${C.border}` }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', minWidth: 820 }}>
               <thead>
@@ -2883,7 +2848,7 @@ export default function Admin() {
                       {cell('revenue_multiple_min', 6)}{cell('revenue_multiple_max', 7)}
                       <td style={{ padding: '0.3rem 0.6rem', textAlign: 'right' }}>
                         <button onClick={() => saveMult(row)} disabled={!dirty || multSaving === row.id}
-                          style={{ padding: '0.35rem 0.8rem', background: dirty ? C.navy : C.border, color: dirty ? '#fff' : C.muted, border: 'none', borderRadius: 5, fontSize: '0.72rem', fontWeight: 600, cursor: dirty ? 'pointer' : 'default' }}>
+                          style={{ padding: '0.35rem 0.8rem', background: dirty ? C.navy : C.border, color: dirty ? 'var(--f-papier)' : C.muted, border: 'none', borderRadius: 5, fontSize: '0.72rem', fontWeight: 600, cursor: dirty ? 'pointer' : 'default' }}>
                           {multSaving === row.id ? '…' : 'Speichern'}
                         </button>
                       </td>
@@ -2910,7 +2875,7 @@ export default function Admin() {
                 {feedbackList.map(f => (
                   <tr key={f.id} style={{ borderBottom: `1px solid ${C.border}`, verticalAlign: 'top' }}>
                     <td style={{ padding: '0.7rem 1rem' }}>{f.user_name || 'k. A.'}<div style={{ fontSize: '0.72rem', color: C.muted }}>{f.user_email} · {f.role === 'seller' ? 'Verkäufer' : f.role === 'buyer' ? 'Käufer' : f.role}</div></td>
-                    <td style={{ padding: '0.7rem 1rem', color: '#555' }}>{{ idea: 'Idee', change: 'Änderung', bug: 'Fehler', other: 'Sonstiges' }[f.category] || f.category}</td>
+                    <td style={{ padding: '0.7rem 1rem', color: 'var(--f-leise)' }}>{{ idea: 'Idee', change: 'Änderung', bug: 'Fehler', other: 'Sonstiges' }[f.category] || f.category}</td>
                     <td style={{ padding: '0.7rem 1rem', color: C.text, maxWidth: 380 }}>{f.message}</td>
                     <td style={{ padding: '0.7rem 1rem' }}>
                       <select value={f.status} onChange={e => setFeedbackStatus(f.id, e.target.value)} style={{ padding: '0.3rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.76rem' }}>
@@ -2920,7 +2885,7 @@ export default function Admin() {
                     <td style={{ padding: '0.7rem 1rem', color: C.muted, fontSize: '0.76rem', whiteSpace: 'nowrap' }}>{new Date(f.created_at).toLocaleDateString('de-DE')}</td>
                     <td style={{ padding: '0.7rem 1rem' }}>
                       <button onClick={() => deleteFeedback(f.id)} title="Feedback löschen" style={{
-                        background: 'none', border: 'none', color: '#dc2626', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer', padding: 0,
+                        background: 'none', border: 'none', color: 'var(--f-rot)', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer', padding: 0,
                       }}>Löschen</button>
                     </td>
                   </tr>
@@ -2935,7 +2900,7 @@ export default function Admin() {
       {activeTab === 'berichte' && (
         <div style={{ display: 'grid', gap: '1.5rem' }}>
           {berichtMsg && (
-            <div style={{ background: '#f4f6f7', borderLeft: '3px solid #c9a96e', padding: '0.7rem 1rem', fontSize: '0.85rem' }}>
+            <div style={{ background: 'var(--f-grund)', borderLeft: '2px solid var(--pxl-gold)', padding: '0.7rem 1rem', fontSize: '0.85rem' }}>
               {berichtMsg}
             </div>
           )}
@@ -2948,32 +2913,32 @@ export default function Admin() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: '0.3rem' }}>
               <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.95rem' }}>Was jemand getan hat</div>
               <button onClick={ladeSpurListe}
-                style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                style={{ background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
                 Laden
               </button>
             </div>
-            <p style={{ fontSize: '0.8rem', color: '#777', marginBottom: '0.9rem', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--f-leise)', marginBottom: '0.9rem', lineHeight: 1.6 }}>
               Je Person alle Spuren an einer Stelle. Dokumente stehen mit Namen da, nicht als Zahl:
               „14 Dateien geöffnet" ist eine andere Auskunft als „hat die Kundenliste heruntergeladen,
               sonst nichts". Abgewiesene Versuche zählen eigens. Viele Zugriffe sind kein Verdacht,
               sondern die häufigste Form von Interesse. Jeder Blick in eine Spur steht im Prüfpfad.
             </p>
 
-            {!spurListe && <div style={{ fontSize: '0.82rem', color: '#999' }}>Noch nicht geladen.</div>}
+            {!spurListe && <div style={{ fontSize: '0.82rem', color: 'var(--f-leiser)' }}>Noch nicht geladen.</div>}
 
             {spurListe && !spur && (
               <div style={{ maxHeight: 360, overflow: 'auto' }}>
                 {spurListe.map((n) => (
-                  <div key={n.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', fontSize: '0.76rem', color: '#444', padding: '0.35rem 0', borderBottom: '1px solid #f1f1f1' }}>
-                    <span style={{ minWidth: 130, color: '#777' }}>
+                  <div key={n.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', fontSize: '0.76rem', color: 'var(--f-tinte)', padding: '0.35rem 0', borderBottom: '1px solid var(--f-linie)' }}>
+                    <span style={{ minWidth: 130, color: 'var(--f-leise)' }}>
                       {n.ansichten} angesehen · {n.downloads} geladen
                     </span>
                     <span style={{ flex: 1 }}>
                       <strong>{n.name}</strong>{n.firma ? ` · ${n.firma}` : ''}
-                      <span style={{ color: '#777' }}> · {n.klicks} Seitenaufrufe</span>
+                      <span style={{ color: 'var(--f-leise)' }}> · {n.klicks} Seitenaufrufe</span>
                     </span>
                     <button onClick={() => ladeSpur(n.id)}
-                      style={{ background: 'none', border: 'none', color: '#1e3a5f', fontSize: '0.74rem', textDecoration: 'underline', cursor: 'pointer' }}>
+                      style={{ background: 'none', border: 'none', color: 'var(--f-primaer)', fontSize: '0.74rem', textDecoration: 'underline', cursor: 'pointer' }}>
                       Spur ansehen
                     </button>
                   </div>
@@ -2986,12 +2951,12 @@ export default function Admin() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, marginBottom: '0.6rem' }}>
                   <div style={{ fontWeight: 700, color: C.navy }}>
                     {spur.nutzer.name}
-                    <span style={{ fontWeight: 400, color: '#777', fontSize: '0.8rem' }}>
+                    <span style={{ fontWeight: 400, color: 'var(--f-leise)', fontSize: '0.8rem' }}>
                       {spur.nutzer.firma ? ` · ${spur.nutzer.firma}` : ''} · {spur.nutzer.email}
                     </span>
                   </div>
                   <button onClick={() => setSpur(null)}
-                    style={{ background: 'none', border: 'none', color: '#1e3a5f', fontSize: '0.76rem', textDecoration: 'underline', cursor: 'pointer' }}>
+                    style={{ background: 'none', border: 'none', color: 'var(--f-primaer)', fontSize: '0.76rem', textDecoration: 'underline', cursor: 'pointer' }}>
                     zurück zur Liste
                   </button>
                 </div>
@@ -3001,8 +2966,8 @@ export default function Admin() {
                     ['heruntergeladen', spur.zahlen.downloads], ['verschiedene Unterlagen', spur.zahlen.dokumente],
                     ['abgewiesen', spur.zahlen.abgewiesen], ['Mandate berührt', spur.zahlen.mandate]].map(([l, n]) => (
                     <div key={l}>
-                      <div style={{ fontSize: '1.3rem', fontWeight: 700, color: l === 'abgewiesen' && n > 0 ? '#991b1b' : C.navy }}>{n}</div>
-                      <div style={{ fontSize: '0.72rem', color: '#777' }}>{l}</div>
+                      <div style={{ fontSize: '1.3rem', fontWeight: 700, color: l === 'abgewiesen' && n > 0 ? 'var(--f-rot)' : C.navy }}>{n}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--f-leise)' }}>{l}</div>
                     </div>
                   ))}
                 </div>
@@ -3010,14 +2975,14 @@ export default function Admin() {
                 {spur.dokumente.length > 0 && (
                   <div style={{ marginBottom: '0.9rem' }}>
                     <div style={{ fontSize: '0.8rem', fontWeight: 700, color: C.navy, marginBottom: 4 }}>Welche Unterlagen</div>
-                    <div style={{ maxHeight: 180, overflow: 'auto', border: '1px solid #eee', borderRadius: 7 }}>
+                    <div style={{ maxHeight: 180, overflow: 'auto', border: '1px solid var(--f-linie)', borderRadius: 7 }}>
                       {spur.dokumente.map((d, i) => (
-                        <div key={i} style={{ display: 'flex', gap: 10, fontSize: '0.75rem', color: '#444', padding: '0.25rem 0.6rem', borderBottom: '1px solid #f6f6f6' }}>
-                          <span style={{ minWidth: 86, color: d.downloads ? '#92400e' : '#777' }}>
+                        <div key={i} style={{ display: 'flex', gap: 10, fontSize: '0.75rem', color: 'var(--f-tinte)', padding: '0.25rem 0.6rem', borderBottom: '1px solid var(--f-weich)' }}>
+                          <span style={{ minWidth: 86, color: d.downloads ? 'var(--f-warn)' : 'var(--f-leise)' }}>
                             {d.ansichten} gesehen{d.downloads ? `, ${d.downloads} geladen` : ''}
                           </span>
                           <span style={{ flex: 1 }}>
-                            {d.mandat ? <span style={{ color: '#777' }}>{d.mandat} · </span> : null}{d.datei}
+                            {d.mandat ? <span style={{ color: 'var(--f-leise)' }}>{d.mandat} · </span> : null}{d.datei}
                           </span>
                         </div>
                       ))}
@@ -3026,14 +2991,14 @@ export default function Admin() {
                 )}
 
                 <div style={{ fontSize: '0.8rem', fontWeight: 700, color: C.navy, marginBottom: 4 }}>Der Verlauf</div>
-                <div style={{ maxHeight: 320, overflow: 'auto', border: '1px solid #eee', borderRadius: 7 }}>
+                <div style={{ maxHeight: 320, overflow: 'auto', border: '1px solid var(--f-linie)', borderRadius: 7 }}>
                   {spur.zeitleiste.map((z, i) => (
-                    <div key={i} style={{ display: 'flex', gap: 10, fontSize: '0.74rem', color: z.abgewiesen ? '#991b1b' : '#444', padding: '0.25rem 0.6rem', borderBottom: '1px solid #f6f6f6' }}>
-                      <span style={{ minWidth: 112, color: '#999' }}>
+                    <div key={i} style={{ display: 'flex', gap: 10, fontSize: '0.74rem', color: z.abgewiesen ? 'var(--f-rot)' : 'var(--f-tinte)', padding: '0.25rem 0.6rem', borderBottom: '1px solid var(--f-weich)' }}>
+                      <span style={{ minWidth: 112, color: 'var(--f-leiser)' }}>
                         {new Date(z.wann).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                       </span>
                       <span style={{ flex: 1 }}>
-                        {z.mandat ? <span style={{ color: '#777' }}>{z.mandat} · </span> : null}{z.was}
+                        {z.mandat ? <span style={{ color: 'var(--f-leise)' }}>{z.mandat} · </span> : null}{z.was}
                       </span>
                     </div>
                   ))}
@@ -3049,17 +3014,17 @@ export default function Admin() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: '0.3rem' }}>
               <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.95rem' }}>Haben alle ihr Vertragsexemplar</div>
               <button onClick={ladeZustellung}
-                style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                style={{ background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
                 Prüfen
               </button>
             </div>
-            <p style={{ fontSize: '0.8rem', color: '#777', marginBottom: '0.9rem', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--f-leise)', marginBottom: '0.9rem', lineHeight: 1.6 }}>
               Geprüft wird je online unterzeichneter Vereinbarung, ob die Mail mit dem Exemplar beim
               Unterzeichner angekommen ist. „Kein Versand verzeichnet" ist nicht dasselbe wie
               „gescheitert": im ersten Fall wurde nichts versucht, im zweiten hat es jemand versucht
               und es ging nicht. Die Vereinbarung selbst bleibt in beiden Fällen wirksam.
             </p>
-            {!zustellung && <div style={{ fontSize: '0.82rem', color: '#999' }}>Noch nicht geprüft.</div>}
+            {!zustellung && <div style={{ fontSize: '0.82rem', color: 'var(--f-leiser)' }}>Noch nicht geprüft.</div>}
             {zustellung && (
               <>
                 <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
@@ -3068,24 +3033,24 @@ export default function Admin() {
                     ['kein Versand', zustellung.zahlen.kein_versand]].map(([l, n]) => (
                     <div key={l}>
                       <div style={{ fontSize: '1.4rem', fontWeight: 700, color: C.navy }}>{n}</div>
-                      <div style={{ fontSize: '0.72rem', color: '#777' }}>{l}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--f-leise)' }}>{l}</div>
                     </div>
                   ))}
                 </div>
                 {zustellung.zahlen.offen === 0 && (
-                  <div style={{ fontSize: '0.82rem', color: '#065f46' }}>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--f-gut)' }}>
                     Jedes Exemplar ist angekommen.
                   </div>
                 )}
                 {(zustellung.zeilen || []).filter((z) => z.zustellung !== 'zugestellt').map((z) => (
-                  <div key={z.nda_id} style={{ fontSize: '0.76rem', color: '#444', padding: '0.45rem 0', borderBottom: '1px solid #f1f1f1', lineHeight: 1.5, display: 'flex', gap: 10, alignItems: 'baseline' }}>
-                    <span style={{ minWidth: 150, fontWeight: 700, color: z.zustellung === 'fehlgeschlagen' ? '#991b1b' : '#92400e' }}>
+                  <div key={z.nda_id} style={{ fontSize: '0.76rem', color: 'var(--f-tinte)', padding: '0.45rem 0', borderBottom: '1px solid var(--f-linie)', lineHeight: 1.5, display: 'flex', gap: 10, alignItems: 'baseline' }}>
+                    <span style={{ minWidth: 150, fontWeight: 700, color: z.zustellung === 'fehlgeschlagen' ? 'var(--f-rot)' : 'var(--f-warn)' }}>
                       {z.zustellung === 'fehlgeschlagen' ? 'Zustellung gescheitert' : 'kein Versand verzeichnet'}
                     </span>
                     <span style={{ flex: 1 }}>
                       <strong>{z.name}</strong>{z.firma ? ` · ${z.firma}` : ''} · {z.codename}
                       <br />
-                      <span style={{ color: '#777' }}>
+                      <span style={{ color: 'var(--f-leise)' }}>
                         {z.email} · unterzeichnet am {new Date(z.unterzeichnet_am).toLocaleDateString('de-DE')}
                         {z.versuche > 0 ? ` · ${z.versuche} Versuch${z.versuche === 1 ? '' : 'e'}` : ''}
                         {z.letzter_fehler ? ` · ${z.letzter_fehler}` : ''}
@@ -3093,7 +3058,7 @@ export default function Admin() {
                       </span>
                     </span>
                     <button onClick={() => erneutZustellen(z)} disabled={zustelltLaeuft === z.nda_id}
-                      style={{ background: C.navy, border: 'none', borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.72rem', fontWeight: 700, color: '#fff', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                      style={{ background: C.navy, border: 'none', borderRadius: 7, padding: '0.3rem 0.7rem', fontSize: '0.72rem', fontWeight: 700, color: 'var(--f-papier)', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                       {zustelltLaeuft === z.nda_id ? 'läuft' : 'Erneut zustellen'}
                     </button>
                   </div>
@@ -3110,16 +3075,16 @@ export default function Admin() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: '0.3rem' }}>
               <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.95rem' }}>Wer hat hineingesehen</div>
               <button onClick={ladeEinsicht}
-                style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                style={{ background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
                 Prüfen
               </button>
             </div>
-            <p style={{ fontSize: '0.8rem', color: '#777', marginBottom: '0.9rem', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--f-leise)', marginBottom: '0.9rem', lineHeight: 1.6 }}>
               Gezählt wird nicht, wer etwas getan hat, sondern wer Zugang hat. Wer nie hineingesehen hat,
               bekommt deshalb eine Zeile mit einer Null statt gar keine. Dass jemand nicht hineingesehen
               hat, kann viele Gründe haben, von Urlaub bis zur Prüfung durch einen Berater.
             </p>
-            {!einsicht && <div style={{ fontSize: '0.82rem', color: '#999' }}>Noch nicht geprüft.</div>}
+            {!einsicht && <div style={{ fontSize: '0.82rem', color: 'var(--f-leiser)' }}>Noch nicht geprüft.</div>}
             {einsicht && (
               <>
                 <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
@@ -3128,7 +3093,7 @@ export default function Admin() {
                     ['begonnen und liegengelassen', einsicht.eingeschlafen]].map(([l, n]) => (
                     <div key={l}>
                       <div style={{ fontSize: '1.4rem', fontWeight: 700, color: C.navy }}>{n}</div>
-                      <div style={{ fontSize: '0.72rem', color: '#777' }}>{l}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--f-leise)' }}>{l}</div>
                     </div>
                   ))}
                 </div>
@@ -3136,26 +3101,26 @@ export default function Admin() {
                   <div key={m.project_id} style={{ marginBottom: '1rem' }}>
                     <div style={{ fontSize: '0.82rem', fontWeight: 700, color: C.navy, marginBottom: 5 }}>
                       {m.codename} · {m.mit_zugang} mit Zugang, davon {m.nie_geoeffnet} nie geöffnet
-                      <span style={{ fontWeight: 400, color: '#777' }}> · {m.bestand} Unterlagen im Datenraum</span>
+                      <span style={{ fontWeight: 400, color: 'var(--f-leise)' }}> · {m.bestand} Unterlagen im Datenraum</span>
                     </div>
                     {m.personen.map((p) => {
                       const k = `${p.project_id}:${p.user_id}`;
                       return (
-                        <div key={k} style={{ fontSize: '0.76rem', color: '#444', padding: '0.35rem 0', borderBottom: '1px solid #f1f1f1', lineHeight: 1.5 }}>
+                        <div key={k} style={{ fontSize: '0.76rem', color: 'var(--f-tinte)', padding: '0.35rem 0', borderBottom: '1px solid var(--f-linie)', lineHeight: 1.5 }}>
                           <div style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>
-                            <span style={{ minWidth: 92, fontWeight: 700, color: p.nie_geoeffnet ? '#991b1b' : '#065f46' }}>
+                            <span style={{ minWidth: 92, fontWeight: 700, color: p.nie_geoeffnet ? 'var(--f-rot)' : 'var(--f-gut)' }}>
                               {p.nie_geoeffnet ? 'nie geöffnet' : `${p.dokumente} Unterlagen`}
                             </span>
                             <span style={{ flex: 1 }}>
                               <strong>{p.name}</strong>{p.firma ? ` · ${p.firma}` : ''}
                               {!p.nie_geoeffnet && (
                                 <button onClick={() => ladeBereiche(p)}
-                                  style={{ background: 'none', border: 'none', color: '#1e3a5f', fontSize: '0.72rem', textDecoration: 'underline', cursor: 'pointer', padding: '0 0 0 6px' }}>
+                                  style={{ background: 'none', border: 'none', color: 'var(--f-primaer)', fontSize: '0.72rem', textDecoration: 'underline', cursor: 'pointer', padding: '0 0 0 6px' }}>
                                   Bereiche
                                 </button>
                               )}
                               <br />
-                              <span style={{ color: '#777' }}>
+                              <span style={{ color: 'var(--f-leise)' }}>
                                 Zugang seit {p.tage_mit_zugang} Tagen
                                 {p.nie_geoeffnet
                                   ? ', seither kein Zugriff'
@@ -3167,7 +3132,7 @@ export default function Admin() {
                           {bereiche[k] && bereiche[k].length > 0 && (
                             <div style={{ paddingLeft: 102, paddingTop: 4 }}>
                               {bereiche[k].map((b) => (
-                                <span key={b.bereich} style={{ fontSize: '0.72rem', background: '#f4f6f7', border: '1px solid #e2e8f0', borderRadius: 20, padding: '2px 9px', marginRight: 5, display: 'inline-block', marginBottom: 3 }}>
+                                <span key={b.bereich} style={{ fontSize: '0.72rem', background: 'var(--f-grund)', border: '1px solid var(--f-linie)', borderRadius: 20, padding: '2px 9px', marginRight: 5, display: 'inline-block', marginBottom: 3 }}>
                                   {b.bereich} · {b.ansichten + b.downloads}
                                 </span>
                               ))}
@@ -3190,18 +3155,18 @@ export default function Admin() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: '0.3rem' }}>
               <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.95rem' }}>Was hängt</div>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                <span style={{ fontSize: '0.74rem', color: '#777' }}>ohne Bewegung seit</span>
+                <span style={{ fontSize: '0.74rem', color: 'var(--f-leise)' }}>ohne Bewegung seit</span>
                 <select value={haengtTage} onChange={(e) => { setHaengtTage(Number(e.target.value)); ladeHaengt(Number(e.target.value)); }}
-                  style={{ border: '1px solid #ddd', borderRadius: 7, padding: '0.3rem 0.5rem', fontSize: '0.78rem' }}>
+                  style={{ border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.3rem 0.5rem', fontSize: '0.78rem' }}>
                   {[7, 14, 21, 30, 60, 90].map((t) => <option key={t} value={t}>{t} Tagen</option>)}
                 </select>
                 <button onClick={() => ladeHaengt()}
-                  style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                  style={{ background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
                   Prüfen
                 </button>
               </div>
             </div>
-            <p style={{ fontSize: '0.8rem', color: '#777', marginBottom: '0.9rem', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--f-leise)', marginBottom: '0.9rem', lineHeight: 1.6 }}>
               Als Bewegung zählt alles, was an einem Vorgang geschehen ist: ein Stufenwechsel, eine Ansprache,
               eine Antwort, eine Unterschrift, ein Blick in den Datenraum. Wer abgesagt hat und wer noch auf die
               Freigabe des Inhabers wartet, steht nicht in der Liste.
@@ -3210,34 +3175,34 @@ export default function Admin() {
                 über der Liste: Wer nachfasst, will beim Schreiben sehen, worauf
                 er sich bezieht. */}
             {entwurf && (
-              <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '0.9rem 1rem', marginBottom: '0.9rem' }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#92400e', marginBottom: 4 }}>
+              <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 10, padding: '0.9rem 1rem', marginBottom: '0.9rem' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--f-warn)', marginBottom: 4 }}>
                   Nachfassen bei {entwurf.name || entwurf.email}
                 </div>
-                <div style={{ fontSize: '0.74rem', color: '#92400e', marginBottom: 8 }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--f-warn)', marginBottom: 8 }}>
                   Stufe {entwurf.stufe_name}. {entwurf.hinweis}
                 </div>
                 {!entwurf.erlaubt ? (
-                  <div style={{ fontSize: '0.8rem', color: '#991b1b' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--f-rot)' }}>
                     {entwurf.grund} Es wird nichts versendet.
                   </div>
                 ) : (
                   <>
                     <input value={entwurf.betreff} onChange={(e) => setEntwurf((s) => ({ ...s, betreff: e.target.value }))}
-                      style={{ width: '100%', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.6rem', fontSize: '0.8rem', marginBottom: 6 }} />
+                      style={{ width: '100%', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.35rem 0.6rem', fontSize: '0.8rem', marginBottom: 6 }} />
                     <textarea value={entwurf.text} onChange={(e) => setEntwurf((s) => ({ ...s, text: e.target.value }))}
                       rows={9}
-                      style={{ width: '100%', border: '1px solid #ddd', borderRadius: 7, padding: '0.45rem 0.6rem', fontSize: '0.8rem', lineHeight: 1.6, resize: 'vertical', marginBottom: 6 }} />
+                      style={{ width: '100%', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.45rem 0.6rem', fontSize: '0.8rem', lineHeight: 1.6, resize: 'vertical', marginBottom: 6 }} />
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                       <button onClick={entwurfSenden} disabled={entwurfBusy}
-                        style={{ background: entwurfBusy ? '#cbd5e1' : '#065f46', color: '#fff', border: 'none', borderRadius: 7, padding: '0.35rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: entwurfBusy ? 'default' : 'pointer' }}>
+                        style={{ background: entwurfBusy ? 'var(--f-linie-stark)' : 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.35rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: entwurfBusy ? 'default' : 'pointer' }}>
                         {entwurfBusy ? 'Senden…' : 'Senden'}
                       </button>
                       <button onClick={() => setEntwurf(null)}
-                        style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                        style={{ background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.35rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
                         Verwerfen
                       </button>
-                      <span style={{ fontSize: '0.72rem', color: '#92400e' }}>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--f-warn)' }}>
                         Anrede und Unterschrift setzt die Plattform. Geht an {entwurf.email}.
                       </span>
                     </div>
@@ -3246,7 +3211,7 @@ export default function Admin() {
               </div>
             )}
 
-            {!haengt && <div style={{ fontSize: '0.82rem', color: '#999' }}>Noch nicht geprüft.</div>}
+            {!haengt && <div style={{ fontSize: '0.82rem', color: 'var(--f-leiser)' }}>Noch nicht geprüft.</div>}
             {haengt && (
               <>
                 <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
@@ -3254,12 +3219,12 @@ export default function Admin() {
                     ['Anteil in Prozent', haengt.anteil], ['davon ohne jede Antwort', haengt.nie_geantwortet]].map(([l, n]) => (
                     <div key={l}>
                       <div style={{ fontSize: '1.4rem', fontWeight: 700, color: C.navy }}>{n}</div>
-                      <div style={{ fontSize: '0.72rem', color: '#777' }}>{l}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--f-leise)' }}>{l}</div>
                     </div>
                   ))}
                 </div>
                 {(haengt.mandate || []).length === 0 && (
-                  <div style={{ fontSize: '0.82rem', color: '#065f46' }}>Nichts hängt länger als {haengt.schwelle} Tage.</div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--f-gut)' }}>Nichts hängt länger als {haengt.schwelle} Tage.</div>
                 )}
                 {(haengt.mandate || []).map((m) => (
                   <div key={m.project_id} style={{ marginBottom: '1rem' }}>
@@ -3267,29 +3232,29 @@ export default function Admin() {
                       {m.codename} · {m.personen.length}
                     </div>
                     {m.personen.slice(0, 40).map((p) => (
-                      <div key={p.party_id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', fontSize: '0.76rem', color: '#444', padding: '0.35rem 0', borderBottom: '1px solid #f1f1f1', lineHeight: 1.5 }}>
-                        <span style={{ fontWeight: 700, color: '#92400e', minWidth: 62 }}>{p.tage_ohne_bewegung} Tage</span>
+                      <div key={p.party_id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', fontSize: '0.76rem', color: 'var(--f-tinte)', padding: '0.35rem 0', borderBottom: '1px solid var(--f-linie)', lineHeight: 1.5 }}>
+                        <span style={{ fontWeight: 700, color: 'var(--f-warn)', minWidth: 62 }}>{p.tage_ohne_bewegung} Tage</span>
                         <span>
                           <strong>{p.name}</strong>
                           {p.contact_id ? (
                             <>
                               <button onClick={() => entwurfHolen(p)}
-                                style={{ background: 'none', border: 'none', color: '#991b1b', fontSize: '0.72rem', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', padding: '0 0 0 6px' }}>
+                                style={{ background: 'none', border: 'none', color: 'var(--f-rot)', fontSize: '0.72rem', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', padding: '0 0 0 6px' }}>
                                 Nachfassen
                               </button>
                               <button onClick={() => { setActiveTab('crm'); setDrawerContact(p.contact_id); }}
-                                style={{ background: 'none', border: 'none', color: '#1e3a5f', fontSize: '0.72rem', textDecoration: 'underline', cursor: 'pointer', padding: '0 0 0 6px' }}>
+                                style={{ background: 'none', border: 'none', color: 'var(--f-primaer)', fontSize: '0.72rem', textDecoration: 'underline', cursor: 'pointer', padding: '0 0 0 6px' }}>
                                 Akte
                               </button>
                             </>
                           ) : null}
                           <br />
-                          <span style={{ color: '#777' }}>zuletzt: {p.letztes_ereignis}</span>
+                          <span style={{ color: 'var(--f-leise)' }}>zuletzt: {p.letztes_ereignis}</span>
                         </span>
                       </div>
                     ))}
                     {m.personen.length > 40 && (
-                      <div style={{ fontSize: '0.72rem', color: '#999', paddingTop: 5 }}>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--f-leiser)', paddingTop: 5 }}>
                         und {m.personen.length - 40} weitere
                       </div>
                     )}
@@ -3310,35 +3275,35 @@ export default function Admin() {
                 <input value={lueckenSuche} onChange={(e) => setLueckenSuche(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') ladeLuecken(lueckenSuche); }}
                   placeholder="Name oder Adresse"
-                  style={{ border: '1px solid #ddd', borderRadius: 7, padding: '0.3rem 0.6rem', fontSize: '0.78rem', width: 160 }} />
+                  style={{ border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.3rem 0.6rem', fontSize: '0.78rem', width: 160 }} />
                 <button onClick={() => ladeLuecken(lueckenSuche)}
-                  style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                  style={{ background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
                   Prüfen
                 </button>
               </div>
             </div>
-            <p style={{ fontSize: '0.8rem', color: '#777', marginBottom: '0.9rem', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--f-leise)', marginBottom: '0.9rem', lineHeight: 1.6 }}>
               Keine Prozentzahl, sondern die fehlenden Felder beim Namen. „Fragbar" heißt: Die Person hat
               eingewilligt, eine Adresse ist bekannt, und es fehlt etwas, das sie selbst weiß. Alles andere
               ist unsere Arbeit.
             </p>
-            {!luecken && <div style={{ fontSize: '0.82rem', color: '#999' }}>Noch nicht geprüft.</div>}
+            {!luecken && <div style={{ fontSize: '0.82rem', color: 'var(--f-leiser)' }}>Noch nicht geprüft.</div>}
             {luecken && (
               <>
                 <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
                   {[['Kontakte mit Lücken', luecken.kontakte_gesamt], ['Firmen mit Lücken', luecken.firmen_gesamt], ['davon fragbar', luecken.fragbar]].map(([l, n]) => (
                     <div key={l}>
                       <div style={{ fontSize: '1.4rem', fontWeight: 700, color: C.navy }}>{n}</div>
-                      <div style={{ fontSize: '0.72rem', color: '#777' }}>{l}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--f-leise)' }}>{l}</div>
                     </div>
                   ))}
                 </div>
                 {(luecken.haeufig || []).length > 0 && (
                   <div style={{ marginBottom: '0.9rem' }}>
-                    <div style={{ fontSize: '0.76rem', color: '#777', marginBottom: 4 }}>Am häufigsten fehlt</div>
+                    <div style={{ fontSize: '0.76rem', color: 'var(--f-leise)', marginBottom: 4 }}>Am häufigsten fehlt</div>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {luecken.haeufig.slice(0, 8).map((h) => (
-                        <span key={h.label} style={{ fontSize: '0.74rem', background: '#f4f6f7', border: '1px solid #e2e8f0', borderRadius: 20, padding: '2px 9px' }}>
+                        <span key={h.label} style={{ fontSize: '0.74rem', background: 'var(--f-grund)', border: '1px solid var(--f-linie)', borderRadius: 20, padding: '2px 9px' }}>
                           {h.label} · <strong>{h.anzahl}</strong>
                         </span>
                       ))}
@@ -3349,11 +3314,11 @@ export default function Admin() {
                   <div>
                     <div style={{ fontSize: '0.8rem', fontWeight: 700, color: C.navy, marginBottom: 5 }}>Kontakte</div>
                     {(luecken.kontakte || []).slice(0, 25).map((k) => (
-                      <label key={k.id} style={{ display: 'flex', gap: 7, alignItems: 'flex-start', fontSize: '0.76rem', color: '#444', padding: '0.35rem 0', borderBottom: '1px solid #f1f1f1', lineHeight: 1.5, cursor: 'pointer' }}>
+                      <label key={k.id} style={{ display: 'flex', gap: 7, alignItems: 'flex-start', fontSize: '0.76rem', color: 'var(--f-tinte)', padding: '0.35rem 0', borderBottom: '1px solid var(--f-linie)', lineHeight: 1.5, cursor: 'pointer' }}>
                         <input type="checkbox" checked={stapel.kontakt.includes(k.id)} onChange={() => stapelUm('kontakt', k.id)} style={{ marginTop: 3 }} />
                         <span>
                           <strong>{k.name}</strong>{k.mandate ? ` · ${k.mandate} Mandat(e)` : ''}<br />
-                          <span style={{ color: '#92400e' }}>{k.fehlt.join(', ')}</span>
+                          <span style={{ color: 'var(--f-warn)' }}>{k.fehlt.join(', ')}</span>
                         </span>
                       </label>
                     ))}
@@ -3362,11 +3327,11 @@ export default function Admin() {
                   <div>
                     <div style={{ fontSize: '0.8rem', fontWeight: 700, color: C.navy, marginBottom: 5 }}>Firmen</div>
                     {(luecken.firmen || []).slice(0, 25).map((f) => (
-                      <label key={f.id} style={{ display: 'flex', gap: 7, alignItems: 'flex-start', fontSize: '0.76rem', color: '#444', padding: '0.35rem 0', borderBottom: '1px solid #f1f1f1', lineHeight: 1.5, cursor: 'pointer' }}>
+                      <label key={f.id} style={{ display: 'flex', gap: 7, alignItems: 'flex-start', fontSize: '0.76rem', color: 'var(--f-tinte)', padding: '0.35rem 0', borderBottom: '1px solid var(--f-linie)', lineHeight: 1.5, cursor: 'pointer' }}>
                         <input type="checkbox" checked={stapel.firma.includes(f.id)} onChange={() => stapelUm('firma', f.id)} style={{ marginTop: 3 }} />
                         <span>
                           <strong>{f.name}</strong>{f.kontakte ? ` · ${f.kontakte} Kontakt(e)` : ''}<br />
-                          <span style={{ color: '#92400e' }}>{f.fehlt.join(', ')}</span>
+                          <span style={{ color: 'var(--f-warn)' }}>{f.fehlt.join(', ')}</span>
                         </span>
                       </label>
                     ))}
@@ -3385,24 +3350,24 @@ export default function Admin() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: '0.3rem' }}>
               <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.95rem' }}>Zugang ohne Nachweis</div>
               <button onClick={ladeOhneNachweis}
-                style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                style={{ background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
                 Prüfen
               </button>
             </div>
-            <p style={{ fontSize: '0.8rem', color: '#777', marginBottom: '0.9rem', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--f-leise)', marginBottom: '0.9rem', lineHeight: 1.6 }}>
               Wer hat Datenraum-Zugang, ohne dass eine unterschriebene Vertraulichkeitsvereinbarung vorliegt,
               weder online unterzeichnet noch als hinterlegtes Dokument? Es wird nur gemeldet. Was mit einer
               Freigabe geschieht, entscheiden Sie je Fall.
             </p>
-            {!ohneNachweis && <div style={{ fontSize: '0.82rem', color: '#999' }}>Noch nicht geprüft.</div>}
+            {!ohneNachweis && <div style={{ fontSize: '0.82rem', color: 'var(--f-leiser)' }}>Noch nicht geprüft.</div>}
             {ohneNachweis && ohneNachweis.gesamt === 0 && (
-              <div style={{ fontSize: '0.82rem', color: '#065f46' }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--f-gut)' }}>
                 Zu jedem offenen Datenraum liegt eine unterschriebene Vereinbarung vor.
               </div>
             )}
             {ohneNachweis && ohneNachweis.gesamt > 0 && (
               <>
-                <div style={{ fontSize: '0.82rem', color: '#92400e', fontWeight: 700, marginBottom: '0.6rem' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--f-warn)', fontWeight: 700, marginBottom: '0.6rem' }}>
                   {ohneNachweis.gesamt} Person(en) in {(ohneNachweis.mandate || []).length} Mandat(en).
                 </div>
                 {(ohneNachweis.mandate || []).map((m) => (
@@ -3412,25 +3377,25 @@ export default function Admin() {
                     </div>
                     {m.personen.map((p) => (
                       <div key={`${m.project_id}-${p.user_id}`}
-                        style={{ fontSize: '0.8rem', color: '#444', padding: '0.4rem 0.6rem', background: '#FFFBEB', border: '1px solid #fcd34d', borderRadius: 6, marginBottom: 4, lineHeight: 1.5 }}>
+                        style={{ fontSize: '0.8rem', color: 'var(--f-tinte)', padding: '0.4rem 0.6rem', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, marginBottom: 4, lineHeight: 1.5 }}>
                         <strong>{p.name || p.email}</strong> · {p.email}<br />
-                        <span style={{ color: '#92400e' }}>{p.hinweis}</span>
+                        <span style={{ color: 'var(--f-warn)' }}>{p.hinweis}</span>
                         {/* v0.513: Aus dem Bericht heraus handeln. Vorher war jede
                             Zeile eine Sackgasse: Sie nannte den Fall und liess den
                             Leser damit allein. */}
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
                           <button onClick={() => nachweisHandeln(p, 'anfordern')}
-                            style={{ background: '#b45309', color: '#fff', border: 'none', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                            style={{ background: 'var(--f-warn)', color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
                             Vereinbarung anfordern
                           </button>
                           {p.contact_id && (
                             <a href={`/crm?contact=${p.contact_id}&tab=mandate`} target="_blank" rel="noreferrer"
-                              style={{ background: '#fff', color: C.navy, border: '1px solid #ddd', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, textDecoration: 'none' }}>
+                              style={{ background: 'var(--f-papier)', color: C.navy, border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, textDecoration: 'none' }}>
                               Dokument hochlegen
                             </a>
                           )}
                           <button onClick={() => nachweisHandeln(p, 'entziehen')}
-                            style={{ background: '#fff', color: '#991b1b', border: '1px solid #fca5a5', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                            style={{ background: 'var(--f-papier)', color: 'var(--f-rot)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
                             Zugang entziehen
                           </button>
                         </div>
@@ -3448,22 +3413,22 @@ export default function Admin() {
               es, sobald eine Woche gezählt wurde. */}
           <div style={CARD}>
             <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.95rem', marginBottom: '0.3rem' }}>Benutzte Bereiche</div>
-            <p style={{ fontSize: '0.8rem', color: '#777', marginBottom: '0.9rem', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--f-leise)', marginBottom: '0.9rem', lineHeight: 1.6 }}>
               Gezählt wird, welcher Reiter geöffnet wird, von wem und an welchem Tag. Keine Inhalte, keine Suchbegriffe.
               Grundlage für die Entscheidung, welche Bereiche oben bleiben.
             </p>
-            {!nutzung && <div style={{ fontSize: '0.82rem', color: '#999' }}>Wird geladen …</div>}
+            {!nutzung && <div style={{ fontSize: '0.82rem', color: 'var(--f-leiser)' }}>Wird geladen …</div>}
             {nutzung && !(nutzung.zeilen || []).length && (
-              <div style={{ fontSize: '0.82rem', color: '#999' }}>Noch nichts gezählt. Die Zählung beginnt mit dieser Fassung.</div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--f-leiser)' }}>Noch nichts gezählt. Die Zählung beginnt mit dieser Fassung.</div>
             )}
             {nutzung && (nutzung.zeilen || []).length > 0 && (
               <>
-                <div style={{ fontSize: '0.76rem', color: '#999', marginBottom: '0.5rem' }}>
+                <div style={{ fontSize: '0.76rem', color: 'var(--f-leiser)', marginBottom: '0.5rem' }}>
                   Letzte {nutzung.tage} Tage{nutzung.seit ? `, gezählt seit ${new Date(nutzung.seit).toLocaleDateString('de-DE')}` : ''}
                 </div>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
                   <thead>
-                    <tr style={{ textAlign: 'left', color: '#888', fontSize: '0.72rem' }}>
+                    <tr style={{ textAlign: 'left', color: 'var(--f-leise)', fontSize: '0.72rem' }}>
                       <th style={{ padding: '0.3rem 0.4rem' }}>BEREICH</th>
                       <th style={{ padding: '0.3rem 0.4rem' }}>AUFRUFE</th>
                       <th style={{ padding: '0.3rem 0.4rem' }}>TAGE</th>
@@ -3473,18 +3438,18 @@ export default function Admin() {
                   </thead>
                   <tbody>
                     {nutzung.zeilen.map(z => (
-                      <tr key={z.bereich} style={{ borderTop: '1px solid #eef2f7' }}>
+                      <tr key={z.bereich} style={{ borderTop: '1px solid var(--f-gewaehlt)' }}>
                         <td style={{ padding: '0.35rem 0.4rem', fontWeight: 600, color: C.navy }}>{tabLabels[z.bereich] || z.bereich}</td>
                         <td style={{ padding: '0.35rem 0.4rem' }}>{z.aufrufe}</td>
                         <td style={{ padding: '0.35rem 0.4rem' }}>{z.tage_mit_nutzung}</td>
                         <td style={{ padding: '0.35rem 0.4rem' }}>{z.personen}</td>
-                        <td style={{ padding: '0.35rem 0.4rem', color: '#888' }}>{z.zuletzt ? new Date(z.zuletzt).toLocaleDateString('de-DE') : ''}</td>
+                        <td style={{ padding: '0.35rem 0.4rem', color: 'var(--f-leise)' }}>{z.zuletzt ? new Date(z.zuletzt).toLocaleDateString('de-DE') : ''}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {(nutzung.nie || []).length > 0 && (
-                  <div style={{ marginTop: '0.8rem', fontSize: '0.78rem', color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8, padding: '0.5rem 0.75rem', lineHeight: 1.6 }}>
+                  <div style={{ marginTop: '0.8rem', fontSize: '0.78rem', color: 'var(--f-warn)', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.5rem 0.75rem', lineHeight: 1.6 }}>
                     In diesem Zeitraum nie geöffnet: {nutzung.nie.map(b => tabLabels[b] || b).join(', ')}
                   </div>
                 )}
@@ -3514,7 +3479,7 @@ export default function Admin() {
 
             {!namen && <div style={{ fontSize: '0.85rem', color: C.muted }}>Noch nicht geprüft.</div>}
             {namen && (namen.probleme || []).length > 0 && (
-              <div style={{ background: '#fdecec', borderLeft: '3px solid #b3261e', padding: '0.7rem 0.9rem', fontSize: '0.82rem', marginBottom: '0.9rem' }}>
+              <div style={{ background: 'var(--f-rot-hell)', borderLeft: '3px solid var(--f-rot)', padding: '0.7rem 0.9rem', fontSize: '0.82rem', marginBottom: '0.9rem' }}>
                 <strong>Teile konnten nicht gelesen werden, das Ergebnis ist unvollständig:</strong>
                 <ul style={{ margin: '0.4rem 0 0', paddingLeft: '1.1rem' }}>
                   {namen.probleme.map((p, i) => <li key={i}>{p}</li>)}
@@ -3526,8 +3491,8 @@ export default function Admin() {
                 <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'baseline', flexWrap: 'wrap' }}>
                   <span style={{ fontWeight: 700, color: C.navy }}>{m.codename}</span>
                   <span style={{
-                    background: m.funde.length ? '#fee2e2' : '#dcfce7',
-                    color: m.funde.length ? '#991b1b' : '#166534',
+                    background: m.funde.length ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)',
+                    color: m.funde.length ? 'var(--f-rot)' : 'var(--f-gut)',
                     borderRadius: 20, padding: '0 0.5rem', fontSize: '0.72rem', fontWeight: 700,
                   }}>{m.funde.length ? `${m.funde.length} Fundstellen` : 'unauffällig'}</span>
                   <span style={{ fontSize: '0.74rem', color: C.muted }}>
@@ -3537,24 +3502,24 @@ export default function Admin() {
                 {m.funde.map((f, i) => {
                   const k = fundSchluessel(m.project_id, f);
                   return (
-                    <div key={k} style={{ fontSize: '0.79rem', marginTop: '0.45rem', paddingLeft: '0.7rem', borderLeft: '2px solid #fca5a5' }}>
+                    <div key={k} style={{ fontSize: '0.79rem', marginTop: '0.45rem', paddingLeft: '0.7rem', borderLeft: '2px solid var(--f-linie-stark)' }}>
                       <div><strong>{f.treffer}</strong> <span style={{ color: C.muted }}>· {f.bereich} / {f.feld} · {f.hinweis}</span></div>
-                      <div style={{ color: '#555', fontStyle: 'italic' }}>{f.umgebung}</div>
+                      <div style={{ color: 'var(--f-leise)', fontStyle: 'italic' }}>{f.umgebung}</div>
                       {erledigt[k]
-                        ? <div style={{ color: '#065f46', fontSize: '0.74rem', marginTop: 4 }}>{erledigt[k]}</div>
+                        ? <div style={{ color: 'var(--f-gut)', fontSize: '0.74rem', marginTop: 4 }}>{erledigt[k]}</div>
                         : f.quelle && (
                           <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 5 }}>
                             <input
                               value={ersatz[k] === undefined ? (f.vorschlag || '') : ersatz[k]}
                               onChange={(e) => setErsatz((s) => ({ ...s, [k]: e.target.value }))}
                               placeholder="Ersetzen durch"
-                              style={{ border: '1px solid #ddd', borderRadius: 6, padding: '0.25rem 0.5rem', fontSize: '0.75rem', width: 240 }} />
+                              style={{ border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.25rem 0.5rem', fontSize: '0.75rem', width: 240 }} />
                             <button onClick={() => schwaerzen(m.project_id, f, k)}
-                              style={{ background: '#991b1b', color: '#fff', border: 'none', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                              style={{ background: 'var(--f-rot)', color: 'var(--f-papier)', border: 'none', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
                               Schwärzen
                             </button>
                             <button onClick={() => alsGewollt(m.project_id, f, k)}
-                              style={{ background: '#fff', border: '1px solid #ddd', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
+                              style={{ background: 'var(--f-papier)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.25rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, color: C.navy, cursor: 'pointer' }}>
                               Gewollt
                             </button>
                           </div>
@@ -3574,18 +3539,18 @@ export default function Admin() {
                   Protokoll der Schwärzungen
                 </div>
                 {schwaerzungen.eintraege.slice(0, 25).map((e) => (
-                  <div key={e.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', fontSize: '0.75rem', color: '#444', padding: '0.3rem 0', borderBottom: '1px solid #f1f1f1' }}>
+                  <div key={e.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', fontSize: '0.75rem', color: 'var(--f-tinte)', padding: '0.3rem 0', borderBottom: '1px solid var(--f-linie)' }}>
                     <span style={{ color: C.muted, minWidth: 92 }}>{new Date(e.wann).toLocaleDateString('de-DE')}</span>
                     <span style={{ flex: 1 }}>
                       <strong>{e.codename}</strong> · {e.spalte}
                       {e.status === 'gewollt'
                         ? <> · als gewollt gekennzeichnet{e.begruendung ? `: ${e.begruendung}` : ''}</>
                         : <> · ersetzt durch „{e.ersetzt_durch}"</>}
-                      {e.zurueckgenommen_am && <span style={{ color: '#065f46' }}> · zurückgenommen</span>}
+                      {e.zurueckgenommen_am && <span style={{ color: 'var(--f-gut)' }}> · zurückgenommen</span>}
                     </span>
                     {!e.zurueckgenommen_am && (
                       <button onClick={() => schwaerzungZurueck(e)}
-                        style={{ background: 'none', border: 'none', color: '#1e3a5f', fontSize: '0.73rem', textDecoration: 'underline', cursor: 'pointer' }}>
+                        style={{ background: 'none', border: 'none', color: 'var(--f-primaer)', fontSize: '0.73rem', textDecoration: 'underline', cursor: 'pointer' }}>
                         Zurücknehmen
                       </button>
                     )}
@@ -3608,7 +3573,7 @@ export default function Admin() {
             </div>
             {!fehlerliste && <div style={{ fontSize: '0.85rem', color: C.muted }}>Wird geladen…</div>}
             {fehlerliste && fehlerliste.length === 0 && (
-              <div style={{ fontSize: '0.85rem', color: '#166534' }}>Kein Absturz gemeldet.</div>
+              <div style={{ fontSize: '0.85rem', color: 'var(--f-gut)' }}>Kein Absturz gemeldet.</div>
             )}
             {fehlerliste && fehlerliste.map(f => (
               <div key={f.id} style={{
@@ -3616,8 +3581,8 @@ export default function Admin() {
                 opacity: f.erledigt_am ? 0.5 : 1,
               }}>
                 <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'baseline', flexWrap: 'wrap' }}>
-                  <span style={{ fontWeight: 700, color: '#991b1b', fontSize: '0.85rem' }}>{f.meldung}</span>
-                  {f.anzahl > 1 && <span style={{ background: '#fee2e2', color: '#991b1b', borderRadius: 20, padding: '0 0.45rem', fontSize: '0.7rem', fontWeight: 700 }}>{f.anzahl}x</span>}
+                  <span style={{ fontWeight: 700, color: 'var(--f-rot)', fontSize: '0.85rem' }}>{f.meldung}</span>
+                  {f.anzahl > 1 && <span style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', borderRadius: 20, padding: '0 0.45rem', fontSize: '0.7rem', fontWeight: 700 }}>{f.anzahl}x</span>}
                   <button onClick={() => fehlerErledigt(f.id)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: C.muted, fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline' }}>
                     {f.erledigt_am ? 'wieder öffnen' : 'erledigt'}
                   </button>
@@ -3628,7 +3593,7 @@ export default function Admin() {
                   {' · '}{new Date(f.zuletzt_am).toLocaleString('de-DE')}
                 </div>
                 {f.komponenten && (
-                  <pre style={{ margin: '0.35rem 0 0', fontSize: '0.7rem', color: '#7f1d1d', whiteSpace: 'pre-wrap', lineHeight: 1.45 }}>{f.komponenten}</pre>
+                  <pre style={{ margin: '0.35rem 0 0', fontSize: '0.7rem', color: 'var(--f-rot)', whiteSpace: 'pre-wrap', lineHeight: 1.45 }}>{f.komponenten}</pre>
                 )}
               </div>
             ))}
@@ -3668,7 +3633,7 @@ export default function Admin() {
                       {suchbericht.betroffen.map(b => (
                         <tr key={b.id} style={{ borderTop: `1px solid ${C.border}` }}>
                           <td style={TD}>{b.email || `#${b.id}`}</td>
-                          <td style={{ ...TD, color: b.alt === 0 ? '#b3261e' : C.text, fontWeight: b.alt === 0 ? 700 : 400 }}>{b.alt}</td>
+                          <td style={{ ...TD, color: b.alt === 0 ? 'var(--f-rot)' : C.text, fontWeight: b.alt === 0 ? 700 : 400 }}>{b.alt}</td>
                           <td style={TD}>{b.neu}</td>
                           <td style={TD}>{b.branchen}</td>
                           <td style={TD}>{b.regionen}</td>
@@ -3731,7 +3696,7 @@ export default function Admin() {
                   </div>
                   {drPlan.stufen.map(st => (
                     <div key={st.id} style={{ fontSize: '0.8rem', padding: '0.35rem 0', borderTop: `1px solid ${C.border}` }}>
-                      {st.nach === 'vertraulich' && <span style={{ color: '#b3261e', fontWeight: 700 }}>Neu vertraulich: </span>}
+                      {st.nach === 'vertraulich' && <span style={{ color: 'var(--f-rot)', fontWeight: 700 }}>Neu vertraulich: </span>}
                       {st.name}<br />
                       <span style={{ color: C.muted }}>{st.von} → {st.nach} · {st.grund}</span>
                     </div>
@@ -3775,18 +3740,18 @@ export default function Admin() {
         <div>
           <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: '1.1rem 1.25rem', marginBottom: '1.25rem' }}>
             <div style={{ fontWeight: 700, color: C.navy, marginBottom: '0.75rem' }}>Neuen Changelog-Eintrag hinzufügen</div>
-            {clMsg && <div style={{ background: clMsg.startsWith('Fehler') ? '#fee2e2' : '#d1fae5', borderRadius: 6, padding: '0.5rem 0.8rem', marginBottom: '0.75rem', fontSize: '0.8rem', color: clMsg.startsWith('Fehler') ? '#991b1b' : '#065f46' }}>{clMsg}</div>}
+            {clMsg && <div style={{ background: clMsg.startsWith('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', borderRadius: 6, padding: '0.5rem 0.8rem', marginBottom: '0.75rem', fontSize: '0.8rem', color: clMsg.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{clMsg}</div>}
             <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: '0.6rem', marginBottom: '0.6rem' }}>
               <input value={clForm.version} onChange={e => setClForm(s => ({ ...s, version: e.target.value }))} placeholder="v0.235" style={{ padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.84rem' }} />
               <input value={clForm.title} onChange={e => setClForm(s => ({ ...s, title: e.target.value }))} placeholder="Titel des Releases" style={{ padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.84rem' }} />
             </div>
             <textarea value={clForm.items} onChange={e => setClForm(s => ({ ...s, items: e.target.value }))} rows={3} placeholder="Ein Punkt pro Zeile…" style={{ width: '100%', padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.84rem', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }} />
-            <button onClick={addChangelog} style={{ marginTop: '0.6rem', padding: '0.5rem 1.1rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 7, fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer' }}>Eintrag hinzufügen</button>
+            <button onClick={addChangelog} style={{ marginTop: '0.6rem', padding: '0.5rem 1.1rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 7, fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer' }}>Eintrag hinzufügen</button>
           </div>
           {changelog.map(c => (
             <div key={c.id} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: '1rem 1.25rem', marginBottom: '0.75rem' }}>
               <div style={{ fontWeight: 700, color: C.navy }}>{c.title} <span style={{ color: C.muted, fontWeight: 400, fontSize: '0.8rem' }}>· {c.version}{c.released_on ? ' · ' + new Date(c.released_on).toLocaleDateString('de-DE') : ''}</span></div>
-              <ul style={{ margin: '0.4rem 0 0', paddingLeft: '1.2rem', color: '#555', fontSize: '0.83rem', lineHeight: 1.6 }}>
+              <ul style={{ margin: '0.4rem 0 0', paddingLeft: '1.2rem', color: 'var(--f-leise)', fontSize: '0.83rem', lineHeight: 1.6 }}>
                 {(c.items || []).map((it, j) => <li key={j}>{it}</li>)}
               </ul>
             </div>
@@ -3796,161 +3761,119 @@ export default function Admin() {
 
       {/* Activity Log Tab */}
       {activeTab === 'activity' && (
-        <div style={{ background: C.card, borderRadius: 6, overflow: 'hidden', border: `1px solid ${C.border}` }}>
+        <div className="tafel">
+          <div className="tafel-koerper">
           {activity.length === 0 ? (
-            <div style={{ padding: '3rem', textAlign: 'center', color: C.muted }}>Keine Aktivitäten gefunden.</div>
+            <div className="nichts">Keine Aktivitäten gefunden.</div>
           ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+            <div className="cm-scroll-x">
+            <table className="liste">
               <thead>
-                <tr style={{ background: C.bg }}>
-                  {['Zeitpunkt', 'Wer', 'Was', 'Mandat', 'Unternehmen', 'Details'].map(h => (
-                    <th key={h} style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 600, color: C.navy, fontSize: '0.75rem' }}>{h.toUpperCase()}</th>
-                  ))}
-                </tr>
+                <tr><th>Zeitpunkt</th><th>Wer</th><th>Was</th><th>Mandat</th><th>Unternehmen</th><th>Einzelheiten</th></tr>
               </thead>
               <tbody>
-                {activity.map((a, i) => {
-                  const badge = auditActionStyle(a.action);
-                  return (
-                    <tr key={i} style={{ borderBottom: `1px solid ${C.border}` }}>
-                      <td style={{ padding: '0.65rem 1rem', color: C.muted, fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
-                        {new Date(a.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                      </td>
-                      <td style={{ padding: '0.65rem 1rem', fontSize: '0.8rem' }}>
-                        {a.user_id ? (
-                          <span onClick={() => openContactForUser({ id: a.user_id })} title="Kontakt öffnen"
-                            style={{ color: C.accent, fontWeight: 700, cursor: 'pointer' }}>
-                            {a.user_name || a.user_email}
-                          </span>
-                        ) : <span style={{ color: C.muted }}>System</span>}
-                        <div style={{ fontSize: '0.7rem', color: C.muted }}>{a.user_email}</div>
-                      </td>
-                      <td style={{ padding: '0.65rem 1rem', fontSize: '0.8rem', color: C.text }}>
-                        {a.text || a.action}
-                        <div>
-                          <span style={{ background: badge.bg, color: badge.color, padding: '0.05rem 0.4rem', borderRadius: 5, fontSize: '0.62rem', fontWeight: 700 }}>
-                            {a.action}
-                          </span>
-                        </div>
-                      </td>
-                      <td style={{ padding: '0.65rem 1rem', fontSize: '0.8rem' }}>
-                        {a.project
-                          ? <Link to={`/projekte/${a.project.id}`} style={{ color: C.navy, fontWeight: 700, textDecoration: 'none' }}>{a.project.codename}</Link>
-                          : <span style={{ color: C.muted }}>k. A.</span>}
-                      </td>
-                      <td style={{ padding: '0.65rem 1rem', fontSize: '0.78rem', color: '#555' }}>
-                        {a.company ? a.company.name : 'k. A.'}
-                      </td>
-                      <td style={{ padding: '0.65rem 1rem', color: '#777', fontSize: '0.78rem' }}>{a.details || '–'}</td>
-                    </tr>
-                  );
-                })}
+                {activity.map((a, i) => (
+                  <tr key={i}>
+                    <td className="leise" style={{ whiteSpace: 'nowrap' }}>
+                      {new Date(a.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                    </td>
+                    <td>
+                      {a.user_id ? (
+                        <button onClick={() => openContactForUser({ id: a.user_id })} title="Kontakt öffnen" className="knopf schlicht" style={{ fontWeight: 700 }}>
+                          {a.user_name || a.user_email}
+                        </button>
+                      ) : <span className="leise">System</span>}
+                      <div className="leise">{a.user_email}</div>
+                    </td>
+                    <td>
+                      {a.text || a.action}
+                      <div className="leise">{a.action}</div>
+                    </td>
+                    <td>
+                      {a.project
+                        ? <Link to={`/projekte/${a.project.id}`} className="knopf schlicht" style={{ textDecoration: 'none', fontWeight: 700 }}>{a.project.codename}</Link>
+                        : <span className="leise">ohne Mandat</span>}
+                    </td>
+                    <td>{a.company ? a.company.name : <span className="leise">ohne Unternehmen</span>}</td>
+                    <td className="leise">{a.details || ''}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
+            </div>
           )}
+          </div>
         </div>
       )}
 
-      {/* Audit-Trail Tab */}
+      {/* Der Prüfpfad: wer wann was getan hat, unveränderlich */}
       {activeTab === 'audit' && (
         <div>
-          {/* Filter-Leiste */}
-          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap' }}>
-            <div style={{ fontSize: '0.82rem', color: C.muted, fontWeight: 600 }}>Filter:</div>
+          <div className="werkzeuge">
             <select
               value={auditActionFilter}
               onChange={e => { setAuditActionFilter(e.target.value); setAuditPage(1); }}
-              style={{ ...INPUT_STYLE, width: 'auto', minWidth: 200, fontSize: '0.82rem' }}
+              style={{ width: 'auto', minWidth: 200 }}
             >
-              <option value="">Alle Aktionen</option>
+              <option value="">Alle Vorgänge</option>
               {AUDIT_ACTIONS.filter(a => a).map(a => (
                 <option key={a} value={a}>{a}</option>
               ))}
             </select>
-            <div style={{ fontSize: '0.78rem', color: C.muted, marginLeft: 'auto' }}>
-              {auditTotal} Einträge gesamt
+            <span className="wachsend" />
+            <span className="leise">{auditTotal} Einträge</span>
+          </div>
+
+          <div className="tafel">
+            <div className="tafel-koerper">
+            {auditLoading ? (
+              <div className="nichts">Der Prüfpfad wird geladen.</div>
+            ) : auditLogs.length === 0 ? (
+              <div className="nichts">Keine Einträge gefunden.</div>
+            ) : (
+              <div className="cm-scroll-x">
+              <table className="liste">
+                <thead>
+                  <tr><th>Zeitpunkt</th><th>Wer</th><th>Vorgang</th><th>Gegenstand</th><th>Einzelheiten</th><th>IP</th></tr>
+                </thead>
+                <tbody>
+                  {auditLogs.map((log, i) => (
+                    <tr key={i}>
+                      <td className="leise" style={{ whiteSpace: 'nowrap' }}>
+                        {new Date(log.created_at).toLocaleString('de-DE', {
+                          day: '2-digit', month: '2-digit', year: '2-digit',
+                          hour: '2-digit', minute: '2-digit', second: '2-digit',
+                        })}
+                      </td>
+                      <td>
+                        <div className="haupt">
+                          {log.first_name && log.last_name ? `${log.first_name} ${log.last_name}` : log.email || `Konto ${log.user_id}`}
+                        </div>
+                        {log.email && <div className="leise">{log.email}</div>}
+                      </td>
+                      <td><span className="kennzeichen ruhig">{log.action}</span></td>
+                      <td className="leise">
+                        {log.entity_type ? `${log.entity_type}${log.entity_id ? ` ${log.entity_id}` : ''}` : ''}
+                      </td>
+                      <td className="leise" style={{ maxWidth: 240 }}>{log.details || ''}</td>
+                      <td className="leise" style={{ fontFamily: 'monospace' }}>{log.ip_address || ''}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              </div>
+            )}
             </div>
           </div>
 
-          <div style={{ background: C.card, borderRadius: 6, overflow: 'hidden', border: `1px solid ${C.border}` }}>
-            {auditLoading ? (
-              <div style={{ padding: '3rem', textAlign: 'center', color: C.muted }}>
-                <div style={{ width: 28, height: 28, margin: '0 auto 0.75rem', border: `2px solid ${C.border}`, borderTop: `2px solid ${C.navy}`, borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-                Lade Audit-Log...
-              </div>
-            ) : auditLogs.length === 0 ? (
-              <div style={{ padding: '3rem', textAlign: 'center', color: C.muted }}>Keine Einträge gefunden.</div>
-            ) : (
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
-                <thead>
-                  <tr style={{ background: C.bg }}>
-                    {['Datum / Uhrzeit', 'Benutzer', 'Aktion', 'Ressource', 'Details', 'IP'].map(h => (
-                      <th key={h} style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 600, color: C.navy, fontSize: '0.73rem', letterSpacing: '0.04em', borderBottom: `1px solid ${C.border}` }}>
-                        {h.toUpperCase()}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {auditLogs.map((log, i) => {
-                    const badge = auditActionStyle(log.action);
-                    return (
-                      <tr key={i} style={{ borderBottom: `1px solid ${C.border}` }}>
-                        <td style={{ padding: '0.7rem 1rem', color: C.muted, fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
-                          {new Date(log.created_at).toLocaleString('de-DE', {
-                            day: '2-digit', month: '2-digit', year: '2-digit',
-                            hour: '2-digit', minute: '2-digit', second: '2-digit',
-                          })}
-                        </td>
-                        <td style={{ padding: '0.7rem 1rem' }}>
-                          <div style={{ fontWeight: 600, fontSize: '0.8rem', color: C.text }}>
-                            {log.first_name && log.last_name ? `${log.first_name} ${log.last_name}` : log.email || `User #${log.user_id}`}
-                          </div>
-                          {log.email && (
-                            <div style={{ fontSize: '0.7rem', color: C.muted }}>{log.email}</div>
-                          )}
-                        </td>
-                        <td style={{ padding: '0.7rem 1rem' }}>
-                          <span style={{ background: badge.bg, color: badge.color, padding: '0.22rem 0.55rem', borderRadius: 6, fontSize: '0.68rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
-                            {log.action}
-                          </span>
-                        </td>
-                        <td style={{ padding: '0.7rem 1rem', color: '#555', fontSize: '0.78rem' }}>
-                          {log.entity_type ? `${log.entity_type}${log.entity_id ? ` #${log.entity_id}` : ''}` : '–'}
-                        </td>
-                        <td style={{ padding: '0.7rem 1rem', color: '#666', fontSize: '0.78rem', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {log.details || '–'}
-                        </td>
-                        <td style={{ padding: '0.7rem 1rem', color: C.muted, fontSize: '0.73rem', fontFamily: 'monospace' }}>
-                          {log.ip_address || '–'}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            )}
-          </div>
-
-          {/* Pagination */}
           {auditPages > 1 && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', marginTop: '1.25rem' }}>
-              <button
-                onClick={() => setAuditPage(p => Math.max(1, p - 1))}
-                disabled={auditPage <= 1}
-                style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.45rem 0.85rem', border: `1px solid ${C.border}`, borderRadius: 6, background: C.card, cursor: auditPage <= 1 ? 'not-allowed' : 'pointer', opacity: auditPage <= 1 ? 0.4 : 1, fontSize: '0.82rem', fontWeight: 600, color: C.text }}
-              >
-                <ChevronLeft size={14} /> Zurück
+              <button onClick={() => setAuditPage(p => Math.max(1, p - 1))} disabled={auditPage <= 1} className="knopf">
+                <ChevronLeft size={13} /> Zurück
               </button>
-              <span style={{ fontSize: '0.82rem', color: C.muted }}>
-                Seite {auditPage} von {auditPages}
-              </span>
-              <button
-                onClick={() => setAuditPage(p => Math.min(auditPages, p + 1))}
-                disabled={auditPage >= auditPages}
-                style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.45rem 0.85rem', border: `1px solid ${C.border}`, borderRadius: 6, background: C.card, cursor: auditPage >= auditPages ? 'not-allowed' : 'pointer', opacity: auditPage >= auditPages ? 0.4 : 1, fontSize: '0.82rem', fontWeight: 600, color: C.text }}
-              >
-                Weiter <ChevronRight size={14} />
+              <span className="leise">Seite {auditPage} von {auditPages}</span>
+              <button onClick={() => setAuditPage(p => Math.min(auditPages, p + 1))} disabled={auditPage >= auditPages} className="knopf">
+                Weiter <ChevronRight size={13} />
               </button>
             </div>
           )}
@@ -3960,10 +3883,10 @@ export default function Admin() {
       {/* New Project Modal */}
       {showNewProject && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-          <div style={{ background: '#fff', borderRadius: 8, padding: '2rem', width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto' }}>
+          <div style={{ background: 'var(--f-papier)', borderRadius: 8, padding: '2rem', width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <h2 style={{ fontWeight: 700, color: C.text }}>Neues Projekt anlegen</h2>
-              <button onClick={() => setShowNewProject(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999' }}><X size={20} /></button>
+              <button onClick={() => setShowNewProject(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-leiser)' }}><X size={20} /></button>
             </div>
             <form onSubmit={createProject}>
               <div style={{ marginBottom: '1rem', background: C.bg, borderRadius: 6, padding: '0.75rem', border: `1px solid ${C.border}` }}>
@@ -3972,9 +3895,9 @@ export default function Admin() {
                   {[['ma', 'M&A-Transaktion'], ['fundraising', 'Startup-Finanzierung']].map(([v, l]) => (
                     <button key={v} type="button" onClick={() => setNewProject(p => ({ ...p, mandate_type: v }))} style={{
                       flex: 1, padding: '0.5rem', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem',
-                      background: newProject.mandate_type === v ? C.navy : '#fff',
-                      color: newProject.mandate_type === v ? '#fff' : '#555',
-                      border: `1.5px solid ${newProject.mandate_type === v ? C.navy : '#ddd'}`,
+                      background: newProject.mandate_type === v ? C.navy : 'var(--f-papier)',
+                      color: newProject.mandate_type === v ? 'var(--f-papier)' : 'var(--f-leise)',
+                      border: `1.5px solid ${newProject.mandate_type === v ? C.navy : 'var(--f-linie-stark)'}`,
                     }}>{l}</button>
                   ))}
                 </div>
@@ -3982,7 +3905,7 @@ export default function Admin() {
 
               {[['Name / Codename', 'codename', 'z. B. Projekt Alpha', true], ['Branche (NACE)', 'industry', '', true], ['Region', 'region', '', true]].map(([label, key, ph, req]) => (
                 <div key={key} style={{ marginBottom: '0.9rem' }}>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.3rem' }}>{label}{req ? ' *' : ''}</label>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.3rem' }}>{label}{req ? ' *' : ''}</label>
                   {fieldOptions(key, newProject.mandate_type)
                     ? <GroupedSelect value={newProject[key]} onChange={setNew(key)} groups={fieldOptions(key, newProject.mandate_type)} required={req} style={INPUT_STYLE} />
                     : <input value={newProject[key]} onChange={setNew(key)} placeholder={ph} required={req} style={INPUT_STYLE} />}
@@ -3994,7 +3917,7 @@ export default function Admin() {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem', marginBottom: '0.9rem' }}>
                     {[['Stage', 'stage', 'Seed'], ['Deal-Typ', 'deal_type', 'Seed-Finanzierung'], ['Runden-Volumen', 'investment_needed', '€ 1,1 Mio.'], ['Investor-Stake', 'equity_stake', '~26 %'], ['Post-Money', 'post_money_valuation', '€ 3,5 Mio.'], ['TAM', 'tam_band', '€ 9,3 Mrd.']].map(([label, key, ph]) => (
                       <div key={key}>
-                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 500, color: '#555', marginBottom: '0.25rem' }}>{label}</label>
+                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 500, color: 'var(--f-leise)', marginBottom: '0.25rem' }}>{label}</label>
                         {fieldOptions(key, 'fundraising')
                           ? <GroupedSelect value={newProject[key]} onChange={setNew(key)} groups={fieldOptions(key, 'fundraising')} style={{ ...INPUT_STYLE, fontSize: '0.82rem' }} />
                           : <input value={newProject[key] || ''} onChange={setNew(key)} placeholder={ph} style={{ ...INPUT_STYLE, fontSize: '0.82rem' }} />}
@@ -4002,7 +3925,7 @@ export default function Admin() {
                     ))}
                   </div>
                   <div style={{ marginBottom: '0.9rem' }}>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 500, color: '#555', marginBottom: '0.25rem' }}>Stadt</label>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 500, color: 'var(--f-leise)', marginBottom: '0.25rem' }}>Stadt</label>
                     <input value={newProject.location_city || ''} onChange={setNew('location_city')} placeholder="München" style={INPUT_STYLE} />
                   </div>
                 </>
@@ -4012,7 +3935,7 @@ export default function Admin() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem', marginBottom: '0.9rem' }}>
                   {[['Umsatzband', 'revenue_band', '5–10 Mio. €'], ['EBITDA-Band', 'ebitda_band', '1–2 Mio. €'], ['Deal-Typ', 'deal_type', 'Nachfolge']].map(([label, key, ph]) => (
                     <div key={key}>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 500, color: '#555', marginBottom: '0.25rem' }}>{label}</label>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 500, color: 'var(--f-leise)', marginBottom: '0.25rem' }}>{label}</label>
                       {fieldOptions(key, 'ma')
                         ? <GroupedSelect value={newProject[key]} onChange={setNew(key)} groups={fieldOptions(key, 'ma')} style={INPUT_STYLE} />
                         : <input value={newProject[key] || ''} onChange={setNew(key)} placeholder={ph} style={INPUT_STYLE} />}
@@ -4022,19 +3945,19 @@ export default function Admin() {
               )}
 
               <div style={{ marginBottom: '0.9rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.3rem' }}>Kurzbeschreibung *</label>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.3rem' }}>Kurzbeschreibung *</label>
                 <textarea value={newProject.short_description} onChange={setNew('short_description')} required rows={3} style={{ ...INPUT_STYLE, resize: 'vertical' }} />
               </div>
               <div style={{ marginBottom: '1.5rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.3rem' }}>Status</label>
-                <select value={newProject.status} onChange={setNew('status')} style={{ ...INPUT_STYLE, background: '#fff' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.3rem' }}>Status</label>
+                <select value={newProject.status} onChange={setNew('status')} style={{ ...INPUT_STYLE, background: 'var(--f-papier)' }}>
                   <option value="draft">Entwurf</option>
                   <option value="active">Aktiv (veröffentlichen)</option>
                 </select>
               </div>
               <div style={{ display: 'flex', gap: '0.75rem' }}>
-                <button type="button" onClick={() => setShowNewProject(false)} style={{ flex: 1, padding: '0.7rem', border: `1px solid ${C.border}`, borderRadius: 6, background: '#fff', cursor: 'pointer', fontWeight: 600 }}>Abbrechen</button>
-                <button type="submit" disabled={saving} style={{ flex: 2, padding: '0.7rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 700, opacity: saving ? 0.7 : 1 }}>
+                <button type="button" onClick={() => setShowNewProject(false)} style={{ flex: 1, padding: '0.7rem', border: `1px solid ${C.border}`, borderRadius: 6, background: 'var(--f-papier)', cursor: 'pointer', fontWeight: 600 }}>Abbrechen</button>
+                <button type="submit" disabled={saving} style={{ flex: 2, padding: '0.7rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 700, opacity: saving ? 0.7 : 1 }}>
                   {saving ? 'Wird gespeichert...' : 'Projekt erstellen'}
                 </button>
               </div>
@@ -4046,34 +3969,34 @@ export default function Admin() {
       {/* Edit Project Modal */}
       {editProject && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-          <div style={{ background: '#fff', borderRadius: 8, padding: '2rem', width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto' }}>
+          <div style={{ background: 'var(--f-papier)', borderRadius: 8, padding: '2rem', width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <h2 style={{ fontWeight: 700, color: C.text }}>Projekt bearbeiten: {editProject.codename}</h2>
-              <button onClick={() => setEditProject(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999' }}><X size={20} /></button>
+              <button onClick={() => setEditProject(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-leiser)' }}><X size={20} /></button>
             </div>
             <form onSubmit={saveEditProject}>
               {projectFields.map(([label, key, ph, req]) => (
                 <div key={key} style={{ marginBottom: '0.9rem' }}>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.3rem' }}>{label}{req ? ' *' : ''}</label>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.3rem' }}>{label}{req ? ' *' : ''}</label>
                   {fieldOptions(key, editProject.mandate_type)
                     ? <GroupedSelect value={editProject[key]} onChange={setEdit(key)} groups={fieldOptions(key, editProject.mandate_type)} required={req} style={INPUT_STYLE} />
                     : <input value={editProject[key] || ''} onChange={setEdit(key)} placeholder={ph} required={req} style={INPUT_STYLE} />}
                 </div>
               ))}
               <div style={{ marginBottom: '0.9rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.3rem' }}>Kurzbeschreibung *</label>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.3rem' }}>Kurzbeschreibung *</label>
                 <textarea value={editProject.short_description || ''} onChange={setEdit('short_description')} required rows={3} style={{ ...INPUT_STYLE, resize: 'vertical' }} />
               </div>
               <div style={{ marginBottom: '0.9rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.3rem' }}>Umsatzklasse (für Matching)</label>
-                <select value={editProject.revenue_class || ''} onChange={setEdit('revenue_class')} style={{ ...INPUT_STYLE, background: '#fff' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.3rem' }}>Umsatzklasse (für Matching)</label>
+                <select value={editProject.revenue_class || ''} onChange={setEdit('revenue_class')} style={{ ...INPUT_STYLE, background: 'var(--f-papier)' }}>
                   <option value="">Bitte wählen (optional)</option>
                   {REVENUE_CLASSES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
                 </select>
               </div>
               <div style={{ marginBottom: '1.5rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.3rem' }}>Status</label>
-                <select value={editProject.status || 'draft'} onChange={setEdit('status')} style={{ ...INPUT_STYLE, background: '#fff' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.3rem' }}>Status</label>
+                <select value={editProject.status || 'draft'} onChange={setEdit('status')} style={{ ...INPUT_STYLE, background: 'var(--f-papier)' }}>
                   <option value="draft">Entwurf</option>
                   <option value="active">Aktiv</option>
                   <option value="closed">Geschlossen</option>
@@ -4083,28 +4006,28 @@ export default function Admin() {
               {/* Pflegerechte: wer darf dieses Mandat pflegen (Daten, Bild, Beschreibung) */}
               <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.9rem 1rem', marginBottom: '1.5rem' }}>
                 <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.76rem', letterSpacing: '0.04em', marginBottom: '0.5rem' }}>ZUGEORDNETE NUTZER (dürfen dieses Mandat pflegen)</div>
-                {memberMsg && <div style={{ fontSize: '0.76rem', color: memberMsg.startsWith('Fehler') ? '#991b1b' : '#065f46', marginBottom: '0.5rem' }}>{memberMsg}</div>}
+                {memberMsg && <div style={{ fontSize: '0.76rem', color: memberMsg.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)', marginBottom: '0.5rem' }}>{memberMsg}</div>}
                 {editMembers.length === 0 && <div style={{ fontSize: '0.8rem', color: C.muted, marginBottom: '0.5rem' }}>Noch keine Nutzer zugeordnet. Der Ersteller und das Team dürfen ohnehin pflegen.</div>}
                 {editMembers.map(m => (
                   <div key={m.user_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.35rem 0', fontSize: '0.82rem', borderBottom: `1px solid ${C.border}` }}>
                     <span>{m.name} <span style={{ color: C.muted }}>({m.email})</span></span>
-                    <button type="button" onClick={() => removeMember(m.user_id)} style={{ background: 'none', border: 'none', color: '#991b1b', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600 }}>Entfernen</button>
+                    <button type="button" onClick={() => removeMember(m.user_id)} style={{ background: 'none', border: 'none', color: 'var(--f-rot)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600 }}>Entfernen</button>
                   </div>
                 ))}
                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.6rem' }}>
-                  <select value={newMemberId} onChange={e => setNewMemberId(e.target.value)} style={{ ...INPUT_STYLE, flex: 1, background: '#fff' }}>
+                  <select value={newMemberId} onChange={e => setNewMemberId(e.target.value)} style={{ ...INPUT_STYLE, flex: 1, background: 'var(--f-papier)' }}>
                     <option value="">Nutzer auswählen...</option>
                     {users.filter(u => !editMembers.some(m => m.user_id === u.id)).map(u => (
                       <option key={u.id} value={u.id}>{u.first_name} {u.last_name} ({u.email}): {u.role === 'seller' ? 'Verkäufer' : u.role === 'buyer' ? 'Investor' : u.role}</option>
                     ))}
                   </select>
-                  <button type="button" onClick={addMember} disabled={!newMemberId} style={{ padding: '0.5rem 1rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600, opacity: newMemberId ? 1 : 0.5 }}>Zuordnen</button>
+                  <button type="button" onClick={addMember} disabled={!newMemberId} style={{ padding: '0.5rem 1rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600, opacity: newMemberId ? 1 : 0.5 }}>Zuordnen</button>
                 </div>
               </div>
 
               <div style={{ display: 'flex', gap: '0.75rem' }}>
-                <button type="button" onClick={() => setEditProject(null)} style={{ flex: 1, padding: '0.7rem', border: `1px solid ${C.border}`, borderRadius: 6, background: '#fff', cursor: 'pointer', fontWeight: 600 }}>Abbrechen</button>
-                <button type="submit" disabled={editSaving} style={{ flex: 2, padding: '0.7rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 700, opacity: editSaving ? 0.7 : 1 }}>
+                <button type="button" onClick={() => setEditProject(null)} style={{ flex: 1, padding: '0.7rem', border: `1px solid ${C.border}`, borderRadius: 6, background: 'var(--f-papier)', cursor: 'pointer', fontWeight: 600 }}>Abbrechen</button>
+                <button type="submit" disabled={editSaving} style={{ flex: 2, padding: '0.7rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 700, opacity: editSaving ? 0.7 : 1 }}>
                   {editSaving ? 'Wird gespeichert...' : 'Änderungen speichern'}
                 </button>
               </div>
@@ -4116,13 +4039,13 @@ export default function Admin() {
       {/* Dokument-Upload Modal */}
       {uploadProject && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-          <div style={{ background: '#fff', borderRadius: 8, padding: '2rem', width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto' }}>
+          <div style={{ background: 'var(--f-papier)', borderRadius: 8, padding: '2rem', width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <div>
                 <h2 style={{ fontWeight: 700, color: C.text, fontSize: '1.1rem', margin: 0 }}>Dokumente hochladen</h2>
                 <div style={{ fontSize: '0.8rem', color: C.muted, marginTop: '0.2rem' }}>{uploadProject.codename}</div>
               </div>
-              <button onClick={() => setUploadProject(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999' }}><X size={20} /></button>
+              <button onClick={() => setUploadProject(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-leiser)' }}><X size={20} /></button>
             </div>
 
             <form onSubmit={doUpload} style={{ marginBottom: '1.5rem' }}>
@@ -4140,20 +4063,20 @@ export default function Admin() {
                   </div>
                 ) : (
                   <div>
-                    <div style={{ color: '#555', fontSize: '0.85rem', marginBottom: '0.2rem' }}>Datei hierher ziehen oder klicken</div>
-                    <div style={{ fontSize: '0.72rem', color: '#aaa' }}>PDF, PPTX, DOCX, XLSX · max. 50 MB</div>
+                    <div style={{ color: 'var(--f-leise)', fontSize: '0.85rem', marginBottom: '0.2rem' }}>Datei hierher ziehen oder klicken</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--f-leiser)' }}>PDF, PPTX, DOCX, XLSX · max. 50 MB</div>
                   </div>
                 )}
                 <input ref={fileInputRef} type="file" accept=".pdf,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png,.webp" style={{ display: 'none' }} onChange={e => { const f = e.target.files[0]; if (f) setUploadState(s => ({ ...s, file: f })); }} />
               </div>
 
               <div style={{ marginBottom: '0.75rem' }}>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 500, color: '#444', marginBottom: '0.3rem' }}>Bezeichnung (optional)</label>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.3rem' }}>Bezeichnung (optional)</label>
                 <input value={uploadState.description} onChange={e => setUploadState(s => ({ ...s, description: e.target.value }))} placeholder="z.B. Investment Teaser · Mai 2026" style={INPUT_STYLE} />
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 500, color: '#444', marginBottom: '0.4rem' }}>Zugangslevel</label>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.4rem' }}>Zugangslevel</label>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   {[
                     ['public',   'Öffentlich',   'Ohne Login sichtbar'],
@@ -4163,8 +4086,8 @@ export default function Admin() {
                     <button key={v} type="button" onClick={() => setUploadState(s => ({ ...s, access_level: v }))} style={{
                       flex: 1, padding: '0.45rem 0.3rem', borderRadius: 6, cursor: 'pointer',
                       textAlign: 'center', fontSize: '0.73rem', fontWeight: 600,
-                      background: uploadState.access_level === v ? C.navy : '#f5f5f5',
-                      color:      uploadState.access_level === v ? '#fff'  : '#555',
+                      background: uploadState.access_level === v ? C.navy : 'var(--f-weich)',
+                      color:      uploadState.access_level === v ? 'var(--f-papier)'  : 'var(--f-leise)',
                       border:     uploadState.access_level === v ? `1.5px solid ${C.navy}` : `1.5px solid ${C.border}`,
                     }}>
                       <div>{label}</div>
@@ -4175,12 +4098,12 @@ export default function Admin() {
               </div>
 
               {uploadState.error && (
-                <div style={{ background: '#fee2e2', color: '#991b1b', padding: '0.6rem 0.85rem', borderRadius: 6, fontSize: '0.8rem', marginBottom: '0.75rem' }}>
+                <div style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', padding: '0.6rem 0.85rem', borderRadius: 6, fontSize: '0.8rem', marginBottom: '0.75rem' }}>
                   {uploadState.error}
                 </div>
               )}
 
-              <button type="submit" disabled={!uploadState.file || uploadState.uploading} style={{ width: '100%', padding: '0.75rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 6, fontWeight: 700, cursor: 'pointer', fontSize: '0.875rem', opacity: (!uploadState.file || uploadState.uploading) ? 0.5 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}>
+              <button type="submit" disabled={!uploadState.file || uploadState.uploading} style={{ width: '100%', padding: '0.75rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 6, fontWeight: 700, cursor: 'pointer', fontSize: '0.875rem', opacity: (!uploadState.file || uploadState.uploading) ? 0.5 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}>
                 <Upload size={15} />
                 {uploadState.uploading ? 'Wird hochgeladen...' : 'Hochladen'}
               </button>
@@ -4189,7 +4112,7 @@ export default function Admin() {
             {uploadState.done.length > 0 && (
               <div style={{ marginBottom: '1rem' }}>
                 {uploadState.done.map((f, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#dcfce7', borderRadius: 6, padding: '0.5rem 0.75rem', marginBottom: '0.35rem', fontSize: '0.8rem', color: '#166534' }}>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--f-gut-hell)', borderRadius: 6, padding: '0.5rem 0.75rem', marginBottom: '0.35rem', fontSize: '0.8rem', color: 'var(--f-gut)' }}>
                     <CheckCircle size={13} /> {f} hochgeladen
                   </div>
                 ))}
@@ -4231,7 +4154,7 @@ export default function Admin() {
                             <button
                               onClick={() => saveDocMeta(uploadProject.id, doc.id, { filename: editDoc.filename, description: editDoc.description })}
                               disabled={!editDoc.filename.trim()}
-                              style={{ background: editDoc.filename.trim() ? C.navy : '#cbd5e1', color: '#fff', border: 'none', borderRadius: 5, padding: '0.25rem 0.7rem', fontSize: '0.7rem', fontWeight: 700, cursor: 'pointer' }}>
+                              style={{ background: editDoc.filename.trim() ? C.navy : 'var(--f-linie-stark)', color: 'var(--f-papier)', border: 'none', borderRadius: 5, padding: '0.25rem 0.7rem', fontSize: '0.7rem', fontWeight: 700, cursor: 'pointer' }}>
                               Speichern
                             </button>
                             <button onClick={() => setEditDoc(null)} style={{ background: 'none', border: 'none', color: C.muted, fontSize: '0.7rem', cursor: 'pointer' }}>
@@ -4251,7 +4174,7 @@ export default function Admin() {
                             {doc.description ? `${doc.description} · ` : ''}
                             {doc.file_size ? `${(doc.file_size / 1024 / 1024).toFixed(1)} MB` : ''}
                             {doc.has_file === 0 && (
-                              <span style={{ marginLeft: 6, background: '#fef3c7', color: '#92400e', padding: '0.05rem 0.4rem', borderRadius: 20, fontWeight: 700, fontSize: '0.64rem' }}>
+                              <span style={{ marginLeft: 6, background: 'var(--f-warn-hell)', color: 'var(--f-warn)', padding: '0.05rem 0.4rem', borderRadius: 20, fontWeight: 700, fontSize: '0.64rem' }}>
                                 keine Datei
                               </span>
                             )}
@@ -4264,8 +4187,8 @@ export default function Admin() {
                       title={doc.has_file === 0 ? 'Datei hinterlegen' : 'Datei ersetzen'}
                       style={{
                         display: 'inline-flex', alignItems: 'center', gap: '0.3rem', flexShrink: 0, cursor: 'pointer',
-                        background: doc.has_file === 0 ? '#dbeafe' : '#f1f5f9',
-                        color: doc.has_file === 0 ? '#1e40af' : C.muted,
+                        background: doc.has_file === 0 ? 'var(--f-weich)' : 'var(--f-weich)',
+                        color: doc.has_file === 0 ? 'var(--f-primaer)' : C.muted,
                         border: 'none', padding: '0.3rem 0.55rem', borderRadius: 5, fontSize: '0.7rem', fontWeight: 600,
                       }}
                     >
@@ -4284,7 +4207,7 @@ export default function Admin() {
                         title="Bezeichnung und Beschreibung ändern"
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: '0.3rem', flexShrink: 0, cursor: 'pointer',
-                          background: '#f1f5f9', color: C.muted, border: 'none',
+                          background: 'var(--f-weich)', color: C.muted, border: 'none',
                           padding: '0.3rem 0.55rem', borderRadius: 5, fontSize: '0.7rem', fontWeight: 600,
                         }}>
                         <Edit2 size={12} /> Umbenennen
@@ -4295,16 +4218,16 @@ export default function Admin() {
                       value={doc.access_level}
                       onChange={(e) => changeDocLevel(uploadProject.id, doc.id, e.target.value)}
                       title="Einordnung ändern"
-                      style={{ fontSize: '0.7rem', padding: '0.25rem 0.4rem', border: `1px solid ${C.border}`, borderRadius: 5, background: '#fff', cursor: 'pointer', flexShrink: 0 }}
+                      style={{ fontSize: '0.7rem', padding: '0.25rem 0.4rem', border: `1px solid ${C.border}`, borderRadius: 5, background: 'var(--f-papier)', cursor: 'pointer', flexShrink: 0 }}
                     >
                       <option value="public">Öffentlich</option>
                       <option value="nda">NDA</option>
                       <option value="approved">Freigegeben</option>
                     </select>
-                    <button onClick={() => setGrantsDoc(doc)} title="Zugriff je Empfänger" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: doc.restricted ? '#fef3c7' : '#f1f5f9', color: doc.restricted ? '#92400e' : C.muted, border: 'none', padding: '0.3rem 0.5rem', borderRadius: 5, cursor: 'pointer', flexShrink: 0, fontSize: '0.68rem', fontWeight: 700 }}>
+                    <button onClick={() => setGrantsDoc(doc)} title="Zugriff je Empfänger" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: doc.restricted ? 'var(--f-warn-hell)' : 'var(--f-weich)', color: doc.restricted ? 'var(--f-warn)' : C.muted, border: 'none', padding: '0.3rem 0.5rem', borderRadius: 5, cursor: 'pointer', flexShrink: 0, fontSize: '0.68rem', fontWeight: 700 }}>
                       <Lock size={12} />{doc.restricted ? 'Beschränkt' : ''}
                     </button>
-                    <button onClick={() => deleteDocument(uploadProject.id, doc.id, doc.filename)} style={{ background: '#fee2e2', color: '#991b1b', border: 'none', padding: '0.3rem 0.5rem', borderRadius: 5, cursor: 'pointer', flexShrink: 0 }}>
+                    <button onClick={() => deleteDocument(uploadProject.id, doc.id, doc.filename)} style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', border: 'none', padding: '0.3rem 0.5rem', borderRadius: 5, cursor: 'pointer', flexShrink: 0 }}>
                       <Trash2 size={12} />
                     </button>
                   </div>
@@ -4312,7 +4235,7 @@ export default function Admin() {
               </div>
             )}
             {uploadState.existingDocs?.length === 0 && (
-              <div style={{ fontSize: '0.8rem', color: '#aaa', textAlign: 'center', padding: '0.75rem 0' }}>
+              <div style={{ fontSize: '0.8rem', color: 'var(--f-leiser)', textAlign: 'center', padding: '0.75rem 0' }}>
                 Noch keine Dokumente für dieses Mandat.
               </div>
             )}
@@ -4342,7 +4265,7 @@ export default function Admin() {
       {/* Nutzer-Detail-Modal (Pitchbook-Ansicht) */}
       {userDetail && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-          <div style={{ background: '#fff', borderRadius: 8, padding: '2rem', width: '100%', maxWidth: 640, maxHeight: '90vh', overflowY: 'auto' }}>
+          <div style={{ background: 'var(--f-papier)', borderRadius: 8, padding: '2rem', width: '100%', maxWidth: 640, maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
               <div>
                 <h2 style={{ fontWeight: 700, color: C.text, margin: 0 }}>{userDetail.user.first_name} {userDetail.user.last_name}</h2>
@@ -4350,7 +4273,7 @@ export default function Admin() {
                   {userDetail.user.role === 'seller' ? 'Verkäufer' : 'Investor'} · {userDetail.user.company || 'Ohne Firma'}{userDetail.user.position ? ` · ${userDetail.user.position}` : ''}
                 </div>
               </div>
-              <button onClick={() => setUserDetail(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999' }}><X size={20} /></button>
+              <button onClick={() => setUserDetail(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-leiser)' }}><X size={20} /></button>
             </div>
 
             {/* Kontaktdaten */}
@@ -4399,10 +4322,10 @@ export default function Admin() {
 
             {/* Aktionen */}
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <button onClick={() => exportUserAudit(userDetail.user.id)} style={{ flex: 1, minWidth: 180, padding: '0.65rem', border: `1px solid ${C.border}`, borderRadius: 6, background: '#fff', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', color: C.navy }}>
+              <button onClick={() => exportUserAudit(userDetail.user.id)} style={{ flex: 1, minWidth: 180, padding: '0.65rem', border: `1px solid ${C.border}`, borderRadius: 6, background: 'var(--f-papier)', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', color: C.navy }}>
                 Prüfpfad als CSV
               </button>
-              <button onClick={() => gdprDeleteUser(userDetail.user.id, userDetail.user.email)} style={{ flex: 1, minWidth: 180, padding: '0.65rem', border: '1px solid #fca5a5', borderRadius: 6, background: '#fee2e2', color: '#991b1b', cursor: 'pointer', fontWeight: 700, fontSize: '0.82rem' }}>
+              <button onClick={() => gdprDeleteUser(userDetail.user.id, userDetail.user.email)} style={{ flex: 1, minWidth: 180, padding: '0.65rem', border: '1px solid var(--f-linie-stark)', borderRadius: 6, background: 'var(--f-rot-hell)', color: 'var(--f-rot)', cursor: 'pointer', fontWeight: 700, fontSize: '0.82rem' }}>
                 DSGVO-Löschung
               </button>
             </div>
