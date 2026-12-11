@@ -5,14 +5,16 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import RechtsHinweis from '../components/RechtsHinweis';
 
-const C = { navy: '#111820', accent: '#1D4E89', border: '#E2E8F0', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-ink)', accent: 'var(--pxl-primaer)', border: 'var(--pxl-linie)', muted: 'var(--pxl-leise)' };
 
 const S = ({ n, title, children }) => (
   <section style={{ marginBottom: '1.9rem' }}>
     <h2 style={{ color: C.navy, fontSize: '1.05rem', fontWeight: 700, marginBottom: '0.6rem' }}>
       {n}. {title}
     </h2>
-    <div style={{ fontSize: '0.92rem', lineHeight: 1.8, color: '#334155' }}>{children}</div>
+    <div style={{ fontSize: '0.92rem', lineHeight: 1.8, color: 'var(--pxl-leise)' }}>{children}</div>
   </section>
 );
 
@@ -142,7 +144,7 @@ export default function AGB() {
         verpflichtet und nicht bereit.
       </S>
 
-      <div style={{ background: '#FFFBEB', border: '1px solid #fcd34d', borderRadius: 10, padding: '1rem 1.15rem', marginTop: '2rem', fontSize: '0.85rem', color: '#92400e', lineHeight: 1.7 }}>
+      <div style={{ background: 'var(--pxl-warnung-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 10, padding: '1rem 1.15rem', marginTop: '2rem', fontSize: '0.85rem', color: 'var(--pxl-warnung)', lineHeight: 1.7 }}>
         <strong>Hinweis:</strong> Dieser Text ist ein sorgfältig erstellter Entwurf, der die tatsächliche Funktionsweise
         der Plattform abbildet. Er ersetzt keine anwaltliche Prüfung. Vor dem öffentlichen Livegang sollten
         Nutzungsbedingungen, Datenschutzerklärung und NDA-Vorlage von einer Rechtsanwältin oder einem Rechtsanwalt

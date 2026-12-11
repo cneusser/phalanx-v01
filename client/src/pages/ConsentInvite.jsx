@@ -4,9 +4,11 @@ import { api } from '../api/client';
 import { ShieldCheck, CheckCircle, AlertCircle } from 'lucide-react';
 import { useT } from '../i18n';
 
-const C = { navy: '#111820', accent: '#1D4E89', steel: '#174a6a', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-ink)', accent: 'var(--pxl-primaer)', steel: 'var(--pxl-primaer)', bg: 'var(--pxl-flaeche)', card: '#fff', border: 'var(--pxl-linie)', text: 'var(--pxl-ink)', muted: 'var(--pxl-leise)' };
 const INPUT = { width: '100%', padding: '0.6rem 0.8rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.88rem', outline: 'none', boxSizing: 'border-box' };
-const LABEL = { display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#333', marginBottom: '0.3rem' };
+const LABEL = { display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--pxl-ink)', marginBottom: '0.3rem' };
 
 export default function ConsentInvite() {
   const t = useT();
@@ -91,7 +93,7 @@ export default function ConsentInvite() {
   if (!inv) return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: '3rem 1.5rem' }}>
       <div style={card}>
-        <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'center', color: '#991b1b' }}><AlertCircle size={20} /> <strong>{t('ei.weg', 'Einladung nicht verfügbar')}</strong></div>
+        <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'center', color: 'var(--pxl-fehler)' }}><AlertCircle size={20} /> <strong>{t('ei.weg', 'Einladung nicht verfügbar')}</strong></div>
         <p style={{ color: C.muted, fontSize: '0.88rem', marginTop: '0.75rem' }}>{err}</p>
         <Link to="/" style={{ color: C.accent, fontSize: '0.85rem', fontWeight: 600 }}>Zur Startseite</Link>
       </div>
@@ -101,7 +103,7 @@ export default function ConsentInvite() {
   if (erased) return (
     <div style={{ maxWidth: 620, margin: '0 auto', padding: '3rem 1.5rem' }}>
       <div style={card}>
-        <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'center', color: '#065f46' }}><CheckCircle size={20} /> <strong>{t('ei.geloescht', 'Ihre Daten wurden gelöscht')}</strong></div>
+        <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'center', color: 'var(--pxl-gut)' }}><CheckCircle size={20} /> <strong>{t('ei.geloescht', 'Ihre Daten wurden gelöscht')}</strong></div>
         <p style={{ color: C.text, fontSize: '0.88rem', marginTop: '0.75rem', lineHeight: 1.7 }}>
           Wir haben Ihre bei uns gespeicherten Daten entfernt und werden Sie nicht mehr kontaktieren. Danke, dass Sie uns kurz Bescheid gegeben haben.
         </p>
@@ -123,25 +125,25 @@ export default function ConsentInvite() {
           Kommunikation an einem Ort.
         </p>
         {inv.message && (
-          <div style={{ background: '#f4f6f7', borderLeft: `3px solid ${C.steel}`, padding: '0.7rem 1rem', fontSize: '0.85rem', color: '#333', margin: '0.75rem 0' }}>{inv.message}</div>
+          <div style={{ background: 'var(--pxl-flaeche)', borderLeft: `3px solid ${C.steel}`, padding: '0.7rem 1rem', fontSize: '0.85rem', color: 'var(--pxl-ink)', margin: '0.75rem 0' }}>{inv.message}</div>
         )}
 
-        {err && <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', color: '#991b1b', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', margin: '0.75rem 0' }}>{err}</div>}
+        {err && <div style={{ background: 'var(--pxl-fehler-hell)', border: '1px solid var(--pxl-linie)', color: 'var(--pxl-fehler)', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', margin: '0.75rem 0' }}>{err}</div>}
 
         {/* Bereits abgelehnt / abgelaufen */}
         {['declined', 'revoked'].includes(inv.status) && (
-          <div style={{ background: '#f1f5f9', borderRadius: 8, padding: '1rem', fontSize: '0.87rem', color: '#334155' }}>
+          <div style={{ background: 'var(--pxl-flaeche)', borderRadius: 8, padding: '1rem', fontSize: '0.87rem', color: 'var(--pxl-leise)' }}>
             Ihr Widerspruch wurde vermerkt. Wir werden Sie nicht erneut kontaktieren.
           </div>
         )}
         {inv.status === 'expired' && (
-          <div style={{ background: '#fef3c7', borderRadius: 8, padding: '1rem', fontSize: '0.87rem', color: '#92400e' }}>
+          <div style={{ background: 'var(--pxl-warnung-hell)', borderRadius: 8, padding: '1rem', fontSize: '0.87rem', color: 'var(--pxl-warnung)' }}>
             Diese Einladung ist abgelaufen. Bitte fordern Sie eine neue an.
           </div>
         )}
         {inv.status === 'registered' && (
-          <div style={{ background: '#d1fae5', borderRadius: 8, padding: '1rem', fontSize: '0.87rem', color: '#065f46' }}>
-            <CheckCircle size={15} style={{ verticalAlign: -2 }} /> {t('ei.konto_da', 'Ihr Konto wurde bereits angelegt.')} <Link to="/login" style={{ color: '#065f46', fontWeight: 700 }}>{t('ei.zur_anmeldung', 'Zur Anmeldung')}</Link>
+          <div style={{ background: 'var(--pxl-gut-hell)', borderRadius: 8, padding: '1rem', fontSize: '0.87rem', color: 'var(--pxl-gut)' }}>
+            <CheckCircle size={15} style={{ verticalAlign: -2 }} /> {t('ei.konto_da', 'Ihr Konto wurde bereits angelegt.')} <Link to="/login" style={{ color: 'var(--pxl-gut)', fontWeight: 700 }}>{t('ei.zur_anmeldung', 'Zur Anmeldung')}</Link>
           </div>
         )}
 
@@ -158,7 +160,7 @@ export default function ConsentInvite() {
               </p>
               <label style={{ display: 'flex', gap: '0.7rem', alignItems: 'flex-start', margin: '0.9rem 0 0', cursor: 'pointer' }}>
                 <input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} style={{ marginTop: 4, width: 16, height: 16, flexShrink: 0 }} />
-                <span style={{ fontSize: '0.83rem', color: '#333', lineHeight: 1.6 }}>
+                <span style={{ fontSize: '0.83rem', color: 'var(--pxl-ink)', lineHeight: 1.6 }}>
                   Ich willige ein, dass die Phalanx GmbH meine Kontaktdaten (<strong>{inv.email}</strong>) speichert und mich
                   im Rahmen von CapitalMatch zu M&A-Mandaten und passenden Transaktionsgelegenheiten kontaktiert.
                   Ich kann diese Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, per E-Mail oder direkt in
@@ -172,7 +174,7 @@ export default function ConsentInvite() {
 
             <div style={{ display: 'flex', gap: '0.6rem', marginTop: '1rem', flexWrap: 'wrap' }}>
               <button onClick={giveConsent} disabled={!accepted || busy} style={{
-                background: accepted ? C.navy : '#cbd5e1', color: '#fff', border: 'none', borderRadius: 8,
+                background: accepted ? C.navy : 'var(--pxl-linie)', color: '#fff', border: 'none', borderRadius: 8,
                 padding: '0.75rem 1.5rem', fontWeight: 700, fontSize: '0.9rem', cursor: accepted ? 'pointer' : 'default',
               }}>
                 {busy ? t('ei.wird_bestaetigt', 'Wird bestätigt…') : t('ei.bestaetigen', 'Einwilligung bestätigen')}
@@ -183,7 +185,7 @@ export default function ConsentInvite() {
             </div>
             <div style={{ marginTop: '0.8rem', fontSize: '0.8rem', color: C.muted }}>
               Kein Interesse mehr an einer Nachfolge?{' '}
-              <button onClick={eraseData} disabled={busy} style={{ background: 'none', border: 'none', padding: 0, color: '#991b1b', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline' }}>
+              <button onClick={eraseData} disabled={busy} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--pxl-fehler)', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline' }}>
                 Meine Daten löschen
               </button>
             </div>
@@ -193,7 +195,7 @@ export default function ConsentInvite() {
         {/* Schritt 2: Konto anlegen (erst nach Einwilligung) */}
         {inv.status === 'consented' && (
           <form onSubmit={register} style={{ marginTop: '1.25rem' }}>
-            <div style={{ background: '#d1fae5', borderRadius: 8, padding: '0.75rem 1rem', fontSize: '0.85rem', color: '#065f46', marginBottom: '1rem' }}>
+            <div style={{ background: 'var(--pxl-gut-hell)', borderRadius: 8, padding: '0.75rem 1rem', fontSize: '0.85rem', color: 'var(--pxl-gut)', marginBottom: '1rem' }}>
               <CheckCircle size={15} style={{ verticalAlign: -2 }} /> Einwilligung bestätigt: danke! Legen Sie jetzt Ihr Konto an.
             </div>
             {inv.has_account ? (
@@ -210,7 +212,7 @@ export default function ConsentInvite() {
                     <button type="button" key={val} onClick={() => setForm(f => ({ ...f, interest: val }))}
                       style={{ textAlign: 'left', padding: '0.7rem 0.85rem', borderRadius: 8, cursor: 'pointer',
                         border: `1.5px solid ${form.interest === val ? C.accent : C.border}`,
-                        background: form.interest === val ? '#EDF4FA' : '#fff' }}>
+                        background: form.interest === val ? 'var(--pxl-flaeche)' : '#fff' }}>
                       <div style={{ fontWeight: 700, fontSize: '0.85rem', color: C.navy }}>{t}</div>
                       <div style={{ fontSize: '0.74rem', color: C.muted, marginTop: 2 }}>{sub}</div>
                     </button>

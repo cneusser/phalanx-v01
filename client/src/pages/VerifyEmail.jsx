@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { CheckCircle, XCircle, MailWarning } from 'lucide-react';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-ink)', accent: 'var(--pxl-primaer)', bg: 'var(--pxl-flaeche)', card: '#fff', border: 'var(--pxl-linie)', muted: 'var(--pxl-leise)' };
 
 export default function VerifyEmail() {
   const [state, setState] = useState('loading'); // loading | ok | expired | error
@@ -17,7 +19,7 @@ export default function VerifyEmail() {
       .catch(e => { setState(e.message && e.message.includes('abgelaufen') ? 'expired' : 'error'); setMsg(e.message); });
   }, []);
 
-  const icon = state === 'ok' ? <CheckCircle size={34} color="#16a34a" /> : state === 'expired' ? <MailWarning size={34} color="#f59e0b" /> : state === 'error' ? <XCircle size={34} color="#dc2626" /> : null;
+  const icon = state === 'ok' ? <CheckCircle size={34} color="var(--pxl-gut)" /> : state === 'expired' ? <MailWarning size={34} color="var(--pxl-warnung)" /> : state === 'error' ? <XCircle size={34} color="var(--pxl-fehler)" /> : null;
 
   return (
     <div style={{ background: C.bg, minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1.5rem' }}>

@@ -30,6 +30,16 @@
   --cm-hell: #29abe2;
   --cm-dunkel: #1a4d8a;
 
+  /* Zustandsfarben, einmal fuer beide Welten (v0.536). Vorher fuehrte jede
+     Seite ihr eigenes Rot. Die Werte sind gedeckt gewaehlt: In einer Beratung
+     soll ein Hinweis gelesen und nicht angeschrien werden. */
+  --pxl-gut: #1f5f45;
+  --pxl-gut-hell: #eef5f1;
+  --pxl-warnung: #8a5a00;
+  --pxl-warnung-hell: #fdf6e7;
+  --pxl-fehler: #a3302a;
+  --pxl-fehler-hell: #fbeeed;
+
   --pxl-rand: clamp(20px, 7vw, 110px);
 }
 

@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import CapitalMatchLogo from '../components/CapitalMatchLogo';
 
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
 const C = {
-  navy:    '#174a6a',
-  steel:   '#174a6a',
-  xLight:  '#f4f6f7',
-  gray:    '#64748B',
-  border:  '#C8E4F4',
+  navy:    'var(--pxl-primaer)',
+  steel:   'var(--pxl-primaer)',
+  xLight:  'var(--pxl-flaeche)',
+  gray:    'var(--pxl-leise)',
+  border:  'var(--pxl-linie)',
 };
 
 export default function ForgotPassword() {
@@ -37,7 +39,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, #f7f5f0 0%, #f4f6f7 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
+    <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, var(--pxl-papier) 0%, var(--pxl-flaeche) 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
       <div style={{ background: '#fff', borderRadius: 16, padding: '2.5rem', boxShadow: '0 4px 32px rgba(26,77,138,0.10)', width: '100%', maxWidth: 420, border: `1px solid ${C.border}` }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
@@ -49,7 +51,7 @@ export default function ForgotPassword() {
 
         {success ? (
           <div>
-            <div style={{ background: '#d1fae5', border: '1px solid #6ee7b7', borderRadius: 8, padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem', color: '#065f46', textAlign: 'center' }}>
+            <div style={{ background: 'var(--pxl-gut-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem', color: 'var(--pxl-gut)', textAlign: 'center' }}>
               Falls ein Konto mit dieser E-Mail existiert, wurde ein Reset-Link gesendet. Bitte prüfen Sie Ihren Posteingang.
             </div>
             <Link to="/login" style={{ display: 'block', textAlign: 'center', color: C.navy, fontWeight: 600, fontSize: '0.875rem', textDecoration: 'none' }}>
@@ -59,7 +61,7 @@ export default function ForgotPassword() {
         ) : (
           <form onSubmit={handleSubmit}>
             {error && (
-              <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.25rem', fontSize: '0.85rem', color: '#991b1b' }}>
+              <div style={{ background: 'var(--pxl-fehler-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.25rem', fontSize: '0.85rem', color: 'var(--pxl-fehler)' }}>
                 {error}
               </div>
             )}

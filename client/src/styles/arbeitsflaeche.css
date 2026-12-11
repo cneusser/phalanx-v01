@@ -37,23 +37,24 @@
      etwa ein Dialog im Profil. Ein Baustein, dem dort die Werte fehlen, wuerde
      farblos (v0.534). Die Gestalt selbst bleibt an .flaeche gebunden. */
 
-  /* Flächen und Linien, aus der Marke abgeleitet und für den Schirm
-     abgedunkelt: Papier ist hier Weiss, der Grund dahinter leicht grau. */
-  --f-grund: #f4f6f7;
+  /* Flächen und Linien. Was die Marke schon kennt, wird von dort geholt und
+     nicht zweimal aufgeschrieben (v0.536); Papier ist hier Weiss statt des
+     warmen Markenpapiers, weil auf dem Schirm acht Stunden gelesen wird. */
+  --f-grund: var(--pxl-flaeche);
   --f-papier: #ffffff;
   --f-linie: #e3e7ea;
   --f-linie-stark: #cdd4d9;
-  --f-tinte: #111820;
-  --f-leise: #5d6670;
+  --f-tinte: var(--pxl-ink);
+  --f-leise: var(--pxl-leise);
   --f-leiser: #88919a;
-  --f-primaer: #174a6a;
+  --f-primaer: var(--pxl-primaer);
   --f-primaer-hell: #eef3f6;
-  --f-warn: #8a5a00;
-  --f-warn-hell: #fdf6e7;
-  --f-rot: #a3302a;
-  --f-rot-hell: #fbeeed;
-  --f-gut: #1f5f45;
-  --f-gut-hell: #eef5f1;
+  --f-warn: var(--pxl-warnung);
+  --f-warn-hell: var(--pxl-warnung-hell);
+  --f-rot: var(--pxl-fehler);
+  --f-rot-hell: var(--pxl-fehler-hell);
+  --f-gut: var(--pxl-gut);
+  --f-gut-hell: var(--pxl-gut-hell);
   /* Eine Hoverflaeche und eine Auswahlflaeche fuer alles: Leiste, Tabelle,
      Knopf. Vorher waren es vier Grautoene, die niemand unterscheiden kann,
      die aber zusammen den Eindruck erzeugen, hier haette jeder Teil seine

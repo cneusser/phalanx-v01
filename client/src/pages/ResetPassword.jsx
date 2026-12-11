@@ -3,12 +3,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import CapitalMatchLogo from '../components/CapitalMatchLogo';
 
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
 const C = {
-  navy:    '#174a6a',
-  steel:   '#174a6a',
-  xLight:  '#f4f6f7',
-  gray:    '#64748B',
-  border:  '#C8E4F4',
+  navy:    'var(--pxl-primaer)',
+  steel:   'var(--pxl-primaer)',
+  xLight:  'var(--pxl-flaeche)',
+  gray:    'var(--pxl-leise)',
+  border:  'var(--pxl-linie)',
 };
 
 export default function ResetPassword() {
@@ -24,7 +26,7 @@ export default function ResetPassword() {
 
   if (!token) {
     return (
-      <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, #f7f5f0 0%, #f4f6f7 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
+      <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, var(--pxl-papier) 0%, var(--pxl-flaeche) 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
         <div style={{ background: '#fff', borderRadius: 16, padding: '2.5rem', maxWidth: 420, width: '100%', textAlign: 'center', border: `1px solid ${C.border}` }}>
           <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>⚠️</div>
           <h2 style={{ color: C.navy, marginBottom: '0.5rem' }}>Ungültiger Link</h2>
@@ -61,7 +63,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, #f7f5f0 0%, #f4f6f7 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
+    <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, var(--pxl-papier) 0%, var(--pxl-flaeche) 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
       <div style={{ background: '#fff', borderRadius: 16, padding: '2.5rem', boxShadow: '0 4px 32px rgba(26,77,138,0.10)', width: '100%', maxWidth: 420, border: `1px solid ${C.border}` }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
@@ -72,7 +74,7 @@ export default function ResetPassword() {
 
         {success ? (
           <div style={{ textAlign: 'center' }}>
-            <div style={{ background: '#d1fae5', border: '1px solid #6ee7b7', borderRadius: 8, padding: '1rem', marginBottom: '1rem', fontSize: '0.875rem', color: '#065f46' }}>
+            <div style={{ background: 'var(--pxl-gut-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '1rem', marginBottom: '1rem', fontSize: '0.875rem', color: 'var(--pxl-gut)' }}>
               ✓ Passwort erfolgreich geändert! Sie werden zur Anmeldung weitergeleitet…
             </div>
             <Link to="/login" style={{ color: C.navy, fontWeight: 600, fontSize: '0.875rem', textDecoration: 'none' }}>Jetzt anmelden</Link>
@@ -80,7 +82,7 @@ export default function ResetPassword() {
         ) : (
           <form onSubmit={handleSubmit}>
             {error && (
-              <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.25rem', fontSize: '0.85rem', color: '#991b1b' }}>
+              <div style={{ background: 'var(--pxl-fehler-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.25rem', fontSize: '0.85rem', color: 'var(--pxl-fehler)' }}>
                 {error}
               </div>
             )}

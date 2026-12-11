@@ -2,7 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Shield } from 'lucide-react';
 
-const C = { navy: '#14314F', steel: '#A5C8E4', bg: '#F3F7FB' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-ink)', steel: 'var(--pxl-leise)', bg: 'var(--pxl-flaeche)' };
 
 export default function NotFound() {
   return (
@@ -13,7 +15,7 @@ export default function NotFound() {
         </div>
         <div style={{ fontSize: '5rem', fontWeight: 800, color: `${C.navy}20`, lineHeight: 1, marginBottom: '0.5rem' }}>404</div>
         <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: C.navy, marginBottom: '0.75rem' }}>Seite nicht gefunden</h1>
-        <p style={{ color: '#666', fontSize: '0.9rem', lineHeight: 1.7, marginBottom: '2rem' }}>
+        <p style={{ color: 'var(--pxl-leise)', fontSize: '0.9rem', lineHeight: 1.7, marginBottom: '2rem' }}>
           Die angeforderte Seite existiert nicht oder wurde verschoben. Bitte überprüfen Sie die URL oder kehren Sie zur Startseite zurück.
         </p>
         <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>

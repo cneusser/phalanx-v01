@@ -13,34 +13,36 @@ import {
   Briefcase, ArrowUpRight,
 } from 'lucide-react';
 
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
 const C = {
-  navy:    '#111820',
-  accent:  '#1D4E89',
-  steel:   '#8AB4D4',
-  bg:      '#F8FAFC',
-  card:    '#FFFFFF',
-  border:  '#E2E8F0',
-  text:    '#0F172A',
-  muted:   '#64748B',
-  green:   '#10b981',
-  amber:   '#f59e0b',
-  purple:  '#8b5cf6',
-  blue:    '#3b82f6',
+  navy:    'var(--pxl-ink)',
+  accent:  'var(--pxl-primaer)',
+  steel:   'var(--pxl-leise)',
+  bg:      'var(--pxl-flaeche)',
+  card:    '#fff',
+  border:  'var(--pxl-linie)',
+  text:    'var(--pxl-ink)',
+  muted:   'var(--pxl-leise)',
+  green:   'var(--pxl-gut)',
+  amber:   'var(--pxl-warnung)',
+  purple:  'var(--pxl-primaer)',
+  blue:    'var(--pxl-primaer)',
 };
 
 const stageBadge = {
-  'Seed':         { bg: '#fef3c7', color: '#92400e' },
-  'Angel Round':  { bg: '#ede9fe', color: '#5b21b6' },
-  'Series A':     { bg: '#dbeafe', color: '#1e40af' },
-  'Series B':     { bg: '#dcfce7', color: '#166534' },
-  'Pre-Seed':     { bg: '#fce7f3', color: '#9d174d' },
-  'Nachfolge':    { bg: '#EDF4FA', color: C.navy },
-  'MBO':          { bg: '#f3e8ff', color: '#6d28d9' },
-  'MBI':          { bg: '#e8f0ff', color: '#1e40af' },
-  'Wachstumskapital': { bg: '#dcfce7', color: '#166534' },
-  'Buy-and-Build':    { bg: '#fce4ec', color: '#9d174d' },
-  'Strategische Partnerschaft': { bg: '#e0f7fa', color: '#006064' },
-  'default':      { bg: '#f1f5f9', color: '#334155' },
+  'Seed':         { bg: 'var(--pxl-warnung-hell)', color: 'var(--pxl-warnung)' },
+  'Angel Round':  { bg: 'var(--pxl-flaeche)', color: 'var(--pxl-primaer)' },
+  'Series A':     { bg: 'var(--pxl-flaeche)', color: 'var(--pxl-primaer)' },
+  'Series B':     { bg: 'var(--pxl-gut-hell)', color: 'var(--pxl-gut)' },
+  'Pre-Seed':     { bg: 'var(--pxl-flaeche)', color: 'var(--pxl-fehler)' },
+  'Nachfolge':    { bg: 'var(--pxl-flaeche)', color: C.navy },
+  'MBO':          { bg: 'var(--pxl-flaeche)', color: 'var(--pxl-primaer)' },
+  'MBI':          { bg: 'var(--pxl-flaeche)', color: 'var(--pxl-primaer)' },
+  'Wachstumskapital': { bg: 'var(--pxl-gut-hell)', color: 'var(--pxl-gut)' },
+  'Buy-and-Build':    { bg: 'var(--pxl-flaeche)', color: 'var(--pxl-fehler)' },
+  'Strategische Partnerschaft': { bg: 'var(--pxl-flaeche)', color: 'var(--pxl-primaer)' },
+  'default':      { bg: 'var(--pxl-flaeche)', color: 'var(--pxl-leise)' },
 };
 
 function StageBadge({ label }) {
@@ -57,11 +59,11 @@ function StageBadge({ label }) {
 // Zustand einer Anfrage. Statt fester Beschriftung ein Schluessel mit
 // deutschem Rueckfall, uebersetzt wird erst beim Anzeigen.
 const ndaStatusLabel = {
-  requested: { key: 'nda.requested', label: 'Vertraulichkeitsvereinbarung angefordert', color: C.amber, bg: '#fef3c7', icon: Clock },
-  sent:      { key: 'nda.sent', label: 'Vertraulichkeitsvereinbarung versendet', color: C.blue, bg: '#dbeafe', icon: Clock },
-  signed:    { key: 'nda.signed', label: 'Vertraulichkeitsvereinbarung unterzeichnet', color: C.purple, bg: '#ede9fe', icon: CheckCircle },
-  approved:  { key: 'nda.approved', label: 'Zugang freigeschaltet', color: C.green, bg: '#d1fae5', icon: CheckCircle },
-  rejected:  { key: 'nda.rejected', label: 'Abgelehnt', color: '#ef4444', bg: '#fee2e2', icon: null },
+  requested: { key: 'nda.requested', label: 'Vertraulichkeitsvereinbarung angefordert', color: C.amber, bg: 'var(--pxl-warnung-hell)', icon: Clock },
+  sent:      { key: 'nda.sent', label: 'Vertraulichkeitsvereinbarung versendet', color: C.blue, bg: 'var(--pxl-flaeche)', icon: Clock },
+  signed:    { key: 'nda.signed', label: 'Vertraulichkeitsvereinbarung unterzeichnet', color: C.purple, bg: 'var(--pxl-flaeche)', icon: CheckCircle },
+  approved:  { key: 'nda.approved', label: 'Zugang freigeschaltet', color: C.green, bg: 'var(--pxl-gut-hell)', icon: CheckCircle },
+  rejected:  { key: 'nda.rejected', label: 'Abgelehnt', color: 'var(--pxl-fehler)', bg: 'var(--pxl-fehler-hell)', icon: null },
 };
 
 // Initialen-Kreis aus den ersten 2 Buchstaben des Codenamens
@@ -145,8 +147,8 @@ function MandateCard({ p, ndaStatus, onNdaRequest, ndaLoading, isAdmin, watched,
       {/* Obere Leiste: Typ-Tag links, Status rechts */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
         <span style={{
-          background: isStartup ? '#EDE9FE' : '#EDF4FA',
-          color: isStartup ? '#5B21B6' : C.navy,
+          background: isStartup ? 'var(--pxl-flaeche)' : 'var(--pxl-flaeche)',
+          color: isStartup ? 'var(--pxl-primaer)' : C.navy,
           padding: '0.18rem 0.5rem', borderRadius: 6,
           fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.04em',
         }}>
@@ -155,7 +157,7 @@ function MandateCard({ p, ndaStatus, onNdaRequest, ndaLoading, isAdmin, watched,
         <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           {onToggleWatch && (
             <button title={watched ? t('projects.unwatch', 'Aus Merkliste entfernen') : t('projects.watch', 'Merken')} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggleWatch(p.id); }}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, color: watched ? '#f59e0b' : '#cbd5e1', padding: 0 }}>{watched ? '★' : '☆'}</button>
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, color: watched ? 'var(--pxl-warnung)' : 'var(--pxl-linie)', padding: 0 }}>{watched ? '★' : '☆'}</button>
           )}
           <StageBadge label={p.stage || p.deal_type} />
         </span>
@@ -190,8 +192,8 @@ function MandateCard({ p, ndaStatus, onNdaRequest, ndaLoading, isAdmin, watched,
       {/* Sprachhinweis, falls der Text nicht in der Lesesprache vorliegt */}
       {andereSprache && (
         <div style={{
-          fontSize: '0.68rem', color: '#6b7680', background: '#f4f6f7',
-          border: '1px solid #e3e7ea', borderRadius: 5, padding: '0.22rem 0.45rem',
+          fontSize: '0.68rem', color: 'var(--pxl-leise)', background: 'var(--pxl-flaeche)',
+          border: '1px solid var(--pxl-linie)', borderRadius: 5, padding: '0.22rem 0.45rem',
           marginBottom: '0.55rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
           alignSelf: 'flex-start',
         }}>
@@ -203,7 +205,7 @@ function MandateCard({ p, ndaStatus, onNdaRequest, ndaLoading, isAdmin, watched,
 
       {/* Kurzbeschreibung */}
       <p style={{
-        fontSize: '0.81rem', color: '#444', lineHeight: 1.55,
+        fontSize: '0.81rem', color: 'var(--pxl-ink)', lineHeight: 1.55,
         marginBottom: '0.9rem', flex: 1,
         display: '-webkit-box', WebkitLineClamp: 3,
         WebkitBoxOrient: 'vertical', overflow: 'hidden',
@@ -422,7 +424,7 @@ export default function Projects() {
 
             {/* Suche */}
             <div style={{ position: 'relative', marginBottom: '1.25rem' }}>
-              <Search size={13} style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: '#bbb' }} />
+              <Search size={13} style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--pxl-leise)' }} />
               <input
                 placeholder={t('projects.search_ph', 'Suche…')}
                 value={sel.search}
@@ -452,7 +454,7 @@ export default function Projects() {
                     padding: '0.35rem 0.55rem', border: 'none', borderRadius: 5,
                     cursor: 'pointer', marginBottom: '0.15rem', fontSize: '0.77rem',
                     background: sel[key] === item ? `${C.navy}12` : 'transparent',
-                    color:      sel[key] === item ? C.navy         : '#555',
+                    color:      sel[key] === item ? C.navy         : 'var(--pxl-leise)',
                     fontWeight: sel[key] === item ? 600            : 400,
                   }}>
                     {item}
@@ -480,7 +482,7 @@ export default function Projects() {
             {loading ? (
               <LoadingSpinner />
             ) : error ? (
-              <div style={{ padding: '2rem', background: '#fee', borderRadius: 6, color: '#c00', fontSize: '0.85rem', border: '1px solid #fca5a5' }}>{error}</div>
+              <div style={{ padding: '2rem', background: 'var(--pxl-fehler-hell)', borderRadius: 6, color: 'var(--pxl-fehler)', fontSize: '0.85rem', border: '1px solid var(--pxl-linie)' }}>{error}</div>
             ) : projects.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '3rem', color: C.muted }}>
                 <Briefcase size={32} style={{ marginBottom: '0.75rem', opacity: 0.3 }} />
@@ -513,7 +515,7 @@ export default function Projects() {
                     )}
                   </div>
                 </div>
-                {saveMsg && <div style={{ background: saveMsg.startsWith('Fehler') ? '#fee2e2' : '#d1fae5', borderRadius: 8, padding: '0.55rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: saveMsg.startsWith('Fehler') ? '#991b1b' : '#065f46' }}>{saveMsg}</div>}
+                {saveMsg && <div style={{ background: saveMsg.startsWith('Fehler') ? 'var(--pxl-fehler-hell)' : 'var(--pxl-gut-hell)', borderRadius: 8, padding: '0.55rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: saveMsg.startsWith('Fehler') ? 'var(--pxl-fehler)' : 'var(--pxl-gut)' }}>{saveMsg}</div>}
 
                 {viewMode === 'table' ? (
                   <div style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 10, overflowX: 'auto' }}>
@@ -527,15 +529,15 @@ export default function Projects() {
                         {projects.map(p => (
                           <tr key={p.id} style={{ borderTop: `1px solid ${C.border}`, cursor: 'pointer' }} onClick={() => navigate(`/projekte/${p.id}`)}>
                             <td style={{ padding: '0.6rem 0.8rem', fontWeight: 700, color: C.navy, whiteSpace: 'nowrap' }}>
-                              {user && !isAdmin && <button title={watched.includes(p.id) ? 'Aus Merkliste entfernen' : 'Merken'} onClick={(e) => { e.stopPropagation(); toggleWatch(p.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: watched.includes(p.id) ? '#f59e0b' : '#cbd5e1', marginRight: 6, fontSize: '0.95rem' }}>{watched.includes(p.id) ? '★' : '☆'}</button>}
+                              {user && !isAdmin && <button title={watched.includes(p.id) ? 'Aus Merkliste entfernen' : 'Merken'} onClick={(e) => { e.stopPropagation(); toggleWatch(p.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: watched.includes(p.id) ? 'var(--pxl-warnung)' : 'var(--pxl-linie)', marginRight: 6, fontSize: '0.95rem' }}>{watched.includes(p.id) ? '★' : '☆'}</button>}
                               {p.codename}
                             </td>
-                            <td style={{ padding: '0.6rem 0.8rem' }}><span style={{ background: p.mandate_type === 'fundraising' ? '#ede9fe' : C.bg, color: p.mandate_type === 'fundraising' ? '#5b21b6' : C.navy, padding: '0.1rem 0.45rem', borderRadius: 6, fontSize: '0.66rem', fontWeight: 700 }}>{p.mandate_type === 'fundraising' ? 'Startup' : 'M&A'}</span></td>
-                            <td style={{ padding: '0.6rem 0.8rem', color: '#555' }}>{naceLabel(p.industry, lang) || 'k. A.'}</td>
-                            <td style={{ padding: '0.6rem 0.8rem', color: '#555' }}>{p.region || 'k. A.'}</td>
-                            <td style={{ padding: '0.6rem 0.8rem', color: '#555', whiteSpace: 'nowrap' }}>{p.revenue_band || (p.mandate_type === 'fundraising' ? p.investment_needed : 'k. A.') || 'k. A.'}</td>
-                            <td style={{ padding: '0.6rem 0.8rem', color: '#555', whiteSpace: 'nowrap' }}>{p.ebitda_band || 'k. A.'}</td>
-                            <td style={{ padding: '0.6rem 0.8rem', color: '#555' }}>{p.deal_type || 'k. A.'}</td>
+                            <td style={{ padding: '0.6rem 0.8rem' }}><span style={{ background: p.mandate_type === 'fundraising' ? 'var(--pxl-flaeche)' : C.bg, color: p.mandate_type === 'fundraising' ? 'var(--pxl-primaer)' : C.navy, padding: '0.1rem 0.45rem', borderRadius: 6, fontSize: '0.66rem', fontWeight: 700 }}>{p.mandate_type === 'fundraising' ? 'Startup' : 'M&A'}</span></td>
+                            <td style={{ padding: '0.6rem 0.8rem', color: 'var(--pxl-leise)' }}>{naceLabel(p.industry, lang) || 'k. A.'}</td>
+                            <td style={{ padding: '0.6rem 0.8rem', color: 'var(--pxl-leise)' }}>{p.region || 'k. A.'}</td>
+                            <td style={{ padding: '0.6rem 0.8rem', color: 'var(--pxl-leise)', whiteSpace: 'nowrap' }}>{p.revenue_band || (p.mandate_type === 'fundraising' ? p.investment_needed : 'k. A.') || 'k. A.'}</td>
+                            <td style={{ padding: '0.6rem 0.8rem', color: 'var(--pxl-leise)', whiteSpace: 'nowrap' }}>{p.ebitda_band || 'k. A.'}</td>
+                            <td style={{ padding: '0.6rem 0.8rem', color: 'var(--pxl-leise)' }}>{p.deal_type || 'k. A.'}</td>
                             <td style={{ padding: '0.6rem 0.8rem', color: C.muted, whiteSpace: 'nowrap' }}>{p.created_at ? new Date(p.created_at).toLocaleDateString('de-DE') : 'k. A.'}</td>
                             <td style={{ padding: '0.6rem 0.8rem', textAlign: 'right' }}><span style={{ color: C.accent, fontWeight: 600, fontSize: '0.74rem', whiteSpace: 'nowrap' }}>{t('projects.view', 'Ansehen →')}</span></td>
                           </tr>
@@ -575,7 +577,7 @@ export default function Projects() {
                       {t('projects.locked_text', 'Kostenlos registrieren, Vertraulichkeitsvereinbarung anfordern und vollständige Unterlagen erhalten.')}
                     </p>
                     <Link to="/registrieren" style={{
-                      background: '#c9a96e', color: '#10202c',
+                      background: 'var(--pxl-gold)', color: 'var(--pxl-ink)',
                       padding: '0.65rem 1.75rem', borderRadius: 6,
                       fontWeight: 700, textDecoration: 'none', fontSize: '0.875rem',
                       display: 'inline-flex', alignItems: 'center', gap: '0.4rem',

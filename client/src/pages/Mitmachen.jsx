@@ -4,7 +4,9 @@ import { ShieldCheck, FileText, Database, MessageSquare, Lock, ArrowRight, Check
 import CapitalMatchLogo from '../components/CapitalMatchLogo';
 import { useT } from '../i18n';
 
-const C = { navy: '#14314F', accent: '#174a6a', steel: '#174a6a', bg: '#F3F7FB', border: '#d8dde1', text: '#0F172A', muted: '#5B6B7F' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-ink)', accent: 'var(--pxl-primaer)', steel: 'var(--pxl-primaer)', bg: 'var(--pxl-flaeche)', border: 'var(--pxl-linie)', text: 'var(--pxl-ink)', muted: 'var(--pxl-leise)' };
 
 // Mitmachen-Landingpage. Der Link, den Sie z. B. auf LinkedIn teilen, trägt
 // ?src=linkedin. Der Wert wird an die Registrierung durchgereicht und dort

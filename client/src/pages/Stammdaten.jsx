@@ -11,7 +11,9 @@ import { useParams, Link } from 'react-router-dom';
 import { CheckCircle, AlertCircle, ShieldCheck, Save, BellOff } from 'lucide-react';
 import { useT } from '../i18n';
 
-const C = { navy: '#111820', accent: '#1D4E89', steel: '#174a6a', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-ink)', accent: 'var(--pxl-primaer)', steel: 'var(--pxl-primaer)', bg: 'var(--pxl-flaeche)', card: '#fff', border: 'var(--pxl-linie)', muted: 'var(--pxl-leise)' };
 const INPUT = { width: '100%', padding: '0.65rem 0.8rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box', background: '#fff' };
 const LABEL = { display: 'block', fontSize: '0.78rem', fontWeight: 600, color: C.navy, marginBottom: '0.3rem' };
 
@@ -55,7 +57,7 @@ function Rahmen({ children }) {
 
 function Hinweis({ art, text }) {
   if (!text) return null;
-  const farbe = art === 'fehler' ? { bg: '#FEF2F2', rand: '#FECACA', schrift: '#991B1B' } : { bg: '#F0FDF4', rand: '#BBF7D0', schrift: '#166534' };
+  const farbe = art === 'fehler' ? { bg: 'var(--pxl-fehler-hell)', rand: 'var(--pxl-linie)', schrift: 'var(--pxl-fehler)' } : { bg: 'var(--pxl-gut-hell)', rand: 'var(--pxl-linie)', schrift: 'var(--pxl-gut)' };
   const Icon = art === 'fehler' ? AlertCircle : CheckCircle;
   return (
     <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start', background: farbe.bg, border: `1px solid ${farbe.rand}`, color: farbe.schrift, borderRadius: 9, padding: '0.7rem 0.85rem', fontSize: '0.85rem', marginBottom: '1rem' }}>

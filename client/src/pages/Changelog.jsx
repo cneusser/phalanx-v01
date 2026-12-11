@@ -17,7 +17,9 @@ import { useT, useI18n } from '../i18n';
 import { useAuth } from '../context/AuthContext';
 import { Clock, ChevronLeft } from 'lucide-react';
 
-const C = { navy: '#111820', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#5d6670' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-ink)', bg: 'var(--pxl-flaeche)', card: '#fff', border: 'var(--pxl-linie)', text: 'var(--pxl-ink)', muted: 'var(--pxl-leise)' };
 
 const GELADEN = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : null;
 const GEBAUT = typeof __BUILD_TIME__ === 'string' ? __BUILD_TIME__ : null;
@@ -82,8 +84,8 @@ export default function Changelog() {
             <div style={{ marginTop: '0.9rem' }}>
               {server.hinweise.map((h, i) => (
                 <div key={i} style={{
-                  background: h.schwere === 'fehler' ? '#fdecec' : '#fdf6e8',
-                  borderLeft: `3px solid ${h.schwere === 'fehler' ? '#b3261e' : '#c9a96e'}`,
+                  background: h.schwere === 'fehler' ? 'var(--pxl-fehler-hell)' : 'var(--pxl-warnung-hell)',
+                  borderLeft: `3px solid ${h.schwere === 'fehler' ? 'var(--pxl-fehler)' : 'var(--pxl-gold)'}`,
                   padding: '0.7rem 0.9rem', fontSize: '0.84rem', marginBottom: '0.4rem', lineHeight: 1.55,
                 }}>
                   <strong>{h.schwere === 'fehler' ? 'Konfiguration' : 'Hinweis'}: </strong>{h.text}
@@ -92,7 +94,7 @@ export default function Changelog() {
             </div>
           )}
           {veraltet && (
-            <div style={{ marginTop: '0.9rem', background: '#fdf6e8', borderLeft: '3px solid #c9a96e', padding: '0.7rem 0.9rem', fontSize: '0.85rem' }}>
+            <div style={{ marginTop: '0.9rem', background: 'var(--pxl-warnung-hell)', borderLeft: '3px solid var(--pxl-gold)', padding: '0.7rem 0.9rem', fontSize: '0.85rem' }}>
               {t('cl.veraltet', 'Ihr Browser zeigt eine ältere Fassung. Ein Neuladen holt die aktuelle.')}{' '}
               <button onClick={() => window.location.reload(true)} style={{ background: 'none', border: 'none', color: C.navy, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
                 {t('cl.jetzt_laden', 'Jetzt neu laden')}
@@ -117,8 +119,8 @@ export default function Changelog() {
           <div key={e.id || e.version} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: '1.1rem 1.25rem', marginBottom: '0.8rem' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.7rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
               <span style={{
-                background: e.version === kurz(server && server.version) ? '#c9a96e' : '#eef1f3',
-                color: e.version === kurz(server && server.version) ? '#10202c' : C.navy,
+                background: e.version === kurz(server && server.version) ? 'var(--pxl-gold)' : 'var(--pxl-flaeche)',
+                color: e.version === kurz(server && server.version) ? 'var(--pxl-ink)' : C.navy,
                 borderRadius: 4, padding: '0.1rem 0.5rem', fontSize: '0.78rem', fontWeight: 700,
               }}>{e.version}</span>
               <span style={{ fontWeight: 700, color: C.navy, fontSize: '0.95rem' }}>{e.title}</span>

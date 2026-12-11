@@ -3,14 +3,16 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Users, Calendar, Building2, ShieldCheck, ArrowRight, CheckCircle } from 'lucide-react';
 
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
 const C = {
-  navy: '#174a6a', accent: '#174a6a', heroBg: '#0f1c28',
-  bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B',
+  navy: 'var(--pxl-primaer)', accent: 'var(--pxl-primaer)', heroBg: 'var(--pxl-tief)',
+  bg: 'var(--pxl-flaeche)', card: '#fff', border: 'var(--pxl-linie)', text: 'var(--pxl-ink)', muted: 'var(--pxl-leise)',
 };
 
 const Pillar = ({ icon: Icon, title, text }) => (
   <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: '1.6rem' }}>
-    <div style={{ width: 44, height: 44, borderRadius: 10, background: '#EDF4FA', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.9rem' }}>
+    <div style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--pxl-flaeche)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.9rem' }}>
       <Icon size={22} color={C.navy} />
     </div>
     <h3 style={{ fontSize: '1rem', fontWeight: 700, color: C.text, margin: '0 0 0.4rem' }}>{title}</h3>
@@ -35,7 +37,7 @@ export default function Nachfolge() {
       {/* Hero */}
       <section style={{ background: C.heroBg, color: '#fff', padding: '4rem 1.5rem 3.5rem' }}>
         <div style={{ maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
-          <div style={{ display: 'inline-block', background: 'rgba(41,171,226,0.18)', color: '#9AD6F0', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', padding: '0.3rem 0.8rem', borderRadius: 20, marginBottom: '1.2rem' }}>
+          <div style={{ display: 'inline-block', background: 'rgba(41,171,226,0.18)', color: 'var(--pxl-linie)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', padding: '0.3rem 0.8rem', borderRadius: 20, marginBottom: '1.2rem' }}>
             {t('succ.kicker', 'NACHFOLGE-NETZWERK')}
           </div>
           <h1 style={{ fontSize: '2.3rem', fontWeight: 800, lineHeight: 1.15, margin: '0 0 1rem' }}>
@@ -45,7 +47,7 @@ export default function Nachfolge() {
             {t('succ.hero_text', 'CapitalMatch bringt Menschen mit unternehmerischem Anspruch und Übergeber zusammen, die einen Nachfolger suchen. Auf der Plattform, bei Matching-Events und im persönlichen Austausch. Für Nachfolge-Interessierte kostenfrei.')}
           </p>
           <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/registrieren" style={{ background: '#c9a96e', color: '#10202c', fontWeight: 700, padding: '0.75rem 1.5rem', borderRadius: 8, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+            <Link to="/registrieren" style={{ background: 'var(--pxl-gold)', color: 'var(--pxl-ink)', fontWeight: 700, padding: '0.75rem 1.5rem', borderRadius: 8, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
               {t('succ.cta_free', 'Kostenfrei registrieren')}<ArrowRight size={16} />
             </Link>
             <Link to="/kontakt" style={{ border: '1px solid rgba(255,255,255,0.4)', color: '#fff', fontWeight: 600, padding: '0.75rem 1.5rem', borderRadius: 8, textDecoration: 'none' }}>
@@ -93,10 +95,10 @@ export default function Nachfolge() {
       {/* Kosten / Vertrauen */}
       <section style={{ padding: '0 1.5rem 4rem' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
-          <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 12, padding: '1.6rem' }}>
-            <CheckCircle size={22} color="#166534" />
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#065f46', margin: '0.6rem 0 0.4rem' }}>{t('succ.free_title', 'Kostenfrei für Nachfolge-Interessierte')}</h3>
-            <p style={{ fontSize: '0.88rem', color: '#065f46', lineHeight: 1.6, margin: 0 }}>
+          <div style={{ background: 'var(--pxl-gut-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 12, padding: '1.6rem' }}>
+            <CheckCircle size={22} color="var(--pxl-gut)" />
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--pxl-gut)', margin: '0.6rem 0 0.4rem' }}>{t('succ.free_title', 'Kostenfrei für Nachfolge-Interessierte')}</h3>
+            <p style={{ fontSize: '0.88rem', color: 'var(--pxl-gut)', lineHeight: 1.6, margin: 0 }}>
               {t('succ.free_text', 'Ihre Teilnahme am Netzwerk, das Matching und die Events kosten Sie nichts. Getragen wird das Netzwerk von den Übergebern, die einen Nachfolger suchen.')}
             </p>
           </div>
@@ -117,7 +119,7 @@ export default function Nachfolge() {
           <p style={{ fontSize: '0.98rem', color: 'rgba(255,255,255,0.85)', lineHeight: 1.6, margin: '0 0 1.5rem' }}>
             {t('succ.first_step_text', 'Die Registrierung dauert zwei Minuten. Danach kümmern wir uns um die passenden Vorschläge.')}
           </p>
-          <Link to="/registrieren" style={{ background: '#c9a96e', color: '#10202c', fontWeight: 700, padding: '0.8rem 1.8rem', borderRadius: 8, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+          <Link to="/registrieren" style={{ background: 'var(--pxl-gold)', color: 'var(--pxl-ink)', fontWeight: 700, padding: '0.8rem 1.8rem', borderRadius: 8, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
             {t('succ.join_now', 'Jetzt kostenfrei dabei sein')}<ArrowRight size={16} />
           </Link>
         </div>

@@ -5,9 +5,11 @@ import { ShieldCheck, CheckCircle, AlertCircle, Save } from 'lucide-react';
 import { useT, useI18n } from '../i18n';
 import { BRANCHEN, REGIONEN as TAX_REGIONEN, auswahl } from '../constants/taxonomie';
 
-const C = { navy: '#111820', accent: '#1D4E89', steel: '#174a6a', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-ink)', accent: 'var(--pxl-primaer)', steel: 'var(--pxl-primaer)', bg: 'var(--pxl-flaeche)', card: '#fff', border: 'var(--pxl-linie)', text: 'var(--pxl-ink)', muted: 'var(--pxl-leise)' };
 const INPUT = { width: '100%', padding: '0.6rem 0.8rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.88rem', outline: 'none', boxSizing: 'border-box' };
-const LABEL = { display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#333', marginBottom: '0.3rem' };
+const LABEL = { display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--pxl-ink)', marginBottom: '0.3rem' };
 
 // Branchen und Regionen kommen aus shared/taxonomie.json. Die beiden früheren
 // Listen an dieser Stelle waren die dritte und vierte Schreibweise derselben
@@ -127,12 +129,12 @@ export default function ContactSelfService() {
       <div style={{ maxWidth: 680, margin: '0 auto', padding: '3rem 1.5rem' }}>
         <div style={card}>
           {done ? (
-            <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'center', color: '#065f46' }}>
+            <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'center', color: 'var(--pxl-gut)' }}>
               <CheckCircle size={20} /> <strong>{done}</strong>
             </div>
           ) : (
             <>
-              <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'center', color: '#991b1b' }}>
+              <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'center', color: 'var(--pxl-fehler)' }}>
                 <AlertCircle size={20} /> <strong>{t('sb.link_weg', 'Link nicht verfügbar')}</strong>
               </div>
               <p style={{ color: C.muted, fontSize: '0.88rem', marginTop: '0.75rem' }}>{err}</p>
@@ -161,18 +163,18 @@ export default function ContactSelfService() {
           </div>
         )}
         {data.requires_approval && (
-          <div style={{ background: '#fffbeb', border: '1px solid #fcd34d', color: '#92400e', borderRadius: 8, padding: '0.6rem 0.9rem', fontSize: '0.8rem', margin: '0.75rem 0' }}>
+          <div style={{ background: 'var(--pxl-warnung-hell)', border: '1px solid var(--pxl-linie)', color: 'var(--pxl-warnung)', borderRadius: 8, padding: '0.6rem 0.9rem', fontSize: '0.8rem', margin: '0.75rem 0' }}>
             Hinweis: Ihre Änderungen werden von uns kurz geprüft, bevor sie übernommen werden.
           </div>
         )}
 
         {done && (
-          <div style={{ background: '#d1fae5', color: '#065f46', borderRadius: 8, padding: '0.8rem 1rem', fontSize: '0.87rem', margin: '1rem 0', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          <div style={{ background: 'var(--pxl-gut-hell)', color: 'var(--pxl-gut)', borderRadius: 8, padding: '0.8rem 1rem', fontSize: '0.87rem', margin: '1rem 0', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
             <CheckCircle size={16} /> {done}
           </div>
         )}
         {err && (
-          <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', color: '#991b1b', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', margin: '1rem 0' }}>{err}</div>
+          <div style={{ background: 'var(--pxl-fehler-hell)', border: '1px solid var(--pxl-linie)', color: 'var(--pxl-fehler)', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', margin: '1rem 0' }}>{err}</div>
         )}
 
         <form onSubmit={save} style={{ marginTop: '1.25rem' }}>
@@ -242,7 +244,7 @@ export default function ContactSelfService() {
               Suchen Sie ein Unternehmen zur Nachfolge? Je klarer Ihr Profil, desto besser die Vorschläge. Alle Angaben sind freiwillig und werden vertraulich behandelt.
             </p>
             {succDone && (
-              <div style={{ background: '#d1fae5', color: '#065f46', borderRadius: 8, padding: '0.7rem 1rem', fontSize: '0.85rem', marginBottom: '1rem', display: 'flex', gap: 6, alignItems: 'center' }}><CheckCircle size={15} /> {succDone}</div>
+              <div style={{ background: 'var(--pxl-gut-hell)', color: 'var(--pxl-gut)', borderRadius: 8, padding: '0.7rem 1rem', fontSize: '0.85rem', marginBottom: '1rem', display: 'flex', gap: 6, alignItems: 'center' }}><CheckCircle size={15} /> {succDone}</div>
             )}
             <div style={{ marginBottom: '0.8rem' }}><label style={LABEL}>{t('nf.plz_ort', 'PLZ und Wohnort')}</label><input value={sf.plz_ort} onChange={setS('plz_ort')} placeholder={t('sb.ph_plz', 'z. B. 80333 München')} style={INPUT} /></div>
             <div style={{ marginBottom: '0.8rem' }}><label style={LABEL}>Branchenerfahrung</label><textarea value={sf.branchenerfahrung} onChange={setS('branchenerfahrung')} rows={2} placeholder={t('nf.ph_branchen', 'In welchen Branchen waren Sie tätig?')} style={{ ...INPUT, resize: 'vertical' }} /></div>
@@ -289,7 +291,7 @@ export default function ContactSelfService() {
             <button onClick={() => unsubscribe(false)} disabled={busy} style={{ background: '#fff', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 1rem', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}>
               Keine E-Mails mehr
             </button>
-            <button onClick={() => unsubscribe(true)} disabled={busy} style={{ background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5', borderRadius: 8, padding: '0.5rem 1rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
+            <button onClick={() => unsubscribe(true)} disabled={busy} style={{ background: 'var(--pxl-fehler-hell)', color: 'var(--pxl-fehler)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '0.5rem 1rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
               Kontaktaufnahme vollständig widersprechen
             </button>
           </div>

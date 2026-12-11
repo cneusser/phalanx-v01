@@ -8,7 +8,9 @@
 import React, { useState, useEffect } from 'react';
 import { FileText, Lock, ShieldCheck, AlertCircle } from 'lucide-react';
 
-const C = { navy: '#0D2A4A', accent: '#1D4E89', bg: '#F3F7FB', card: '#FFFFFF', border: '#D6E4F0', muted: '#64748B', text: '#1E293B' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-navy)', accent: 'var(--pxl-primaer)', bg: 'var(--pxl-flaeche)', card: '#fff', border: 'var(--pxl-linie)', muted: 'var(--pxl-leise)', text: 'var(--pxl-ink)' };
 const INPUT = { width: '100%', padding: '0.7rem 0.9rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.9rem', boxSizing: 'border-box', outline: 'none' };
 
 export default function SharedDocument() {
@@ -51,7 +53,7 @@ export default function SharedDocument() {
     <div style={{ minHeight: '100vh', background: C.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
       <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, width: 'min(560px, 100%)', padding: '2rem', boxShadow: '0 10px 40px rgba(13,42,74,0.08)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: '1.2rem' }}>
-          <div style={{ width: 40, height: 40, borderRadius: 10, background: '#EDF4FA', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--pxl-flaeche)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Lock size={18} color={C.navy} />
           </div>
           <div>
@@ -61,11 +63,11 @@ export default function SharedDocument() {
         </div>
 
         {error && (
-          <div style={{ display: 'flex', gap: 10, background: '#FEF2F2', border: '1px solid #FECACA', color: '#991b1b', borderRadius: 10, padding: '0.9rem 1rem', fontSize: '0.86rem', lineHeight: 1.55 }}>
+          <div style={{ display: 'flex', gap: 10, background: 'var(--pxl-fehler-hell)', border: '1px solid var(--pxl-linie)', color: 'var(--pxl-fehler)', borderRadius: 10, padding: '0.9rem 1rem', fontSize: '0.86rem', lineHeight: 1.55 }}>
             <AlertCircle size={17} style={{ flexShrink: 0, marginTop: 1 }} />
             <div>
               {error}
-              <div style={{ marginTop: 6, fontSize: '0.8rem', color: '#7f1d1d' }}>
+              <div style={{ marginTop: 6, fontSize: '0.8rem', color: 'var(--pxl-fehler)' }}>
                 Bitte wenden Sie sich an Ihren Ansprechpartner, wenn Sie einen neuen Link benötigen.
               </div>
             </div>
@@ -101,7 +103,7 @@ export default function SharedDocument() {
                 <button onClick={confirm} disabled={busy || name.trim().length < 3 || !accepted}
                   style={{
                     width: '100%', padding: '0.8rem', borderRadius: 9, border: 'none', cursor: (name.trim().length < 3 || !accepted) ? 'not-allowed' : 'pointer',
-                    background: (name.trim().length < 3 || !accepted) ? '#94a3b8' : C.navy, color: '#fff', fontWeight: 700, fontSize: '0.9rem',
+                    background: (name.trim().length < 3 || !accepted) ? 'var(--pxl-leise)' : C.navy, color: '#fff', fontWeight: 700, fontSize: '0.9rem',
                   }}>
                   {busy ? 'Wird bestätigt…' : 'Bestätigen und öffnen'}
                 </button>
@@ -111,7 +113,7 @@ export default function SharedDocument() {
               </>
             ) : (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: 9, padding: '0.7rem 0.9rem', fontSize: '0.84rem', color: '#065f46', marginBottom: '1.1rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--pxl-gut-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 9, padding: '0.7rem 0.9rem', fontSize: '0.84rem', color: 'var(--pxl-gut)', marginBottom: '1.1rem' }}>
                   <ShieldCheck size={16} /> Bestätigt als {info.acked_name}
                 </div>
                 <button onClick={download}

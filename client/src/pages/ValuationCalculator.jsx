@@ -5,12 +5,14 @@ import { Calculator, TrendingUp, Download, ChevronRight, AlertTriangle } from 'l
 import { VALUATION_INDUSTRIES as INDUSTRIES } from '../constants/valuationIndustries';
 import { useT } from '../i18n';
 
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
 const C = {
-  navy: '#111820', accent: '#1D4E89', steel: '#174a6a',
-  bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B',
+  navy: 'var(--pxl-ink)', accent: 'var(--pxl-primaer)', steel: 'var(--pxl-primaer)',
+  bg: 'var(--pxl-flaeche)', card: '#fff', border: 'var(--pxl-linie)', text: 'var(--pxl-ink)', muted: 'var(--pxl-leise)',
 };
 const INPUT = { width: '100%', padding: '0.6rem 0.75rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' };
-const LABEL = { display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.35rem' };
+const LABEL = { display: 'block', fontSize: '0.82rem', fontWeight: 600, color: 'var(--pxl-leise)', marginBottom: '0.35rem' };
 
 const eur = (n) => (Math.round(Number(n) || 0)).toLocaleString('de-DE') + ' €';
 
@@ -153,16 +155,16 @@ export default function ValuationCalculator() {
                 {opts.map(([lblSchluessel, lbl, val]) => (
                   <button key={val} type="button" onClick={() => setQuality(s => ({ ...s, [key]: val }))} style={{
                     padding: '0.3rem 0.7rem', borderRadius: 20, fontSize: '0.75rem', cursor: 'pointer',
-                    border: `1.5px solid ${quality[key] === val ? C.navy : '#ddd'}`,
+                    border: `1.5px solid ${quality[key] === val ? C.navy : 'var(--pxl-linie)'}`,
                     background: quality[key] === val ? `${C.navy}12` : '#fff',
-                    color: quality[key] === val ? C.navy : '#666', fontWeight: quality[key] === val ? 600 : 400,
+                    color: quality[key] === val ? C.navy : 'var(--pxl-leise)', fontWeight: quality[key] === val ? 600 : 400,
                   }}>{t(lblSchluessel, lbl)}</button>
                 ))}
               </div>
             </div>
           ))}
 
-          {error && <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 8, padding: '0.6rem 0.9rem', margin: '1rem 0 0', fontSize: '0.83rem', color: '#991b1b' }}>{error}</div>}
+          {error && <div style={{ background: 'var(--pxl-fehler-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '0.6rem 0.9rem', margin: '1rem 0 0', fontSize: '0.83rem', color: 'var(--pxl-fehler)' }}>{error}</div>}
 
           <button onClick={calculate} disabled={loading} style={{ marginTop: '1.5rem', width: '100%', padding: '0.85rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: '0.95rem', cursor: 'pointer', opacity: loading ? 0.6 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
             <TrendingUp size={17} /> {loading ? 'Wird berechnet…' : 'Unternehmenswert berechnen'}
@@ -185,7 +187,7 @@ export default function ValuationCalculator() {
                 ))}
               </div>
             ) : (
-              <div style={{ display: 'flex', gap: '0.6rem', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.9rem 1rem', marginBottom: '1.25rem', fontSize: '0.85rem', color: '#92400e' }}>
+              <div style={{ display: 'flex', gap: '0.6rem', background: 'var(--pxl-warnung-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '0.9rem 1rem', marginBottom: '1.25rem', fontSize: '0.85rem', color: 'var(--pxl-warnung)' }}>
                 <AlertTriangle size={18} style={{ flexShrink: 0 }} />
                 <span>{t('bw.nicht_positiv', 'Das bereinigte nachhaltige Ergebnis ist nicht positiv, ertragsorientierte Verfahren liefern hier keinen sinnvollen Wert. Sprechen Sie uns für eine individuelle Einschätzung an.')}</span>
               </div>
@@ -195,9 +197,9 @@ export default function ValuationCalculator() {
               <div style={{ fontSize: '0.82rem', color: C.muted, marginBottom: '1rem' }}>{t('bw.nach_abzug', 'Nach Abzug der Netto-Finanzschulden (Equity Value, indikativ): ca.')} <strong style={{ color: C.text }}>{eur(result.equityHint.base)}</strong> (Basis).</div>
             )}
 
-            <div style={{ fontSize: '0.8rem', color: '#555', lineHeight: 1.6, borderTop: `1px solid ${C.border}`, paddingTop: '1rem' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--pxl-leise)', lineHeight: 1.6, borderTop: `1px solid ${C.border}`, paddingTop: '1rem' }}>
               {result.methods?.multiple?.basisHinweis && (
-                <div style={{ background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.6rem 0.85rem', marginBottom: '0.7rem', color: '#78350f', lineHeight: 1.55 }}>
+                <div style={{ background: 'var(--pxl-warnung-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '0.6rem 0.85rem', marginBottom: '0.7rem', color: 'var(--pxl-warnung)', lineHeight: 1.55 }}>
                   {result.methods.multiple.basisHinweis}
                 </div>
               )}
@@ -212,7 +214,7 @@ export default function ValuationCalculator() {
               <strong> §199 BewG:</strong> {eur(result.methods.simplifiedIncome.value)}
             </div>
 
-            <div style={{ background: '#EDF4FA', border: '1px solid #bfdbfe', borderRadius: 8, padding: '0.75rem 1rem', marginTop: '1rem', fontSize: '0.76rem', color: '#475569', lineHeight: 1.5 }}>
+            <div style={{ background: 'var(--pxl-flaeche)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '0.75rem 1rem', marginTop: '1rem', fontSize: '0.76rem', color: 'var(--pxl-leise)', lineHeight: 1.5 }}>
               <strong>Wichtig:</strong> {result.disclaimer}
             </div>
 
@@ -228,8 +230,8 @@ export default function ValuationCalculator() {
                 <input type="checkbox" checked={lead.consent} onChange={e => setLead(s => ({ ...s, consent: e.target.checked }))} style={{ marginTop: 2 }} />
                 <span>{t('bw.einwilligung', 'Ich willige ein, dass meine Angaben zur Erstellung und Zusendung des Reports sowie zur projektbezogenen Ansprache gespeichert und genutzt werden')} (<Link to="/datenschutz" style={{ color: C.navy }}>Datenschutz</Link>). {t('bw.widerruf', 'Widerruf jederzeit möglich.')}</span>
               </label>
-              {leadMsg && <div style={{ background: leadMsg.startsWith('Fehler') ? '#fee2e2' : '#d1fae5', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '0.75rem', fontSize: '0.82rem', color: leadMsg.startsWith('Fehler') ? '#991b1b' : '#065f46' }}>{leadMsg}</div>}
-              <button onClick={requestReport} disabled={leadLoading} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.7rem 1.5rem', background: '#c9a96e', color: '#10202c', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: '0.88rem', opacity: leadLoading ? 0.6 : 1 }}>
+              {leadMsg && <div style={{ background: leadMsg.startsWith('Fehler') ? 'var(--pxl-fehler-hell)' : 'var(--pxl-gut-hell)', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '0.75rem', fontSize: '0.82rem', color: leadMsg.startsWith('Fehler') ? 'var(--pxl-fehler)' : 'var(--pxl-gut)' }}>{leadMsg}</div>}
+              <button onClick={requestReport} disabled={leadLoading} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.7rem 1.5rem', background: 'var(--pxl-gold)', color: 'var(--pxl-ink)', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: '0.88rem', opacity: leadLoading ? 0.6 : 1 }}>
                 <Download size={15} /> {leadLoading ? 'Wird erstellt…' : 'PDF-Report anfordern'}
               </button>
             </div>
@@ -240,7 +242,7 @@ export default function ValuationCalculator() {
         <div style={{ background: C.navy, borderRadius: 10, padding: '1.75rem', color: '#fff', textAlign: 'center' }}>
           <div style={{ fontWeight: 700, fontSize: '1.05rem', marginBottom: '0.4rem' }}>{t('bw.cta_titel', 'Verkauf oder Nachfolge geplant?')}</div>
           <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem', marginBottom: '1.1rem' }}>{t('bw.cta_text', 'Wir begleiten Sie von der belastbaren Bewertung bis zum Abschluss, vertraulich und professionell.')}</p>
-          <Link to="/registrieren" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#c9a96e', color: '#10202c', padding: '0.7rem 1.75rem', borderRadius: 8, fontWeight: 700, textDecoration: 'none', fontSize: '0.9rem' }}>
+          <Link to="/registrieren" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: 'var(--pxl-gold)', color: 'var(--pxl-ink)', padding: '0.7rem 1.75rem', borderRadius: 8, fontWeight: 700, textDecoration: 'none', fontSize: '0.9rem' }}>
             Jetzt Mandat starten <ChevronRight size={15} />
           </Link>
         </div>

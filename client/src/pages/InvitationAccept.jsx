@@ -5,9 +5,11 @@ import { useAuth } from '../context/AuthContext';
 import { CheckCircle, AlertCircle, Eye, PenLine } from 'lucide-react';
 import { useT } from '../i18n';
 
-const C = { navy: '#111820', accent: '#1D4E89', steel: '#174a6a', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-ink)', accent: 'var(--pxl-primaer)', steel: 'var(--pxl-primaer)', bg: 'var(--pxl-flaeche)', card: '#fff', border: 'var(--pxl-linie)', text: 'var(--pxl-ink)', muted: 'var(--pxl-leise)' };
 const INPUT = { width: '100%', padding: '0.6rem 0.8rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.88rem', outline: 'none', boxSizing: 'border-box' };
-const LABEL = { display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#333', marginBottom: '0.3rem' };
+const LABEL = { display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--pxl-ink)', marginBottom: '0.3rem' };
 
 export default function InvitationAccept() {
   const t = useT();
@@ -71,7 +73,7 @@ export default function InvitationAccept() {
     return (
       <div style={{ maxWidth: 640, margin: '0 auto', padding: '3rem 1.5rem' }}>
         <div style={card}>
-          <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'center', color: '#991b1b' }}>
+          <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'center', color: 'var(--pxl-fehler)' }}>
             <AlertCircle size={20} /> <strong>{t('ei.weg', 'Einladung nicht verfügbar')}</strong>
           </div>
           <p style={{ color: C.muted, fontSize: '0.88rem', marginTop: '0.75rem' }}>{err || t('ea.gibt_es_nicht', 'Diese Einladung existiert nicht.')}</p>
@@ -115,18 +117,18 @@ export default function InvitationAccept() {
           </p>
         )}
         {inv.message && (
-          <div style={{ background: '#f4f6f7', borderLeft: `3px solid ${C.steel}`, padding: '0.7rem 1rem', fontSize: '0.85rem', color: '#333', marginBottom: '1rem' }}>
+          <div style={{ background: 'var(--pxl-flaeche)', borderLeft: `3px solid ${C.steel}`, padding: '0.7rem 1rem', fontSize: '0.85rem', color: 'var(--pxl-ink)', marginBottom: '1rem' }}>
             {inv.message}
           </div>
         )}
 
         {err && (
-          <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', color: '#991b1b', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', marginBottom: '1rem' }}>{err}</div>
+          <div style={{ background: 'var(--pxl-fehler-hell)', border: '1px solid var(--pxl-linie)', color: 'var(--pxl-fehler)', borderRadius: 8, padding: '0.7rem 0.9rem', fontSize: '0.83rem', marginBottom: '1rem' }}>{err}</div>
         )}
 
         {/* Bereits abgeschlossen */}
         {closed && (
-          <div style={{ background: inv.status === 'accepted' ? '#d1fae5' : '#f1f5f9', borderRadius: 8, padding: '0.9rem 1rem', fontSize: '0.87rem', color: inv.status === 'accepted' ? '#065f46' : '#334155' }}>
+          <div style={{ background: inv.status === 'accepted' ? 'var(--pxl-gut-hell)' : 'var(--pxl-flaeche)', borderRadius: 8, padding: '0.9rem 1rem', fontSize: '0.87rem', color: inv.status === 'accepted' ? 'var(--pxl-gut)' : 'var(--pxl-leise)' }}>
             {inv.status === 'accepted' && <><CheckCircle size={15} style={{ verticalAlign: -2 }} /> {t('ea.schon_angenommen', 'Diese Einladung wurde bereits angenommen.')}</>}
             {inv.status === 'declined' && t('ea.abgelehnt', 'Diese Einladung wurde abgelehnt.')}
             {inv.status === 'revoked' && t('ea.zurueckgezogen', 'Diese Einladung wurde zurückgezogen.')}
@@ -148,7 +150,7 @@ export default function InvitationAccept() {
 
         {/* Eingeloggt, aber falsches Konto */}
         {!closed && user && !inv.logged_in_matches && (
-          <div style={{ background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.9rem 1rem', fontSize: '0.85rem', color: '#92400e' }}>
+          <div style={{ background: 'var(--pxl-warnung-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '0.9rem 1rem', fontSize: '0.85rem', color: 'var(--pxl-warnung)' }}>
             {t('ea.sie_sind_als', 'Sie sind als')} <strong>{user.email}</strong> {t('ea.andere_adresse', 'angemeldet, die Einladung gilt aber für')} <strong>{inv.email}</strong>.
             Bitte melden Sie sich mit der eingeladenen Adresse an.
           </div>
@@ -195,7 +197,7 @@ export default function InvitationAccept() {
               <div><label style={LABEL}>Passwort * (min. 8 Zeichen)</label><input type="password" value={form.password} onChange={set('password')} required minLength={8} style={INPUT} /></div>
             </div>
 
-            <label style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start', fontSize: '0.8rem', color: '#444', margin: '0.75rem 0 1rem' }}>
+            <label style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start', fontSize: '0.8rem', color: 'var(--pxl-ink)', margin: '0.75rem 0 1rem' }}>
               <input type="checkbox" checked={form.privacy_consent} onChange={set('privacy_consent')} required style={{ marginTop: 3 }} />
               <span>{t('ea.ich_stimme', 'Ich stimme der')} <Link to="/datenschutz" target="_blank" style={{ color: C.accent }}>{t('allg.datenschutz', 'Datenschutzerklärung')}</Link> {t('ea.zustimmung', 'zu (Speicherung und projektbezogene Nutzung meiner Daten). *')}</span>
             </label>

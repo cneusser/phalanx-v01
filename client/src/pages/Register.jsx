@@ -6,13 +6,15 @@ import CapitalMatchLogo from '../components/CapitalMatchLogo';
 import Turnstile from '../components/Turnstile';
 import { useT } from '../i18n';
 
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
 const C = {
-  navy:    '#174a6a',
-  steel:   '#174a6a',
-  lightBg: '#f7f5f0',
-  xLight:  '#f4f6f7',
-  gray:    '#5a6472',   // dunkler als #64748B: sonst 4,39 zu 1 auf der hellen Flaeche
-  border:  '#C8E4F4',
+  navy:    'var(--pxl-primaer)',
+  steel:   'var(--pxl-primaer)',
+  lightBg: 'var(--pxl-papier)',
+  xLight:  'var(--pxl-flaeche)',
+  gray:    'var(--pxl-leise)',   // dunkler als var(--pxl-leise): sonst 4,39 zu 1 auf der hellen Flaeche
+  border:  'var(--pxl-linie)',
 };
 
 const inputStyle = {
@@ -114,9 +116,9 @@ export default function Register() {
   // Success state: pending approval
   if (success) {
     return (
-      <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, #f7f5f0 0%, #f4f6f7 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
+      <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, var(--pxl-papier) 0%, var(--pxl-flaeche) 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
         <div style={{ background: '#fff', borderRadius: 16, padding: '2.5rem', boxShadow: '0 4px 32px rgba(26,77,138,0.10)', width: '100%', maxWidth: 460, border: `1px solid ${C.border}`, textAlign: 'center' }}>
-          <div style={{ width: 64, height: 64, background: '#d1fae5', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.25rem', fontSize: '2rem' }}>
+          <div style={{ width: 64, height: 64, background: 'var(--pxl-gut-hell)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.25rem', fontSize: '2rem' }}>
             ✓
           </div>
           <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: C.navy, marginBottom: '0.75rem' }}>
@@ -138,7 +140,7 @@ export default function Register() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, #f7f5f0 0%, #f4f6f7 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
+    <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, var(--pxl-papier) 0%, var(--pxl-flaeche) 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
       <div style={{ background: '#fff', borderRadius: 16, padding: '2.5rem', boxShadow: '0 4px 32px rgba(26,77,138,0.10)', width: '100%', maxWidth: 520, border: `1px solid ${C.border}` }}>
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
@@ -196,7 +198,7 @@ export default function Register() {
         </div>
 
         {error && (
-          <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.25rem', fontSize: '0.85rem', color: '#991b1b' }}>
+          <div style={{ background: 'var(--pxl-fehler-hell)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.25rem', fontSize: '0.85rem', color: 'var(--pxl-fehler)' }}>
             {error}
           </div>
         )}

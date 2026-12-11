@@ -6,13 +6,15 @@ import { api } from '../api/client';
 import CapitalMatchLogo from '../components/CapitalMatchLogo';
 import Turnstile from '../components/Turnstile';
 
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
 const C = {
-  navy:    '#174a6a',
-  steel:   '#174a6a',
-  lightBg: '#f7f5f0',
-  xLight:  '#f4f6f7',
-  gray:    '#64748B',
-  border:  '#C8E4F4',
+  navy:    'var(--pxl-primaer)',
+  steel:   'var(--pxl-primaer)',
+  lightBg: 'var(--pxl-papier)',
+  xLight:  'var(--pxl-flaeche)',
+  gray:    'var(--pxl-leise)',
+  border:  'var(--pxl-linie)',
 };
 
 // ── Die Gründe im Klartext (v0.465) ────────────────────────────────────────
@@ -137,7 +139,7 @@ export default function Login() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: `linear-gradient(135deg, #f7f5f0 0%, #f4f6f7 100%)`,
+      background: `linear-gradient(135deg, var(--pxl-papier) 0%, var(--pxl-flaeche) 100%)`,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -168,7 +170,7 @@ export default function Login() {
             Fiel diese Abfrage aus, verschwand mit dem Knopf auch die
             Begründung, und der Benutzer sah eine blanke Anmeldeseite. */}
         {ssoError && (
-          <div style={{ background: '#fef2f2', color: '#991b1b', borderRadius: 8, padding: '0.6rem 0.85rem', fontSize: '0.8rem', marginBottom: '0.9rem', lineHeight: 1.55 }}>
+          <div style={{ background: 'var(--pxl-fehler-hell)', color: 'var(--pxl-fehler)', borderRadius: 8, padding: '0.6rem 0.85rem', fontSize: '0.8rem', marginBottom: '0.9rem', lineHeight: 1.55 }}>
             <strong>{t('auth.sso_failed', 'Anmeldung über Phalanx OS nicht möglich')}</strong>
             <span style={{ display: 'block', marginTop: 3 }}>{SSO_GRUND[ssoError] || ssoError}</span>
             <span style={{ display: 'block', marginTop: 3 }}>
@@ -178,7 +180,7 @@ export default function Login() {
         )}
 
         {grund && !ssoError && (
-          <div style={{ background: '#fffbeb', color: '#92400e', borderRadius: 8, padding: '0.6rem 0.85rem', fontSize: '0.8rem', marginBottom: '0.9rem', lineHeight: 1.55 }}>
+          <div style={{ background: 'var(--pxl-warnung-hell)', color: 'var(--pxl-warnung)', borderRadius: 8, padding: '0.6rem 0.85rem', fontSize: '0.8rem', marginBottom: '0.9rem', lineHeight: 1.55 }}>
             {grund === 'abgelaufen'
               ? 'Ihre Sitzung ist abgelaufen. Aus Sicherheitsgründen endet eine Anmeldung nach sieben Tagen. Bitte melden Sie sich erneut an, danach geht es dort weiter, wo Sie waren.'
               : 'Ihre Anmeldung liess sich nicht prüfen. Bitte melden Sie sich erneut an.'}
@@ -187,19 +189,19 @@ export default function Login() {
 
         {error && (
           <div style={{
-            background: '#fee2e2',
+            background: 'var(--pxl-fehler-hell)',
             borderRadius: 8,
             padding: '0.75rem 1rem',
             marginBottom: '1.25rem',
             fontSize: '0.85rem',
-            color: '#991b1b',
-            border: '1px solid #fca5a5',
+            color: 'var(--pxl-fehler)',
+            border: '1px solid var(--pxl-linie)',
           }}>
             {error}
             {unverified && (
               <div style={{ marginTop: '0.6rem' }}>
-                <button type="button" onClick={resend} style={{ background: 'none', border: 'none', color: '#174a6a', fontWeight: 700, cursor: 'pointer', padding: 0, textDecoration: 'underline', fontSize: '0.83rem' }}>{t('auth.resend_verification', 'Bestätigungs-E-Mail erneut senden')}</button>
-                {resendMsg && <div style={{ marginTop: '0.4rem', color: '#065f46', fontSize: '0.8rem' }}>{resendMsg}</div>}
+                <button type="button" onClick={resend} style={{ background: 'none', border: 'none', color: 'var(--pxl-primaer)', fontWeight: 700, cursor: 'pointer', padding: 0, textDecoration: 'underline', fontSize: '0.83rem' }}>{t('auth.resend_verification', 'Bestätigungs-E-Mail erneut senden')}</button>
+                {resendMsg && <div style={{ marginTop: '0.4rem', color: 'var(--pxl-gut)', fontSize: '0.8rem' }}>{resendMsg}</div>}
               </div>
             )}
           </div>
@@ -209,10 +211,10 @@ export default function Login() {
         {/* Sprint 13: Zweiter Faktor */}
         {challenge ? (
           <form onSubmit={submitCode}>
-            <div style={{ background: '#EDF4FA', border: '1px solid #bfdbfe', borderRadius: 8, padding: '0.8rem 1rem', marginBottom: '1rem', fontSize: '0.83rem', color: '#475569', lineHeight: 1.55 }}>
+            <div style={{ background: 'var(--pxl-flaeche)', border: '1px solid var(--pxl-linie)', borderRadius: 8, padding: '0.8rem 1rem', marginBottom: '1rem', fontSize: '0.83rem', color: 'var(--pxl-leise)', lineHeight: 1.55 }}>
               {t('auth.twofactor_hint', 'Ihr Konto ist mit Zwei-Faktor-Authentifizierung geschützt. Bitte geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein, oder einen Ihrer Backup-Codes.')}
             </div>
-            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#111820', marginBottom: 4 }}>
+            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: 'var(--pxl-ink)', marginBottom: 4 }}>
               {t('auth.code', 'Code')}
             </label>
             <input
@@ -222,17 +224,17 @@ export default function Login() {
               inputMode="numeric"
               autoComplete="one-time-code"
               placeholder="123456"
-              style={{ width: '100%', padding: '0.75rem 0.9rem', border: '1px solid #d8dde1', borderRadius: 8, fontSize: '1.1rem', letterSpacing: '0.25em', textAlign: 'center', outline: 'none', boxSizing: 'border-box', fontFamily: 'monospace' }}
+              style={{ width: '100%', padding: '0.75rem 0.9rem', border: '1px solid var(--pxl-linie)', borderRadius: 8, fontSize: '1.1rem', letterSpacing: '0.25em', textAlign: 'center', outline: 'none', boxSizing: 'border-box', fontFamily: 'monospace' }}
             />
             <button type="submit" disabled={loading || code.trim().length < 6} style={{
-              width: '100%', marginTop: '1rem', padding: '0.8rem', background: loading || code.trim().length < 6 ? '#cbd5e1' : '#174a6a',
+              width: '100%', marginTop: '1rem', padding: '0.8rem', background: loading || code.trim().length < 6 ? 'var(--pxl-linie)' : 'var(--pxl-primaer)',
               color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: '0.95rem', cursor: 'pointer',
             }}>
               {loading ? t('auth.checking', 'Prüfe…') : t('auth.confirm', 'Bestätigen')}
             </button>
             <button type="button" onClick={() => { setChallenge(null); setCode(''); setError(''); }} style={{
               width: '100%', marginTop: '0.6rem', padding: '0.6rem', background: 'none', border: 'none',
-              color: '#64748B', fontSize: '0.82rem', cursor: 'pointer',
+              color: 'var(--pxl-leise)', fontSize: '0.82rem', cursor: 'pointer',
             }}>
               {t('common.cancel', 'Abbrechen')}
             </button>

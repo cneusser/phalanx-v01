@@ -58,12 +58,12 @@ export default function SsoCallback() {
   }, []);
 
   return (
-    <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#334155' }}>
+    <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--pxl-leise)' }}>
       <div style={{ textAlign: 'center' }}>
         {error ? (
           <>
             <p style={{ marginBottom: '0.8rem' }}>{error}</p>
-            <a href="/login" style={{ color: '#174a6a', fontWeight: 700 }}>Zur Anmeldung</a>
+            <a href="/login" style={{ color: 'var(--pxl-primaer)', fontWeight: 700 }}>Zur Anmeldung</a>
           </>
         ) : (
           <p>Anmeldung wird abgeschlossen…</p>

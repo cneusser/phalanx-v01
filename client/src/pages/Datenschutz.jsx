@@ -2,12 +2,14 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import RechtsHinweis from '../components/RechtsHinweis';
 
-const C = { navy: '#174a6a', steel: '#174a6a', bg: '#f7f5f0' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-primaer)', steel: 'var(--pxl-primaer)', bg: 'var(--pxl-papier)' };
 
 const Section = ({ title, children }) => (
   <div style={{ marginBottom: '2rem' }}>
-    <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: C.navy, marginBottom: '0.75rem', paddingBottom: '0.5rem', borderBottom: '1px solid #e0ddd6' }}>{title}</h2>
-    <div style={{ color: '#444', fontSize: '0.875rem', lineHeight: 1.8 }}>{children}</div>
+    <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: C.navy, marginBottom: '0.75rem', paddingBottom: '0.5rem', borderBottom: '1px solid var(--pxl-linie)' }}>{title}</h2>
+    <div style={{ color: 'var(--pxl-ink)', fontSize: '0.875rem', lineHeight: 1.8 }}>{children}</div>
   </div>
 );
 
@@ -17,7 +19,7 @@ export default function Datenschutz() {
       <div style={{ marginBottom: '2.5rem' }}>
         <Link to="/" style={{ color: C.navy, textDecoration: 'none', fontSize: '0.8rem' }}>← Zurück zur Startseite</Link>
         <h1 style={{ fontSize: '2rem', fontWeight: 700, color: C.navy, marginTop: '1rem', marginBottom: '0.4rem' }}>Datenschutzerklärung</h1>
-        <p style={{ color: '#888', fontSize: '0.875rem' }}>Stand: Juni 2026</p>
+        <p style={{ color: 'var(--pxl-leise)', fontSize: '0.875rem' }}>Stand: Juni 2026</p>
       </div>
       <RechtsHinweis punkte={[
         'Phalanx GmbH in Erlangen, Germany, is the controller for data processed on this platform.',
@@ -29,7 +31,7 @@ export default function Datenschutz() {
       ]} />
 
 
-      <div style={{ background: '#fff', borderRadius: 12, padding: '2.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', border: '1px solid #dce8f2' }}>
+      <div style={{ background: '#fff', borderRadius: 12, padding: '2.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', border: '1px solid var(--pxl-linie)' }}>
 
         <Section title="1. Verantwortliche Stelle">
           <p>Verantwortlich für die Datenverarbeitung auf dieser Plattform ist:</p>
@@ -176,7 +178,7 @@ export default function Datenschutz() {
         <Link to="/impressum" style={{ color: C.navy, textDecoration: 'none', fontSize: '0.875rem', marginRight: '2rem' }}>Impressum</Link>
         <Link to="/agb" style={{ color: C.navy, textDecoration: 'none', fontSize: '0.875rem', marginRight: '2rem' }}>AGB</Link>
         <Link to="/cookies" style={{ color: C.navy, textDecoration: 'none', fontSize: '0.875rem', marginRight: '2rem' }}>Cookies</Link>
-        <Link to="/" style={{ color: '#888', textDecoration: 'none', fontSize: '0.875rem' }}>Startseite</Link>
+        <Link to="/" style={{ color: 'var(--pxl-leise)', textDecoration: 'none', fontSize: '0.875rem' }}>Startseite</Link>
       </div>
     </div>
   );

@@ -3,7 +3,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import RechtsHinweis from '../components/RechtsHinweis';
 
-const C = { navy: '#111820', accent: '#1D4E89', border: '#E2E8F0', muted: '#64748B', bg: '#F8FAFC' };
+// Die Farben dieser Seite zeigen seit v0.536 auf die Marke (styles/marke.css).
+// Oeffentliche Seiten folgen der Marke, nicht der Arbeitsflaeche.
+const C = { navy: 'var(--pxl-ink)', accent: 'var(--pxl-primaer)', border: 'var(--pxl-linie)', muted: 'var(--pxl-leise)', bg: 'var(--pxl-flaeche)' };
 
 const ENTRIES = [
   {
@@ -42,9 +44,9 @@ export default function Cookies() {
       ]} />
 
 
-      <div style={{ background: '#EDF4FA', border: '1px solid #bfdbfe', borderRadius: 10, padding: '1.1rem 1.25rem', marginBottom: '2rem' }}>
+      <div style={{ background: 'var(--pxl-flaeche)', border: '1px solid var(--pxl-linie)', borderRadius: 10, padding: '1.1rem 1.25rem', marginBottom: '2rem' }}>
         <div style={{ fontWeight: 800, color: C.navy, marginBottom: 6 }}>Kurz gesagt</div>
-        <p style={{ margin: 0, fontSize: '0.92rem', lineHeight: 1.7, color: '#334155' }}>
+        <p style={{ margin: 0, fontSize: '0.92rem', lineHeight: 1.7, color: 'var(--pxl-leise)' }}>
           CapitalMatch setzt <strong>keine</strong> Analyse-, Werbe- oder Tracking-Cookies und bindet keine Dienste ein,
           die Ihr Verhalten über Websites hinweg verfolgen. Gespeichert wird ausschließlich, was für den Betrieb der
           Plattform erforderlich ist. Deshalb finden Sie hier auch keinen Einwilligungs-Dialog mit Häkchen: Es gibt
@@ -53,7 +55,7 @@ export default function Cookies() {
       </div>
 
       <h2 style={{ color: C.navy, fontSize: '1.15rem', fontWeight: 700, marginBottom: '0.8rem' }}>Was wir speichern</h2>
-      <p style={{ fontSize: '0.92rem', lineHeight: 1.75, color: '#334155', marginBottom: '1.2rem' }}>
+      <p style={{ fontSize: '0.92rem', lineHeight: 1.75, color: 'var(--pxl-leise)', marginBottom: '1.2rem' }}>
         Technisch handelt es sich nicht um Cookies im klassischen Sinn, sondern um Einträge im lokalen Speicher Ihres
         Browsers (localStorage). Sie werden nicht bei jeder Anfrage an den Server mitgeschickt und sind für andere
         Websites nicht lesbar.
@@ -66,14 +68,14 @@ export default function Cookies() {
               <code style={{ fontWeight: 800, color: C.navy, fontSize: '0.9rem' }}>{e.name}</code>
               <span style={{ fontSize: '0.75rem', color: C.muted }}>{e.art} · {e.dauer}</span>
             </div>
-            <div style={{ fontSize: '0.88rem', color: '#334155', lineHeight: 1.65 }}>{e.zweck}</div>
+            <div style={{ fontSize: '0.88rem', color: 'var(--pxl-leise)', lineHeight: 1.65 }}>{e.zweck}</div>
             <div style={{ fontSize: '0.75rem', color: C.muted, marginTop: 4 }}>{e.rechtsgrundlage}</div>
           </div>
         ))}
       </div>
 
       <h2 style={{ color: C.navy, fontSize: '1.15rem', fontWeight: 700, marginBottom: '0.8rem' }}>Was wir nicht tun</h2>
-      <p style={{ fontSize: '0.92rem', lineHeight: 1.75, color: '#334155', marginBottom: '1.2rem' }}>
+      <p style={{ fontSize: '0.92rem', lineHeight: 1.75, color: 'var(--pxl-leise)', marginBottom: '1.2rem' }}>
         Kein Google Analytics, kein Facebook-Pixel, kein LinkedIn-Insight-Tag, keine Werbenetzwerke, kein
         geräteübergreifendes Profiling. Wir protokollieren zwar Zugriffe auf vertrauliche Unterlagen, das ist bei
         M&A-Prozessen unverzichtbar und im Interesse aller Beteiligten, aber innerhalb der Plattform, nicht über
@@ -82,7 +84,7 @@ export default function Cookies() {
       </p>
 
       <h2 style={{ color: C.navy, fontSize: '1.15rem', fontWeight: 700, marginBottom: '0.8rem' }}>Kontrolle</h2>
-      <p style={{ fontSize: '0.92rem', lineHeight: 1.75, color: '#334155' }}>
+      <p style={{ fontSize: '0.92rem', lineHeight: 1.75, color: 'var(--pxl-leise)' }}>
         Sie können den lokalen Speicher jederzeit in den Einstellungen Ihres Browsers löschen. Danach sind Sie
         abgemeldet, und die Sprachwahl fällt auf Deutsch zurück, die Plattform funktioniert im Übrigen unverändert.
       </p>
