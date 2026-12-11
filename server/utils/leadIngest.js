@@ -100,6 +100,8 @@ async function ingestLead(q, { tenant = 1, lead, projectId = null, actorId = nul
     }
     const linked = await q.get('SELECT id FROM crm_company_contacts WHERE company_id = ? AND contact_id = ? LIMIT 1', [comp.id, contactId]).catch(() => null);
     if (!linked) await q.run('INSERT INTO crm_company_contacts (tenant_id, company_id, contact_id) VALUES (?, ?, ?)', [tenant, comp.id, contactId]).catch(() => {});
+  // Auch ein eingelesener Lead ist ein Kontakt, der oben fehlen wuerde (v0.537).
+  try { await require('../sync/phalanxpool').enqueueWriteback(contactId); } catch { /* Meldung best-effort */ }
   }
 
   // In den Funnel: aktiver Inbound-Lead auf Stufe „Rückmeldung" (2)

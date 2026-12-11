@@ -137,7 +137,7 @@ router.post('/register', wrap(async (req, res) => {
         } catch { /* ungültiges JSON ignorieren */ }
       }
       db.auditLog(userId, 'contact.linked_on_selfregister', 'crm_contact', contact.id, `${email} automatisch verknüpft`, req.ip);
-      try { require('../sync/phalanxpool').enqueueWriteback(contact.id); } catch { /* Rückmeldung best-effort */ }
+      try { await require('../sync/phalanxpool').enqueueWriteback(contact.id); } catch { /* Rückmeldung best-effort */ }
     } else if (ambiguous) {
       db.auditLog(userId, 'contact.link_ambiguous', 'user', userId, `Mehrere CRM-Kontakte mit gleichem Namen wie ${first_name} ${last_name}, Zuordnung offen`, req.ip);
     }

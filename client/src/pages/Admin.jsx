@@ -1069,6 +1069,36 @@ export default function Admin() {
     catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
     finally { setPhalanxBusy(false); }
   }
+  // ── Nachlauf: den Bestand nach oben melden (v0.537) ───────────────────────
+  //
+  // Erst der Trockenlauf, dann der Lauf. Die Trennung ist nicht Vorsicht um
+  // ihrer selbst willen: Was drüben einmal steht, kann von hier aus niemand
+  // mehr wegräumen.
+  const [nachlauf, setNachlauf] = useState(null);
+  const [nachlaufBusy, setNachlaufBusy] = useState(false);
+
+  const ladeNachlauf = async () => {
+    try { setNachlauf(await api.get('/admin/phalanx/nachlauf')); }
+    catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
+  };
+
+  const starteNachlauf = async (trocken) => {
+    if (!trocken) {
+      const z = nachlauf && nachlauf.zahlen;
+      const wie = z ? `${Math.min(z.meldefaehig, 200)} von ${z.meldefaehig} meldefähigen Kontakten` : 'eine Ration';
+      if (!window.confirm(`${wie} werden an Phalanx OS gemeldet.\n\nDort angelegte Datensätze lassen sich von hier aus nicht mehr entfernen. Fortfahren?`)) return;
+    }
+    setNachlaufBusy(true);
+    try {
+      const r = await api.post('/admin/phalanx/nachlauf', { trocken, ration: 200 });
+      setNachlauf({ zahlen: r.zahlen, protokoll: r.protokoll });
+      showMsg(trocken
+        ? `Trockenlauf: ${r.zahlen.meldefaehig} meldefähig, ${r.zahlen.ohne_anschrift} ohne Anschrift, ${r.zahlen.schon_verknuepft} schon verknüpft, ${r.zahlen.anonymisiert} anonymisiert`
+        : `${r.gemeldet} Kontakte vorgemerkt. Gesendet wird über den Ausgangskorb.`);
+    } catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
+    finally { setNachlaufBusy(false); }
+  };
+
   async function pingPhalanx() {
     setPhalanxBusy(true);
     try { setPhalanxPing(await api.get('/admin/phalanx/ping')); }
@@ -1079,7 +1109,7 @@ export default function Admin() {
     try { await api.post(`/admin/phalanx/reviews/${id}/resolve`, {}); setPhalanxReviews(rs => rs.filter(r => r.id !== id)); }
     catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
   }
-  useEffect(() => { if (activeTab === 'phalanx') loadPhalanx(); }, [activeTab]);
+  useEffect(() => { if (activeTab === 'phalanx') { loadPhalanx(); ladeNachlauf(); } }, [activeTab]);
 
   // Interessent für ein Mandat stummschalten (Zugang bleibt, keine Mails mehr).
   async function stummNDA(nda) {
@@ -2128,6 +2158,63 @@ export default function Admin() {
               <button onClick={pingPhalanx} disabled={phalanxBusy} style={{ background: C.card, color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: phalanxBusy ? 'default' : 'pointer' }}>Verbindung prüfen</button>
               <button onClick={() => runPhalanxSync(false)} disabled={phalanxBusy || !phalanx?.configured} style={{ background: (phalanxBusy || !phalanx?.configured) ? 'var(--f-leiser)' : 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: (phalanxBusy || !phalanx?.configured) ? 'default' : 'pointer' }}>{phalanxBusy ? 'Bitte warten…' : 'Jetzt synchronisieren'}</button>
               <button onClick={() => runPhalanxSync(true)} disabled={phalanxBusy || !phalanx?.configured} title="Liest den ganzen Pool, nicht nur das seit dem letzten Lauf Geänderte" style={{ background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: (phalanxBusy || !phalanx?.configured) ? 'default' : 'pointer' }}>Vollabgleich</button>
+            </div>
+          </div>
+
+          {/* ── Der Bestand nach oben (v0.537) ───────────────────────────── */}
+          <div className="tafel" style={{ marginBottom: '1rem' }}>
+            <div className="tafel-kopf">
+              <h2>Kontakte nach Phalanx OS melden</h2>
+              <span className="beiwort">Phalanx OS ist der Master, hier wird nur gemeldet</span>
+            </div>
+            <div className="tafel-koerper">
+              <p className="seitenhinweis" style={{ marginBottom: '0.9rem' }}>
+                Ein Kontakt, der hier entsteht, geht seit dieser Fassung nach oben, sobald er eine Anschrift hat.
+                Der Bestand war nie gemeldet; dafür ist dieser Lauf. Gesendet wird nicht sofort, sondern über den
+                Ausgangskorb, damit ein Neustart drüben nichts verliert. Gelöscht oder zusammengeführt wird von hier aus nie.
+              </p>
+              {nachlauf && nachlauf.zahlen && (
+                <div className="zahlen" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginBottom: '0.9rem' }}>
+                  {[['meldefähig', nachlauf.zahlen.meldefaehig, 'noch nicht gemeldet'],
+                    ['ohne Anschrift', nachlauf.zahlen.ohne_anschrift, 'bleiben hier'],
+                    ['schon verknüpft', nachlauf.zahlen.schon_verknuepft, 'haben ein Gegenstück'],
+                    ['anonymisiert', nachlauf.zahlen.anonymisiert, 'werden nie gemeldet']].map(([l, n, u]) => (
+                    <div key={l}>
+                      <div className="wert">{n}</div>
+                      <div className="was">{l}</div>
+                      <div className="dazu">{u}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="werkzeuge">
+                <button onClick={() => starteNachlauf(true)} disabled={nachlaufBusy} className="knopf">
+                  {nachlaufBusy ? 'läuft' : 'Trockenlauf, schreibt nichts'}
+                </button>
+                <button onClick={() => starteNachlauf(false)} disabled={nachlaufBusy || !nachlauf || !nachlauf.zahlen || !nachlauf.zahlen.meldefaehig} className="knopf erste">
+                  Nachlauf starten, Ration 200
+                </button>
+                <span className="wachsend" />
+                {nachlauf && nachlauf.zahlen && nachlauf.zahlen.im_korb > 0 && (
+                  <span className="kennzeichen ruhig">{nachlauf.zahlen.im_korb} im Ausgangskorb</span>
+                )}
+              </div>
+              {nachlauf && (nachlauf.protokoll || []).length > 0 && (
+                <table className="liste" style={{ marginTop: '0.6rem' }}>
+                  <thead><tr><th>Zeitpunkt</th><th>Art</th><th className="zahl">Ration</th><th className="zahl">Gemeldet</th><th>Wer</th></tr></thead>
+                  <tbody>
+                    {nachlauf.protokoll.map((l) => (
+                      <tr key={l.id}>
+                        <td className="leise">{new Date(l.created_at).toLocaleString('de-DE')}</td>
+                        <td>{l.art === 'trocken' ? 'Trockenlauf' : 'Nachlauf'}</td>
+                        <td className="zahl">{l.ration}</td>
+                        <td className="zahl">{l.gemeldet}</td>
+                        <td className="leise">{l.wer_email || 'System'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
           </div>
 

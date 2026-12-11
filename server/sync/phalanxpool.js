@@ -455,8 +455,26 @@ async function syncNow(trigger = 'manual', { voll = false } = {}) {
 }
 
 // ── A3: Rückmeldung an den Pool (Upsert, Warteschlange mit Wiederholung) ──────
+//
+// Seit v0.537 ist das nicht mehr nur eine Statusmeldung, sondern der Weg, auf
+// dem ein hier entstandener Kontakt überhaupt nach oben gelangt. Deshalb steht
+// davor die Prüfung, ob er genug Substanz hat: Was drüben einmal steht, kann
+// von hier aus niemand mehr wegräumen.
+//
+// Die Prüfung gilt nur für die Kontaktmeldung. Eine Standmeldung hängt an
+// einem Kontakt, den es drüben schon gibt; dort ist die Frage längst
+// beantwortet.
 async function enqueueWriteback(contactId, art = 'kontakt') {
   if (!contactId) return;
+  if (art === 'kontakt') {
+    const { pruefe } = require('./meldefaehig');
+    const k = await db.get(
+      `SELECT k.*, (SELECT co.name FROM crm_companies co
+                      JOIN crm_company_contacts cc ON cc.company_id = co.id
+                     WHERE cc.contact_id = k.id LIMIT 1) AS firma
+         FROM crm_contacts k WHERE k.id = ?`, [contactId]).catch(() => null);
+    if (!pruefe(k).ja) return;
+  }
   await db.run(
     `INSERT INTO phalanx_pool_outbox (tenant_id, contact_id, source_id, art, status, updated_at)
      VALUES (?, ?, ?, ?, 'pending', now())
@@ -493,17 +511,58 @@ async function merkeStand({ contactId = null, userId = null } = {}) {
   } catch { /* Eine Meldung darf den Vorgang nie aufhalten */ }
 }
 
+/**
+ * Was genau hinausgeht (v0.537).
+ *
+ * Die Gegenstelle nimmt genau diese Felder an und verwirft alles andere. Drei
+ * Dinge stehen deshalb mit Absicht nicht darin:
+ *
+ *   · Der Käufertyp. Er gehört in die Standmeldung, die Rolle und Stufe trägt.
+ *     Wer ihn in `background` schriebe, baute eine Krücke.
+ *   · Unsere Notizen. Sie tragen Mandatsnamen und Interna; `background` bleibt
+ *     deshalb leer, bis es ein Feld gibt, das nachweislich nur Unverfängliches
+ *     enthält.
+ *   · Privatanschriften. Die Firma ja, die Wohnadresse nie.
+ *
+ * `pool_email` darf mitgehen, erklärt aber keine Einwilligung, und die
+ * Gegenstelle leitet aus einer Meldung auch keine ab.
+ */
 function buildWritebackBody(contact, user, company) {
+  const mail = contact.email || user?.email || null;
+  const tel = contact.phone || contact.mobile || null;
   return {
     source_id: `crm-${contact.id}`,
     salutation: contact.salutation || user?.salutation || null,
     first_name: contact.first_name || user?.first_name || null,
     last_name: contact.last_name || user?.last_name || null,
-    email: contact.email || user?.email || null,
-    phone: contact.phone || contact.mobile || null,
-    title: contact.responsibility || user?.position || null,
+    email: mail || contact.pool_email || null,
+    email_label: mail ? 'geschäftlich' : (contact.pool_email ? 'aus dem Pool' : undefined),
+    phone: tel,
+    phone_label: tel ? (contact.phone ? 'geschäftlich' : 'mobil') : undefined,
+    title: contact.responsibility || contact.position || user?.position || null,
     company: company ? { source_id: `crmco-${company.id}`, name: company.name } : undefined,
   };
+}
+
+/**
+ * Die Kennung, die die Gegenstelle zurückgibt, am Kontakt festhalten.
+ *
+ * Ohne sie bleibt der Weg eine Einbahnstrasse: Die Standmeldung setzt eine
+ * `pool_contact_id` voraus, und ein hier entstandener Kontakt hätte nie eine
+ * bekommen. Überschrieben wird nie, nur eine leere Stelle gefüllt.
+ *
+ * Welche Form die Antwort hat, ist nicht in Stein: mal die Kennung selbst, mal
+ * ein Umschlag darum. Deshalb drei Versuche und sonst nichts.
+ */
+async function merkePoolKennung(contactId, antwort) {
+  const roh = antwort && (antwort.id ?? antwort.pool_contact_id
+    ?? (antwort.contact && (antwort.contact.id ?? antwort.contact.pool_contact_id)));
+  const id = roh == null ? null : String(roh).trim();
+  if (!id) return;
+  await db.run(
+    `UPDATE crm_contacts SET pool_contact_id = ?, updated_at = now()
+      WHERE id = ? AND (pool_contact_id IS NULL OR btrim(pool_contact_id) = '')`,
+    [id, contactId]).catch(() => {});
 }
 
 async function drainOutbox(limit = 25) {
@@ -536,7 +595,8 @@ async function drainOutbox(limit = 25) {
         `SELECT co.id, co.name FROM crm_companies co JOIN crm_company_contacts cc ON cc.company_id = co.id WHERE cc.contact_id = ? LIMIT 1`,
         [row.contact_id]
       ).catch(() => null);
-      await client.putContact(buildWritebackBody(contact, user, company));
+      const antwort = await client.putContact(buildWritebackBody(contact, user, company));
+      await merkePoolKennung(row.contact_id, antwort);
       await db.run(`UPDATE phalanx_pool_outbox SET status='done', updated_at=now() WHERE id=?`, [row.id]).catch(() => {});
       sent++;
     } catch (e) {
@@ -545,6 +605,98 @@ async function drainOutbox(limit = 25) {
     }
   }
   return { sent, failed };
+}
+
+/**
+ * A2: Nachlauf für den Bestand (v0.537).
+ *
+ * Die vorhandenen Kontakte sind nie gemeldet worden, weil es den Weg nicht
+ * gab. Sie über den normalen Auslöser nachzuziehen hiesse, dreitausend Zeilen
+ * anzufassen; deshalb ein eigener Lauf.
+ *
+ * Er legt nur in den Ausgangskorb und sendet nichts selbst. Das Senden macht
+ * `drainOutbox`, wie bei jeder anderen Meldung auch: ein Weg nach oben, nicht
+ * zwei. Wiederholbar ist er, weil der Korb über (Mandant, Kontakt, Art)
+ * eindeutig ist und `source_id = crm-<id>` drüben dieselbe Person trifft.
+ *
+ * Der Trockenlauf schreibt nichts und zählt nur. Vier Zahlen, und die
+ * Unterscheidung zwischen „ohne Anschrift" und „schon verknüpft" ist der Punkt:
+ * Die erste Zahl ist eine Lücke, die zweite ist Arbeit, die schon getan ist.
+ */
+async function nachlaufZahlen() {
+  const { SQL_MELDEFAEHIG } = require('./meldefaehig');
+  const eine = async (bedingung) => {
+    const r = await db.get(`SELECT COUNT(*)::int AS n FROM crm_contacts k WHERE ${bedingung}`).catch(() => ({ n: 0 }));
+    return (r && r.n) || 0;
+  };
+  const verknuepft = `k.anonymized_at IS NULL AND k.pool_contact_id IS NOT NULL AND btrim(k.pool_contact_id) <> ''`;
+  return {
+    gesamt: await eine('1 = 1'),
+    meldefaehig: await eine(`${SQL_MELDEFAEHIG} AND NOT (${verknuepft})`),
+    ohne_anschrift: await eine(`k.anonymized_at IS NULL AND NOT (${SQL_MELDEFAEHIG})`),
+    schon_verknuepft: await eine(verknuepft),
+    anonymisiert: await eine('k.anonymized_at IS NOT NULL'),
+    im_korb: (await db.get(`SELECT COUNT(*)::int AS n FROM phalanx_pool_outbox WHERE status='pending' AND art='kontakt'`).catch(() => ({ n: 0 })))?.n || 0,
+  };
+}
+
+/**
+ * Eine Ration des Bestands vormerken.
+ *
+ * @param {object} opt
+ * @param {boolean} [opt.trocken]  nur zählen, nichts schreiben
+ * @param {number}  [opt.ration]   wie viele Kontakte je Durchgang
+ * @param {number}  [opt.wer]      Nutzerkennung für das Protokoll
+ */
+async function nachlauf({ trocken = true, ration = 200, wer = null } = {}) {
+  const { SQL_MELDEFAEHIG } = require('./meldefaehig');
+  const grenze = Math.max(1, Math.min(1000, Number(ration) || 200));
+  const zahlen = await nachlaufZahlen();
+  if (trocken) {
+    await db.run(
+      `INSERT INTO phalanx_nachlauf_log (tenant_id, art, ration, gemeldet, uebersprungen, fehler, zahlen_json, wer)
+       VALUES (1, 'trocken', ?, 0, 0, 0, ?, ?)`,
+      [grenze, JSON.stringify(zahlen), wer]).catch(() => {});
+    return { trocken: true, zahlen, gemeldet: 0 };
+  }
+
+  // Noch nicht verknüpft und nicht schon im Korb: Eine Person soll nicht
+  // zweimal in derselben Ration stehen.
+  const zeilen = await db.all(
+    `SELECT k.id FROM crm_contacts k
+      WHERE ${SQL_MELDEFAEHIG}
+        AND (k.pool_contact_id IS NULL OR btrim(k.pool_contact_id) = '')
+        AND NOT EXISTS (
+          SELECT 1 FROM phalanx_pool_outbox o
+           WHERE o.contact_id = k.id AND o.art = 'kontakt' AND o.status = 'pending')
+      ORDER BY k.id ASC
+      LIMIT ?`, [grenze]).catch(() => []);
+
+  let gemeldet = 0;
+  for (const z of (zeilen || [])) {
+    await enqueueWriteback(z.id, 'kontakt');
+    gemeldet++;
+  }
+  const danach = await nachlaufZahlen();
+  await db.run(
+    `INSERT INTO phalanx_nachlauf_log (tenant_id, art, ration, gemeldet, uebersprungen, fehler, zahlen_json, wer)
+     VALUES (1, 'nachlauf', ?, ?, ?, 0, ?, ?)`,
+    [grenze, gemeldet, Math.max(0, zahlen.meldefaehig - gemeldet), JSON.stringify(danach), wer]).catch(() => {});
+  db.auditLog(wer, 'PHALANX_NACHLAUF', 'phalanx', null,
+    `${gemeldet} Kontakte vorgemerkt, Ration ${grenze}`, null);
+  return { trocken: false, gemeldet, offen: Math.max(0, danach.meldefaehig), zahlen: danach };
+}
+
+/** Die letzten Läufe, für die Verwaltung. */
+async function nachlaufProtokoll(limit = 12) {
+  const zeilen = await db.all(
+    `SELECT l.*, u.email AS wer_email FROM phalanx_nachlauf_log l
+       LEFT JOIN users u ON u.id = l.wer
+      ORDER BY l.id DESC LIMIT ?`, [limit]).catch(() => []);
+  return (zeilen || []).map((z) => ({
+    ...z,
+    zahlen: (() => { try { return JSON.parse(z.zahlen_json || '{}'); } catch { return {}; } })(),
+  }));
 }
 
 // ── Verwaltung: Status/Ping ──────────────────────────────────────────────────
@@ -643,6 +795,7 @@ function startScheduler() {
 module.exports = {
   // Produktion
   startScheduler, syncNow, drainOutbox, enqueueWriteback, merkeStand, status, ping, discovery, getPoolToken, config, isConfigured,
+  nachlauf, nachlaufZahlen, nachlaufProtokoll, buildWritebackBody,
   // Kern (für Tests und Wiederverwendung)
   runSync, reconcileOne, buildCreateFields, buildEnrichPatch, buildWritebackBody, zeilenAus,
   segmentBuyerType, segmentShort, prioFromTags, pickEmails, linkedinUrl, reviewEntry,

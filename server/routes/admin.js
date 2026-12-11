@@ -1827,6 +1827,40 @@ router.post('/phalanx/sync', ...isAdmin, darfCrmPflegen, wrap(async (req, res) =
   res.json({ success: true, data: stats });
 }));
 
+/**
+ * Der Nachlauf für den Bestand (v0.537).
+ *
+ * Zwei Wege, und der Trockenlauf ist der erste. Er schreibt nichts und nennt
+ * die vier Zahlen, an denen sich entscheidet, ob die Schwelle richtig sitzt.
+ * Erst danach meldet der Nachlauf, in Rationen, abbrechbar und wiederholbar.
+ *
+ * Gesendet wird auch hier nicht: Der Lauf legt in den Ausgangskorb, geleert
+ * wird der wie immer. Ein Weg nach oben, nicht zwei.
+ */
+router.get('/phalanx/nachlauf', ...isAdmin, wrap(async (req, res) => {
+  res.json({ success: true, data: {
+    zahlen: await phalanxPool.nachlaufZahlen(),
+    protokoll: await phalanxPool.nachlaufProtokoll(12),
+  } });
+}));
+
+router.post('/phalanx/nachlauf', ...isAdmin, darfCrmPflegen, wrap(async (req, res) => {
+  const trocken = !(req.body && (req.body.trocken === false || req.body.trocken === 'false'));
+  const ration = Number(req.body && req.body.ration) || 200;
+  // Auch ohne Zugangsdaten darf der Lauf vormerken. Genau dafür gibt es den
+  // Ausgangskorb: Er überbrückt, dass die Gegenstelle gerade nicht da ist. Der
+  // Hinweis darauf geht mit, damit niemand auf eine Zustellung wartet, die
+  // noch nicht stattfinden kann.
+  const r = await phalanxPool.nachlauf({ trocken, ration, wer: req.user.id });
+  res.json({ success: true, data: {
+    ...r,
+    konfiguriert: phalanxPool.isConfigured(),
+    hinweis: phalanxPool.isConfigured() ? null
+      : 'Phalanx OS ist hier nicht konfiguriert. Die Meldungen liegen im Ausgangskorb und gehen hinaus, sobald die Verbindung steht.',
+    protokoll: await phalanxPool.nachlaufProtokoll(12),
+  } });
+}));
+
 router.get('/phalanx/reviews', ...isAdmin, wrap(async (req, res) => {
   const rows = await db.all(
     `SELECT id, pool_contact_id, display_name, email, linkedin_url, reason, created_at

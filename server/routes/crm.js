@@ -760,7 +760,7 @@ router.put('/contacts/:id/account', ...isStaff, canWrite, wrap(async (req, res) 
   await scoped(req, (t) => t.run('UPDATE crm_contacts SET user_id = ? WHERE id = ?', [userId, contact.id]));
   db.auditLog(req.user.id, userId ? 'CRM_ACCOUNT_LINKED' : 'CRM_ACCOUNT_UNLINKED', 'crm_contact', contact.id,
     `${[contact.first_name, contact.last_name].filter(Boolean).join(' ')} ${userId ? `→ Konto #${userId}` : '(Verknüpfung gelöst)'}`, req.ip);
-  if (userId) { try { require('../sync/phalanxpool').enqueueWriteback(contact.id); } catch { /* Rückmeldung best-effort */ } }
+  if (userId) { try { await require('../sync/phalanxpool').enqueueWriteback(contact.id); } catch { /* Rückmeldung best-effort */ } }
   res.json({ success: true, data: { user_id: userId } });
 }));
 
@@ -799,6 +799,9 @@ router.post('/contacts', ...isStaff, canWrite, wrap(async (req, res) => {
       [req.tenantId || 1, req.body.company_id, id, req.body.position || null, req.body.is_primary ? 1 : 0]));
   }
 
+  // v0.537: Der Weg nach oben ist jetzt auch ein Datenweg. Best-effort:
+  // Eine Meldung darf das Anlegen nie aufhalten.
+  try { await require('../sync/phalanxpool').enqueueWriteback(id); } catch { /* Meldung best-effort */ }
   db.auditLog(req.user.id, 'CRM_CONTACT_CREATED', 'crm_contact', id, `${req.body.first_name || ''} ${last}`.trim(), req.ip);
   res.status(201).json({ success: true, data: { id } });
 }));
@@ -823,6 +826,13 @@ router.put('/contacts/:id', ...isStaff, canWrite, wrap(async (req, res) => {
   sets.push('updated_at = now()');
   params.push(req.params.id);
   await scoped(req, (t) => t.run(`UPDATE crm_contacts SET ${sets.join(', ')} WHERE id = ?`, params));
+  // Gemeldet wird nur, wenn sich eines der Felder geändert hat, die drüben
+  // ankommen. Ein Vermerk oder eine Einwilligung gehen die Gegenstelle nichts
+  // an und sollen dort auch keine Zeile bewegen (v0.537).
+  const GEMELDETE_FELDER = ['salutation', 'first_name', 'last_name', 'email', 'phone', 'mobile', 'responsibility', 'position'];
+  if (GEMELDETE_FELDER.some((f) => req.body[f] !== undefined)) {
+    try { await require('../sync/phalanxpool').enqueueWriteback(req.params.id); } catch { /* Meldung best-effort */ }
+  }
   db.auditLog(req.user.id, 'CRM_CONTACT_UPDATED', 'crm_contact', req.params.id, null, req.ip);
   res.json({ success: true, data: { message: 'Gespeichert' } });
 }));
@@ -1097,6 +1107,8 @@ router.post('/companies/:id/contacts', ...isStaff, wrap(async (req, res) => {
      VALUES (?, ?, ?, ?, ?, ?)`,
     [req.tenantId || 1, req.params.id, contactId, req.body.position || null,
      req.body.is_primary ? 1 : 0, req.body.started_on || null]));
+  // Die Firma ist eines der Felder, die nach oben gehen (v0.537).
+    try { await require('../sync/phalanxpool').enqueueWriteback(contactId); } catch { /* Meldung best-effort */ }
   res.status(201).json({ success: true, data: { id } });
 }));
 
@@ -1269,6 +1281,7 @@ router.post('/import/contacts', ...isStaff, canWrite, wrap(async (req, res) => {
         [linkedin, buyerType, 'LinkedIn-Kontakt', source, pick(r, 'standort', 'location'),
          pick(r, 'position', 'funktion', 'verantwortung', 'responsibility'),
          JSON.stringify(tags), mergedNote, contactId])).catch(() => {});
+    try { await require('../sync/phalanxpool').enqueueWriteback(contactId); } catch { /* Meldung best-effort */ }
       enriched++; outcome = 'angereichert';
     } else {
       const tags = li.buildTags({ passung, prio, buyerTypeRaw });
@@ -1282,6 +1295,7 @@ router.post('/import/contacts', ...isStaff, canWrite, wrap(async (req, res) => {
          pick(r, 'standort', 'location'), pick(r, 'position', 'funktion', 'verantwortung', 'responsibility'),
          note, buyerType, 'LinkedIn-Kontakt', source, JSON.stringify(tags),
          /ja|yes|1|true/i.test(pick(r, 'entscheider', 'decisionmaker') || '') ? 1 : 0, req.user.id]));
+    try { await require('../sync/phalanxpool').enqueueWriteback(contactId); } catch { /* Meldung best-effort */ }
       created++; outcome = 'neu angelegt';
       allNames.push({ id: contactId, first_name: first, last_name: last });
     }
@@ -1946,6 +1960,7 @@ router.post('/import/apply', ...isStaff, canWrite, wrap(async (req, res) => {
           || { id: await q.insert('INSERT INTO crm_companies (tenant_id, name, created_by) VALUES (?, ?, ?)', [tenant, c.company, req.user.id]) };
         const linked = await q.get('SELECT id FROM crm_company_contacts WHERE company_id = ? AND contact_id = ? LIMIT 1', [comp.id, contactId]).catch(() => null);
         if (!linked) await q.run('INSERT INTO crm_company_contacts (tenant_id, company_id, contact_id) VALUES (?, ?, ?)', [tenant, comp.id, contactId]).catch(() => {});
+    try { await require('../sync/phalanxpool').enqueueWriteback(contactId); } catch { /* Meldung best-effort */ }
       }
     }
     if (projectId) {
@@ -2685,7 +2700,7 @@ router.post('/invite/:token/register', wrap(async (req, res) => {
                     updated_at = now() WHERE id = ?`,
       [userId, salutation, title || null, first_name, last_name, mobile, linkedin_url || null,
        buyerType, succType, role === 'buyer' ? focus : null, noteAdd, noteAdd, inv.contact_id]).catch(() => {});
-    try { require('../sync/phalanxpool').enqueueWriteback(inv.contact_id); } catch { /* Rückmeldung best-effort */ }
+    try { await require('../sync/phalanxpool').enqueueWriteback(inv.contact_id); } catch { /* Rückmeldung best-effort */ }
   }
   // Login-frei ausgefüllten Nachfolge-Fragebogen ins Nachfolge-Profil übernehmen.
   if (role === 'buyer' && inv.contact_id) {
