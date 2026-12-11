@@ -7,22 +7,24 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useT, useI18n } from '../i18n';
 import { BRANCHEN, REGIONEN, auswahl } from '../constants/taxonomie';
 
-const C = { navy: '#14314F', steel: '#A5C8E4', bg: '#F3F7FB' };
+// Die Farben dieser Seite zeigen seit v0.535 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Die Werte selbst stehen dort und nirgends sonst.
+const C = { navy: 'var(--f-tinte)', steel: 'var(--f-leiser)', bg: 'var(--f-grund)' };
 
 const DEAL_TYPES = ['Nachfolge', 'MBO', 'MBI', 'Wachstumskapital', 'Buy-and-Build', 'Strategische Partnerschaft'];
 
-const INPUT = { width: '100%', padding: '0.6rem 0.8rem', border: '1px solid #ddd', borderRadius: 6, fontSize: '0.875rem', outline: 'none', boxSizing: 'border-box' };
+const INPUT = { width: '100%', padding: '0.6rem 0.8rem', border: '1px solid var(--f-linie-stark)', borderRadius: 6, fontSize: '0.875rem', outline: 'none', boxSizing: 'border-box' };
 
 const MultiSelect = ({ label, options, value = [], onChange }) => (
   <div style={{ marginBottom: '1.25rem' }}>
-    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.5rem' }}>{label}</label>
+    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.5rem' }}>{label}</label>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
       {options.map(({ wert, label: beschriftung, bestand }) => {
         const selected = value.includes(wert);
         return (
           <button key={wert} type="button" onClick={() => onChange(selected ? value.filter(v => v !== wert) : [...value, wert])} style={{
-            padding: '0.3rem 0.75rem', borderRadius: 20, border: selected ? `1.5px solid ${C.navy}` : '1.5px solid #ddd',
-            background: selected ? `${C.navy}12` : '#fff', color: selected ? C.navy : '#666',
+            padding: '0.3rem 0.75rem', borderRadius: 20, border: selected ? `1.5px solid ${C.navy}` : '1.5px solid var(--f-linie-stark)',
+            background: selected ? `${C.navy}12` : 'var(--f-papier)', color: selected ? C.navy : 'var(--f-leise)',
             cursor: 'pointer', fontSize: '0.78rem', fontWeight: selected ? 600 : 400, transition: 'all 0.15s',
             // Bestandswert ohne Code: bleibt wählbar, ist aber erkennbar.
             fontStyle: bestand ? 'italic' : 'normal',
@@ -173,19 +175,19 @@ export default function Profile() {
       .catch(err => setMsg('Fehler: ' + err.message));
   };
 
-  if (loading) return <div style={{ padding: '3rem', textAlign: 'center', color: '#999' }}>Wird geladen...</div>;
+  if (loading) return <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--f-leiser)' }}>Wird geladen...</div>;
 
-  const card = { background: '#fff', borderRadius: 12, padding: '2rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', border: '1px solid #dce8f2', marginBottom: '1.5rem' };
+  const card = { background: 'var(--f-papier)', borderRadius: 12, padding: '2rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', border: '1px solid var(--f-weich)', marginBottom: '1.5rem' };
 
   return (
-    <div style={{ maxWidth: 700, margin: '0 auto', padding: '2.5rem 1.5rem' }}>
+    <div className="flaeche eingebettet" style={{ maxWidth: 700, margin: '0 auto', padding: '2.5rem 1.5rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
         <div style={{ width: 52, height: 52, background: C.navy, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <User size={24} color="#fff" />
+          <User size={24} color="var(--f-papier)" />
         </div>
         <div>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: C.navy }}>{user?.first_name} {user?.last_name}</h1>
-          <div style={{ color: '#888', fontSize: '0.85rem' }}>{user?.company} · {user?.email}</div>
+          <div style={{ color: 'var(--f-leise)', fontSize: '0.85rem' }}>{user?.company} · {user?.email}</div>
         </div>
       </div>
 
@@ -193,7 +195,7 @@ export default function Profile() {
       {/* v0.488: Kam der Nutzer mit einem Auftrag, steht er hier zuoberst, mit
           dem Grund und den Feldern beim Namen. */}
       {auftragFelder.length > 0 && (
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', background: '#fff7ed', border: '1px solid #fb923c', borderRadius: 8, padding: '1rem 1.1rem', marginBottom: '1.25rem', fontSize: '0.9rem', color: '#7c2d12' }}>
+        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', background: 'var(--f-papier)7ed', border: '1px solid var(--f-warn)', borderRadius: 8, padding: '1rem 1.1rem', marginBottom: '1.25rem', fontSize: '0.9rem', color: 'var(--f-rot)' }}>
           <AlertTriangle size={20} style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
             <div style={{ fontWeight: 700, marginBottom: '0.35rem' }}>
@@ -218,7 +220,7 @@ export default function Profile() {
 
       {/* Vollständigkeits-Hinweis: Kontaktdaten sind Voraussetzung für den Prozess */}
       {auftragFelder.length === 0 && missingFields.length > 0 && (
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.9rem 1rem', marginBottom: '1.5rem', fontSize: '0.85rem', color: '#92400e' }}>
+        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.9rem 1rem', marginBottom: '1.5rem', fontSize: '0.85rem', color: 'var(--f-warn)' }}>
           <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
             <strong>{t('prof.unvollstaendig', 'Profil unvollständig.')}</strong> Bitte vervollständigen Sie Ihre Kontaktdaten, sie sind Voraussetzung,
@@ -227,16 +229,16 @@ export default function Profile() {
         </div>
       )}
 
-      {msg && <div style={{ background: '#d1fae5', border: '1px solid #6ee7b7', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.5rem', fontSize: '0.875rem', color: '#065f46' }}>{msg}</div>}
+      {msg && <div style={{ background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.5rem', fontSize: '0.875rem', color: 'var(--f-gut)' }}>{msg}</div>}
 
       <form onSubmit={save}>
         {/* Kontaktdaten (Pflicht) */}
         <div style={card}>
-          <h2 style={{ fontWeight: 600, color: C.navy, marginBottom: '1.5rem', fontSize: '1rem' }}>Kontaktdaten <span style={{ color: '#c00', fontWeight: 400, fontSize: '0.8rem' }}>{t('prof.pflicht', '(Pflicht für die Prozessteilnahme)')}</span></h2>
+          <h2 style={{ fontWeight: 600, color: C.navy, marginBottom: '1.5rem', fontSize: '1rem' }}>Kontaktdaten <span style={{ color: 'var(--f-rot)', fontWeight: 400, fontSize: '0.8rem' }}>{t('prof.pflicht', '(Pflicht für die Prozessteilnahme)')}</span></h2>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.35rem' }}>Anrede *</label>
-              <select data-feld="salutation" value={contact.salutation} onChange={setC('salutation')} style={{ ...INPUT, background: '#fff', borderColor: missingFields.includes('salutation') ? '#f59e0b' : '#ddd' }}>
+              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.35rem' }}>Anrede *</label>
+              <select data-feld="salutation" value={contact.salutation} onChange={setC('salutation')} style={{ ...INPUT, background: 'var(--f-papier)', borderColor: missingFields.includes('salutation') ? 'var(--f-warn)' : 'var(--f-linie-stark)' }}>
                 <option value="">{t('prof.bitte_waehlen', 'Bitte wählen…')}</option>
                 <option value="Herr">Herr</option>
                 <option value="Frau">Frau</option>
@@ -244,23 +246,23 @@ export default function Profile() {
               </select>
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.35rem' }}>Titel (optional)</label>
+              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.35rem' }}>Titel (optional)</label>
               <input value={contact.title} onChange={setC('title')} placeholder="z. B. Dr., Prof." style={INPUT} />
             </div>
             {[['Vorname *', 'first_name'], ['Nachname *', 'last_name'], ['Unternehmen *', 'company'], ['Position *', 'position'], ['Mobilnummer *', 'mobile'], ['Telefon (optional)', 'phone'], [t('prof.strasse', 'Straße + Hausnummer *'), 'street']].map(([label, key]) => (
               <div key={key}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.35rem' }}>{label}</label>
-                <input data-feld={key} value={contact[key]} onChange={setC(key)} style={{ ...INPUT, borderColor: missingFields.includes(key) ? '#f59e0b' : '#ddd' }} />
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.35rem' }}>{label}</label>
+                <input data-feld={key} value={contact[key]} onChange={setC(key)} style={{ ...INPUT, borderColor: missingFields.includes(key) ? 'var(--f-warn)' : 'var(--f-linie-stark)' }} />
               </div>
             ))}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '0.75rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.35rem' }}>PLZ *</label>
-                <input data-feld="postal_code" value={contact.postal_code} onChange={setC('postal_code')} style={{ ...INPUT, borderColor: missingFields.includes('postal_code') ? '#f59e0b' : '#ddd' }} />
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.35rem' }}>PLZ *</label>
+                <input data-feld="postal_code" value={contact.postal_code} onChange={setC('postal_code')} style={{ ...INPUT, borderColor: missingFields.includes('postal_code') ? 'var(--f-warn)' : 'var(--f-linie-stark)' }} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.35rem' }}>Ort *</label>
-                <input data-feld="city" value={contact.city} onChange={setC('city')} style={{ ...INPUT, borderColor: missingFields.includes('city') ? '#f59e0b' : '#ddd' }} />
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.35rem' }}>Ort *</label>
+                <input data-feld="city" value={contact.city} onChange={setC('city')} style={{ ...INPUT, borderColor: missingFields.includes('city') ? 'var(--f-warn)' : 'var(--f-linie-stark)' }} />
               </div>
             </div>
           </div>
@@ -272,7 +274,7 @@ export default function Profile() {
             Jetzt stehen sie hier, und „Startklar" verweist hierher. */}
         <div style={card} data-bereich="vertragspartei">
           <h2 style={{ fontWeight: 600, color: C.navy, marginBottom: '0.5rem', fontSize: '1rem' }}>{t('prof.vertragspartei', 'Ihre Gesellschaft im Vertrag')}</h2>
-          <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '1.25rem' }}>
+          <p style={{ color: 'var(--f-leise)', fontSize: '0.8rem', marginBottom: '1.25rem' }}>
             {t('prof.vertragspartei_text', 'Diese Angaben erscheinen im Kopf jeder Vertraulichkeitsvereinbarung, die Sie unterzeichnen.')}
           </p>
           <div style={{ display: 'grid', gap: '1rem' }}>
@@ -280,9 +282,9 @@ export default function Profile() {
               ['company_register', t('prof.register', 'Register und Nummer'), 'Amtsgericht Fürth, HRB 12345'],
               ['company_representative', t('prof.vertreter', 'Vertretungsberechtigte Person'), 'Dr. Erika Mustermann']].map(([key, label, beispiel]) => (
               <div key={key}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.35rem' }}>{label}</label>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.35rem' }}>{label}</label>
                 <input data-feld={key} value={contact[key]} onChange={setC(key)} placeholder={beispiel}
-                  style={{ ...INPUT, borderColor: missingFields.includes(key) ? '#f59e0b' : '#ddd' }} />
+                  style={{ ...INPUT, borderColor: missingFields.includes(key) ? 'var(--f-warn)' : 'var(--f-linie-stark)' }} />
               </div>
             ))}
           </div>
@@ -291,22 +293,22 @@ export default function Profile() {
         {/* Pitchbook-Selbstdarstellung */}
         <div style={card}>
           <h2 style={{ fontWeight: 600, color: C.navy, marginBottom: '0.5rem', fontSize: '1rem' }}>{t('prof.pitchbook', 'Ihr Profil (Pitchbook)')}</h2>
-          <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '1.25rem' }}>
+          <p style={{ color: 'var(--f-leise)', fontSize: '0.8rem', marginBottom: '1.25rem' }}>
             Stellen Sie sich {isBuyer ? 'als Investor' : 'als Unternehmen'} vor, diese Angaben helfen bei der Einordnung Ihrer Anfragen im Prozess.
           </p>
           <div style={{ marginBottom: '1rem' }}>
-            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.35rem' }}>
+            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.35rem' }}>
               {isBuyer ? t('prof.ueber_uns', 'Über uns / Investment-Ansatz') : t('prof.ueber_unternehmen', 'Über das Unternehmen')}
             </label>
             <textarea value={contact.about} onChange={setC('about')} rows={5} placeholder={isBuyer ? t('prof.ph_ansatz', 'z. B. Fokus, Ticketgrößen, bisherige Beteiligungen, Wertbeitrag…') : t('prof.ph_unternehmen', 'z. B. Geschäftsmodell, Historie, Anlass der Transaktion…')} style={{ ...INPUT, resize: 'vertical' }} />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.35rem' }}>Website</label>
+              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.35rem' }}>Website</label>
               <input value={contact.website} onChange={setC('website')} placeholder="https://…" style={INPUT} />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.35rem' }}>LinkedIn</label>
+              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.35rem' }}>LinkedIn</label>
               <input value={contact.linkedin_url} onChange={setC('linkedin_url')} placeholder="https://linkedin.com/…" style={INPUT} />
             </div>
           </div>
@@ -323,11 +325,11 @@ export default function Profile() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '0.5rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.35rem' }}>{t('prof.umsatz_von', 'Umsatz von (Mio. €)')}</label>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.35rem' }}>{t('prof.umsatz_von', 'Umsatz von (Mio. €)')}</label>
                 <input type="number" value={revenueMin} onChange={e => setRevenueMin(Number(e.target.value))} min={0} style={INPUT} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: '#333', marginBottom: '0.35rem' }}>Umsatz bis (Mio. €)</label>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--f-tinte)', marginBottom: '0.35rem' }}>Umsatz bis (Mio. €)</label>
                 <input type="number" value={revenueMax} onChange={e => setRevenueMax(Number(e.target.value))} min={0} style={INPUT} />
               </div>
             </div>
@@ -337,16 +339,16 @@ export default function Profile() {
         {/* Sprint 18: Benachrichtigungen: granulares Opt-in/Opt-out (DSGVO) */}
         <div style={card}>
           <h2 style={{ fontWeight: 600, color: C.navy, marginBottom: '0.5rem', fontSize: '1rem' }}>Benachrichtigungen</h2>
-          <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '1.25rem' }}>
+          <p style={{ color: 'var(--f-leise)', fontSize: '0.8rem', marginBottom: '1.25rem' }}>
             Sie entscheiden, worüber wir Sie per E-Mail informieren. Alle Optionen sind jederzeit abwählbar.
           </p>
 
           {/* Rhythmus für Hinweise auf neue Unterlagen (v0.396) */}
-          <div style={{ borderTop: '1px solid #eef4f9', paddingTop: '0.9rem', marginBottom: '0.5rem' }}>
-            <label style={{ display: 'block', fontSize: '0.87rem', fontWeight: 600, color: '#333', marginBottom: 3 }}>
+          <div style={{ borderTop: '1px solid var(--f-weich)', paddingTop: '0.9rem', marginBottom: '0.5rem' }}>
+            <label style={{ display: 'block', fontSize: '0.87rem', fontWeight: 600, color: 'var(--f-tinte)', marginBottom: 3 }}>
               Hinweise auf neue Unterlagen im Datenraum
             </label>
-            <p style={{ fontSize: '0.76rem', color: '#888', lineHeight: 1.5, margin: '0 0 0.5rem' }}>
+            <p style={{ fontSize: '0.76rem', color: 'var(--f-leise)', lineHeight: 1.5, margin: '0 0 0.5rem' }}>
               Werden mehrere Unterlagen eingestellt, fassen wir die Hinweise zusammen, statt jede Datei einzeln zu melden.
             </p>
             <select value={notifyRhythmus}
@@ -356,20 +358,20 @@ export default function Profile() {
                 try { await api.put('/profile/benachrichtigungen', { doc_notify_frequency: wert }); setNotifyMsg('Gespeichert.'); }
                 catch (err) { setNotifyMsg('Fehler: ' + err.message); }
               }}
-              style={{ padding: '0.5rem 0.6rem', border: '1px solid #C8E4F4', borderRadius: 7, fontSize: '0.85rem', minWidth: 260 }}>
+              style={{ padding: '0.5rem 0.6rem', border: '1px solid var(--f-linie-stark)', borderRadius: 7, fontSize: '0.85rem', minWidth: 260 }}>
               <option value="sofort">{t('prof.sofort', 'Sofort, sobald etwas eingestellt wird')}</option>
               <option value="taeglich">Einmal am Tag, gesammelt</option>
               <option value="woechentlich">{t('prof.woechentlich', 'Einmal in der Woche, gesammelt')}</option>
               <option value="aus">{t('prof.gar_nicht', 'Gar nicht')}</option>
             </select>
-            {notifyMsg && <span style={{ marginLeft: 10, fontSize: '0.78rem', color: notifyMsg.startsWith('Fehler') ? '#c00' : '#166534' }}>{notifyMsg}</span>}
+            {notifyMsg && <span style={{ marginLeft: 10, fontSize: '0.78rem', color: notifyMsg.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{notifyMsg}</span>}
           </div>
           {[
             ['newsletter', 'Newsletter: neue Mandate', t('prof.hinweis_neu', 'Ein Hinweis, sobald ein neues Mandat im Marktplatz veröffentlicht wird.')],
             ['follow_updates', 'Updates zu Mandaten, denen ich folge', t('prof.hinweis_folgen', 'Änderungen, neue Unterlagen, Exposé und Statuswechsel (Due Diligence, LOI, Abschluss). Sie folgen einem Mandat automatisch, sobald Sie Interesse bekunden, oder manuell über den Stern.')],
             ['similar_suggestions', t('prof.hinweis_aehnlich_titel', 'Hinweise auf ähnliche Mandate'), t('prof.hinweis_aehnlich', 'Passende neue Mandate auf Basis der Mandate, für die Sie sich bisher interessiert haben.')],
           ].map(([key, label, hint]) => (
-            <label key={key} style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', padding: '0.75rem 0', borderTop: '1px solid #eef4f9', cursor: 'pointer' }}>
+            <label key={key} style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', padding: '0.75rem 0', borderTop: '1px solid var(--f-weich)', cursor: 'pointer' }}>
               <input
                 type="checkbox"
                 checked={!!notif[key]}
@@ -377,8 +379,8 @@ export default function Profile() {
                 style={{ marginTop: 3, width: 16, height: 16, cursor: 'pointer', flexShrink: 0 }}
               />
               <span>
-                <span style={{ display: 'block', fontSize: '0.87rem', fontWeight: 600, color: '#333' }}>{label}</span>
-                <span style={{ display: 'block', fontSize: '0.76rem', color: '#888', lineHeight: 1.5, marginTop: 2 }}>{hint}</span>
+                <span style={{ display: 'block', fontSize: '0.87rem', fontWeight: 600, color: 'var(--f-tinte)' }}>{label}</span>
+                <span style={{ display: 'block', fontSize: '0.76rem', color: 'var(--f-leise)', lineHeight: 1.5, marginTop: 2 }}>{hint}</span>
               </span>
             </label>
           ))}
@@ -386,10 +388,10 @@ export default function Profile() {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
           {/* DSGVO-Transparenz: eigener Audit-Trail */}
-          <button type="button" onClick={downloadActivity} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#fff', color: C.navy, border: '1px solid #dce8f2', padding: '0.7rem 1.25rem', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem' }}>
+          <button type="button" onClick={downloadActivity} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--f-papier)', color: C.navy, border: '1px solid var(--f-weich)', padding: '0.7rem 1.25rem', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem' }}>
             <Download size={15} /> Meine Aktivitäten (CSV)
           </button>
-          <button type="submit" disabled={saving} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: C.navy, color: '#fff', border: 'none', padding: '0.7rem 1.5rem', borderRadius: 8, cursor: 'pointer', fontWeight: 600, opacity: saving ? 0.7 : 1 }}>
+          <button type="submit" disabled={saving} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: C.navy, color: 'var(--f-papier)', border: 'none', padding: '0.7rem 1.5rem', borderRadius: 8, cursor: 'pointer', fontWeight: 600, opacity: saving ? 0.7 : 1 }}>
             <Save size={15} /> {saving ? 'Speichert...' : 'Profil speichern'}
           </button>
         </div>

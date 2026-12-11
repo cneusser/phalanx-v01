@@ -13,7 +13,9 @@ import { useAuth } from '../context/AuthContext';
 import DealFunnelBoard from '../components/DealFunnelBoard';
 import SellerFunnel from '../components/SellerFunnel';
 
-const C = { navy: '#111820', accent: '#1D4E89', bg: '#F8FAFC', card: '#FFFFFF', border: '#E2E8F0', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.535 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Die Werte selbst stehen dort und nirgends sonst.
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-weich)', card: 'var(--f-papier)', border: 'var(--f-linie)', muted: 'var(--f-leise)' };
 
 export default function Funnel() {
   const { user, isAdmin, isSeller } = useAuth();
@@ -36,7 +38,7 @@ export default function Funnel() {
   if (!user) return null;
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '2rem 1.5rem' }}>
+    <div className="flaeche eingebettet" style={{ maxWidth: 1400, margin: '0 auto', padding: '2rem 1.5rem' }}>
       <div style={{ marginBottom: '1.2rem' }}>
         <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: C.navy, marginBottom: '0.2rem' }}>Deal-Funnel</h1>
         <p style={{ color: C.muted, fontSize: '0.85rem' }}>
@@ -47,7 +49,7 @@ export default function Funnel() {
       </div>
 
       {msg && (
-        <div style={{ background: '#d1fae5', border: '1px solid #6ee7b7', borderRadius: 8, padding: '0.7rem 1rem', marginBottom: '1rem', fontSize: '0.85rem', color: '#065f46' }}>
+        <div style={{ background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.7rem 1rem', marginBottom: '1rem', fontSize: '0.85rem', color: 'var(--f-gut)' }}>
           {msg}
         </div>
       )}

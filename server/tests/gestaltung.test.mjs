@@ -148,14 +148,23 @@ console.log('\n══ Der ganze angemeldete Bereich (v0.534) ══');
     'PhalanxLogo.jsx', 'CapitalMatchLogo.jsx', 'CookieNotice.jsx', 'Turnstile.jsx',
     'ErrorBoundary.jsx', 'RechtsHinweis.jsx', 'Navbar.jsx',
   ]);
-  const seiten = ['Admin.jsx', 'ProjectSafe.jsx', 'ProjectDetail.jsx', 'Dashboard.jsx', 'Crm.jsx', 'Messages.jsx'];
+  // Jede Seite, die nur angemeldet erreichbar ist (App.jsx, ProtectedRoute),
+  // dazu das Mandatsdetail, das auch oeffentlich erreichbar ist, aber zur
+  // Arbeit gehoert. Die Liste steht hier und nicht als Muster, damit eine neue
+  // geschuetzte Seite bewusst aufgenommen wird (v0.535).
+  const seiten = [
+    'Admin.jsx', 'ProjectSafe.jsx', 'ProjectDetail.jsx', 'Dashboard.jsx', 'Crm.jsx', 'Messages.jsx',
+    'DetailedValuation.jsx', 'ExposeEditor.jsx', 'ExposeView.jsx', 'Feedback.jsx',
+    'SuccessionProfile.jsx', 'SearchProfiles.jsx', 'Watchlist.jsx', 'Profile.jsx',
+    'Datenpflege.jsx', 'Funnel.jsx', 'SellerDashboard.jsx',
+  ];
   const schuldig = [];
   for (const name of seiten) {
     const text = readFileSync(join(hier, '../../client/src/pages/', name), 'utf8');
     const hexe = (text.match(/#[0-9a-fA-F]{3,6}\b/g) || []);
     if (hexe.length) schuldig.push(`${name}: ${hexe.slice(0, 4).join(' ')}`);
   }
-  ok('keine der sechs grossen Seiten fuehrt eigene Farben', schuldig.length === 0, schuldig.join(' | '));
+  ok(`keine der ${seiten.length} geschuetzten Seiten fuehrt eigene Farben`, schuldig.length === 0, schuldig.join(' | '));
 
   const bausteine = readdirSync(join(hier, '../../client/src/components/')).filter((n) => n.endsWith('.jsx') && !ausgenommen.has(n));
   const schuldigeBausteine = [];
@@ -168,6 +177,14 @@ console.log('\n══ Der ganze angemeldete Bereich (v0.534) ══');
 
   // Die Werte stehen an der Wurzel, sonst waere ein Dialog auf einer Seite
   // ohne Flaeche farblos.
+  // Jede geschuetzte Seite haengt unter der Regel, sonst gelten dort zwar die
+  // Werte, aber nicht die Gestalt.
+  const ohneKlasse = seiten.filter((name) => {
+    const text = readFileSync(join(hier, '../../client/src/pages/', name), 'utf8');
+    return !/className="flaeche/.test(text);
+  });
+  ok('jede geschuetzte Seite traegt die Klasse', ohneKlasse.length === 0, ohneKlasse.join(', '));
+
   ok('die Werte stehen an der Wurzel', /^:root \{/m.test(css));
   ok('die Gestalt bleibt an der Flaeche', /^\.flaeche \{/m.test(css));
 }

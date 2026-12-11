@@ -14,17 +14,19 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { ListChecks, Mail, Send, RefreshCw, Users, AlertCircle, CheckCircle, Eye, Megaphone, Languages, Wand2 } from 'lucide-react';
 
-const C = { navy: '#111820', accent: '#1D4E89', steel: '#174a6a', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', muted: '#64748B' };
-const INPUT = { padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.85rem', outline: 'none', background: '#fff' };
-const KNOPF = { display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.83rem', fontWeight: 700, cursor: 'pointer' };
-const KNOPF_HELL = { ...KNOPF, background: '#fff', color: C.navy, border: `1.5px solid ${C.border}` };
+// Die Farben dieser Seite zeigen seit v0.535 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Die Werte selbst stehen dort und nirgends sonst.
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', steel: 'var(--f-primaer)', bg: 'var(--f-grund)', card: 'var(--f-papier)', border: 'var(--f-linie)', muted: 'var(--f-leise)' };
+const INPUT = { padding: '0.5rem 0.7rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.85rem', outline: 'none', background: 'var(--f-papier)' };
+const KNOPF = { display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.83rem', fontWeight: 700, cursor: 'pointer' };
+const KNOPF_HELL = { ...KNOPF, background: 'var(--f-papier)', color: C.navy, border: `1.5px solid ${C.border}` };
 const KARTE = { background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: '1.2rem' };
 
 const STAPEL_FELDER = [['sektor', 'Sektor'], ['schwerpunkt', 'Schwerpunkt'], ['region', 'Region'], ['country', 'Land']];
 
 function Zahl({ label, wert, ton }) {
   return (
-    <div style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 10, padding: '0.7rem 0.9rem', minWidth: 104 }}>
+    <div style={{ background: 'var(--f-papier)', border: `1px solid ${C.border}`, borderRadius: 10, padding: '0.7rem 0.9rem', minWidth: 104 }}>
       <div style={{ fontSize: '1.35rem', fontWeight: 800, color: ton || C.navy, lineHeight: 1.1 }}>{wert}</div>
       <div style={{ fontSize: '0.72rem', color: C.muted, marginTop: 2 }}>{label}</div>
     </div>
@@ -55,8 +57,8 @@ function Bereich({ id, titel, Symbol, zusatz, ton, offen, umschalten, children }
         }}
       >
         <span style={{ color: C.muted, fontSize: '0.8rem', width: 12 }}>{auf ? '\u25be' : '\u25b8'}</span>
-        {Symbol ? <Symbol size={17} color={ton ? '#991b1b' : C.steel} /> : null}
-        <h2 style={{ fontSize: '1rem', color: ton ? '#991b1b' : C.navy, margin: 0 }}>{titel}</h2>
+        {Symbol ? <Symbol size={17} color={ton ? 'var(--f-rot)' : C.steel} /> : null}
+        <h2 style={{ fontSize: '1rem', color: ton ? 'var(--f-rot)' : C.navy, margin: 0 }}>{titel}</h2>
         {zusatz && !auf ? (
           <span style={{ fontSize: '0.78rem', color: C.muted, marginLeft: 'auto' }}>{zusatz}</span>
         ) : null}
@@ -305,7 +307,7 @@ export default function Datenpflege() {
         : null;
 
   return (
-    <div style={{ background: C.bg, minHeight: '100vh', padding: '1.8rem 1.2rem' }}>
+    <div className="flaeche" style={{ background: C.bg, minHeight: '100vh', padding: '1.8rem 1.2rem' }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '0.8rem', marginBottom: '1.2rem' }}>
           <div>
@@ -321,12 +323,12 @@ export default function Datenpflege() {
         </div>
 
         {fehler && (
-          <div style={{ display: 'flex', gap: '0.5rem', background: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: 9, padding: '0.7rem 0.9rem', fontSize: '0.85rem', marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', color: 'var(--f-rot)', borderRadius: 9, padding: '0.7rem 0.9rem', fontSize: '0.85rem', marginBottom: '1rem' }}>
             <AlertCircle size={16} /> {fehler}
           </div>
         )}
         {meldung && (
-          <div style={{ display: 'flex', gap: '0.5rem', background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534', borderRadius: 9, padding: '0.7rem 0.9rem', fontSize: '0.85rem', marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', color: 'var(--f-gut)', borderRadius: 9, padding: '0.7rem 0.9rem', fontSize: '0.85rem', marginBottom: '1rem' }}>
             <CheckCircle size={16} /> {meldung}
           </div>
         )}
@@ -338,20 +340,20 @@ export default function Datenpflege() {
 
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
             <Zahl label="Firmen insgesamt" wert={uebersicht?.gesamt ?? '.'} />
-            <Zahl label="mit Lücken" wert={uebersicht?.unvollstaendig ?? '.'} ton="#B45309" />
+            <Zahl label="mit Lücken" wert={uebersicht?.unvollstaendig ?? '.'} ton="var(--f-warn)" />
             <Zahl label="ausgewählt" wert={auswahl.length} ton={auswahl.length ? C.accent : C.muted} />
           </div>
 
           {/* Je Feld, damit man sieht, wo der Hebel liegt. */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '1rem' }}>
             <button type="button" onClick={() => { setFilter(''); setAuswahl([]); }} style={{
-              ...KNOPF_HELL, background: filter ? '#fff' : C.navy, color: filter ? C.navy : '#fff',
+              ...KNOPF_HELL, background: filter ? 'var(--f-papier)' : C.navy, color: filter ? C.navy : 'var(--f-papier)',
               padding: '0.35rem 0.7rem', fontSize: '0.78rem',
             }}>alle</button>
             {(uebersicht?.je_feld || []).map((f) => (
               <button key={f.feld} type="button" onClick={() => { setFilter(f.feld); setAuswahl([]); }} style={{
                 ...KNOPF_HELL, padding: '0.35rem 0.7rem', fontSize: '0.78rem',
-                background: filter === f.feld ? C.navy : '#fff', color: filter === f.feld ? '#fff' : C.navy,
+                background: filter === f.feld ? C.navy : 'var(--f-papier)', color: filter === f.feld ? 'var(--f-papier)' : C.navy,
               }}>{f.label} <span style={{ opacity: 0.6 }}>{f.anzahl}</span></button>
             ))}
           </div>
@@ -436,7 +438,7 @@ export default function Datenpflege() {
                       <input type="checkbox" checked={auswahl.includes(z.id)} onChange={() => umschalten(z.id)} />
                     </td>
                     <td style={{ padding: '0.5rem 0.4rem', fontWeight: 600, color: C.navy }}>{z.name}</td>
-                    <td style={{ padding: '0.5rem 0.4rem', color: z.sektor ? C.navy : '#B45309' }}>{z.sektor || 'offen'}</td>
+                    <td style={{ padding: '0.5rem 0.4rem', color: z.sektor ? C.navy : 'var(--f-warn)' }}>{z.sektor || 'offen'}</td>
                     <td style={{ padding: '0.5rem 0.4rem', color: C.muted }}>{z.company_type || '.'}</td>
                     <td style={{ padding: '0.5rem 0.4rem', color: C.muted }}>{(z.labels || []).join(', ')}</td>
                   </tr>
@@ -501,9 +503,9 @@ export default function Datenpflege() {
                   <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
                     <span style={{
                       fontSize: '0.72rem', fontWeight: 700, borderRadius: 20, padding: '0.2rem 0.6rem',
-                      background: k.status === 'laeuft' ? '#F0FDF4' : C.bg,
-                      color: k.status === 'laeuft' ? '#166534' : C.muted,
-                      border: `1px solid ${k.status === 'laeuft' ? '#BBF7D0' : C.border}`,
+                      background: k.status === 'laeuft' ? 'var(--f-gut-hell)' : C.bg,
+                      color: k.status === 'laeuft' ? 'var(--f-gut)' : C.muted,
+                      border: `1px solid ${k.status === 'laeuft' ? 'var(--f-linie-stark)' : C.border}`,
                     }}>{k.status}</span>
                     {k.status === 'laeuft' ? (
                       <>
@@ -529,9 +531,9 @@ export default function Datenpflege() {
                   <Zahl label="offen" wert={z.offen ?? 0} ton={C.muted} />
                   <Zahl label="versendet" wert={z.versendet ?? 0} ton={C.accent} />
                   <Zahl label="geöffnet" wert={z.geoeffnet ?? 0} ton={C.steel} />
-                  <Zahl label="ausgefüllt" wert={z.ausgefuellt ?? 0} ton="#166534" />
-                  <Zahl label="bestätigt" wert={z.bestaetigt ?? 0} ton="#166534" />
-                  <Zahl label="unzustellbar" wert={z.unzustellbar ?? 0} ton={z.unzustellbar ? '#991B1B' : C.muted} />
+                  <Zahl label="ausgefüllt" wert={z.ausgefuellt ?? 0} ton="var(--f-gut)" />
+                  <Zahl label="bestätigt" wert={z.bestaetigt ?? 0} ton="var(--f-gut)" />
+                  <Zahl label="unzustellbar" wert={z.unzustellbar ?? 0} ton={z.unzustellbar ? 'var(--f-rot)' : C.muted} />
                   <Zahl label="abgemeldet" wert={z.abgemeldet ?? 0} ton={C.muted} />
                 </div>
               </div>
@@ -552,11 +554,11 @@ export default function Datenpflege() {
           </p>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.8rem' }}>
             <button onClick={() => kriterienLauf(false)} disabled={kriterienLaeuft}
-              style={{ padding: '0.45rem 0.9rem', borderRadius: 8, border: `1px solid ${C.border}`, background: '#fff', color: C.navy, cursor: 'pointer', fontSize: '0.83rem', fontWeight: 600 }}>
+              style={{ padding: '0.45rem 0.9rem', borderRadius: 8, border: `1px solid ${C.border}`, background: 'var(--f-papier)', color: C.navy, cursor: 'pointer', fontSize: '0.83rem', fontWeight: 600 }}>
               Trockenlauf
             </button>
             <button onClick={() => kriterienLauf(true)} disabled={kriterienLaeuft || !kriterien || !kriterien.vorgesehen}
-              style={{ padding: '0.45rem 0.9rem', borderRadius: 8, border: 'none', background: kriterien && kriterien.vorgesehen ? C.accent : '#e2e8f0', color: kriterien && kriterien.vorgesehen ? '#fff' : C.muted, cursor: kriterien && kriterien.vorgesehen ? 'pointer' : 'not-allowed', fontSize: '0.83rem', fontWeight: 600 }}>
+              style={{ padding: '0.45rem 0.9rem', borderRadius: 8, border: 'none', background: kriterien && kriterien.vorgesehen ? C.accent : 'var(--f-linie)', color: kriterien && kriterien.vorgesehen ? 'var(--f-papier)' : C.muted, cursor: kriterien && kriterien.vorgesehen ? 'pointer' : 'not-allowed', fontSize: '0.83rem', fontWeight: 600 }}>
               Übernehmen
             </button>
           </div>
@@ -573,9 +575,9 @@ export default function Datenpflege() {
                   <div key={z.id} style={{ padding: '0.5rem 0.7rem', borderBottom: `1px solid ${C.border}`, fontSize: '0.79rem' }}>
                     <span style={{ fontWeight: 600, color: C.navy }}>{z.name}</span>
                     <span style={{ color: C.muted }}> · {z.text}</span>
-                    <div style={{ color: z.aenderung ? '#166534' : C.muted, marginTop: 2 }}>
+                    <div style={{ color: z.aenderung ? 'var(--f-gut)' : C.muted, marginTop: 2 }}>
                       {z.aenderung ? `${z.branchen.join(', ')}${z.regionen.length ? ' · ' + z.regionen.join(', ') : ''}` : z.grund}
-                      {z.unklar.length > 0 && <span style={{ color: '#92400e' }}> · nicht zugeordnet: {z.unklar.join(', ')}</span>}
+                      {z.unklar.length > 0 && <span style={{ color: 'var(--f-warn)' }}> · nicht zugeordnet: {z.unklar.join(', ')}</span>}
                     </div>
                   </div>
                 ))}
@@ -588,9 +590,9 @@ export default function Datenpflege() {
         {sprachenFehler && (
           <Bereich id="sprachen" titel="Übersetzungen der Mandate" Symbol={Languages}
             offen={offeneBereiche} umschalten={bereichUmschalten}
-            ton={{ borderColor: '#fca5a5', background: '#fef2f2' }}
+            ton={{ borderColor: 'var(--f-linie-stark)', background: 'var(--f-rot-hell)' }}
             zusatz="lässt sich nicht laden">
-            <p style={{ fontSize: '0.85rem', color: '#991b1b', margin: 0, lineHeight: 1.6 }}>{sprachenFehler}</p>
+            <p style={{ fontSize: '0.85rem', color: 'var(--f-rot)', margin: 0, lineHeight: 1.6 }}>{sprachenFehler}</p>
           </Bereich>
         )}
         {sprachen && (
@@ -626,8 +628,8 @@ export default function Datenpflege() {
                   style={{
                     padding: '0.35rem 0.75rem', borderRadius: 7, fontSize: '0.79rem', fontWeight: 600, cursor: 'pointer',
                     border: `1px solid ${sprachFilter === wert ? C.navy : C.border}`,
-                    background: sprachFilter === wert ? C.navy : '#fff',
-                    color: sprachFilter === wert ? '#fff' : C.navy,
+                    background: sprachFilter === wert ? C.navy : 'var(--f-papier)',
+                    color: sprachFilter === wert ? 'var(--f-papier)' : C.navy,
                   }}>{text}</button>
               ))}
               <span style={{ flex: 1 }} />
@@ -669,9 +671,9 @@ export default function Datenpflege() {
                   <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center', flexWrap: 'wrap' }}>
                     <span style={{
                       fontSize: '0.72rem', fontWeight: 700, borderRadius: 20, padding: '0.2rem 0.6rem',
-                      background: m.uebersetzung_status === 'freigegeben' ? '#F0FDF4' : (m.uebersetzung_status === 'entwurf' ? '#FFFBEB' : C.bg),
-                      color: m.uebersetzung_status === 'freigegeben' ? '#166534' : (m.uebersetzung_status === 'entwurf' ? '#92400E' : C.muted),
-                      border: `1px solid ${m.uebersetzung_status === 'freigegeben' ? '#BBF7D0' : (m.uebersetzung_status === 'entwurf' ? '#FDE68A' : C.border)}`,
+                      background: m.uebersetzung_status === 'freigegeben' ? 'var(--f-gut-hell)' : (m.uebersetzung_status === 'entwurf' ? 'var(--f-warn-hell)' : C.bg),
+                      color: m.uebersetzung_status === 'freigegeben' ? 'var(--f-gut)' : (m.uebersetzung_status === 'entwurf' ? 'var(--f-warn)' : C.muted),
+                      border: `1px solid ${m.uebersetzung_status === 'freigegeben' ? 'var(--f-linie-stark)' : (m.uebersetzung_status === 'entwurf' ? 'var(--f-linie-stark)' : C.border)}`,
                     }}>{m.uebersetzung_status}</span>
                     {sprachen.dienst_eingerichtet && !m.vollstaendig && (
                       <button type="button" style={KNOPF_HELL} onClick={() => vorbelegen(m)} disabled={busy}>
@@ -763,9 +765,9 @@ export default function Datenpflege() {
                   <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
                     <span style={{
                       fontSize: '0.72rem', fontWeight: 700, borderRadius: 20, padding: '0.2rem 0.6rem',
-                      background: r.status === 'laeuft' ? '#F0FDF4' : C.bg,
-                      color: r.status === 'laeuft' ? '#166534' : C.muted,
-                      border: `1px solid ${r.status === 'laeuft' ? '#BBF7D0' : C.border}`,
+                      background: r.status === 'laeuft' ? 'var(--f-gut-hell)' : C.bg,
+                      color: r.status === 'laeuft' ? 'var(--f-gut)' : C.muted,
+                      border: `1px solid ${r.status === 'laeuft' ? 'var(--f-linie-stark)' : C.border}`,
                     }}>{r.status}</span>
                     {r.status === 'laeuft' ? (
                       <>
@@ -788,7 +790,7 @@ export default function Datenpflege() {
                   <Zahl label="offen" wert={z.offen ?? 0} ton={C.muted} />
                   <Zahl label="versendet" wert={z.versendet ?? 0} ton={C.accent} />
                   <Zahl label="abgemeldet" wert={z.abgemeldet ?? 0} ton={C.muted} />
-                  <Zahl label="unzustellbar" wert={z.unzustellbar ?? 0} ton={z.unzustellbar ? '#991B1B' : C.muted} />
+                  <Zahl label="unzustellbar" wert={z.unzustellbar ?? 0} ton={z.unzustellbar ? 'var(--f-rot)' : C.muted} />
                 </div>
               </div>
             );

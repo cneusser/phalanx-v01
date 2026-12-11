@@ -5,7 +5,9 @@ import { ChevronLeft, Save, Eye, Download, Upload as UploadIcon, CheckCircle, Im
 import { useT } from '../i18n';
 import { sendePaket } from '../utils/hochladen';
 
-const C = { navy: '#111820', accent: '#1D4E89', steel: '#174a6a', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.535 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Die Werte selbst stehen dort und nirgends sonst.
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', steel: 'var(--f-primaer)', bg: 'var(--f-grund)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
 const INPUT = { width: '100%', padding: '0.5rem 0.65rem', border: `1px solid ${C.border}`, borderRadius: 7, fontSize: '0.85rem', outline: 'none', boxSizing: 'border-box' };
 const LABEL = { display: 'block', fontSize: '0.72rem', fontWeight: 600, color: C.muted, marginBottom: '0.25rem', textTransform: 'uppercase', letterSpacing: '0.03em' };
 const eur = (n) => (Math.round(Number(n) || 0)).toLocaleString('de-DE') + ' €';
@@ -151,8 +153,8 @@ export default function ExposeEditor() {
   if (loading) return <div style={{ padding: '4rem', textAlign: 'center', color: C.muted }}>Wird geladen…</div>;
 
   return (
-    <div style={{ background: C.bg, minHeight: '100vh' }}>
-      <div style={{ background: C.navy, color: '#fff', padding: '1.5rem' }}>
+    <div className="flaeche" style={{ background: C.bg, minHeight: '100vh' }}>
+      <div style={{ background: C.navy, color: 'var(--f-papier)', padding: '1.5rem' }}>
         <div style={{ maxWidth: 960, margin: '0 auto' }}>
           {/* Zurück zum Mandat, nicht in die Verwaltung: Wer hier arbeitet, kam vom
               Mandat und will dorthin zurück. Der Sprung in die Verwaltungsübersicht
@@ -168,8 +170,8 @@ export default function ExposeEditor() {
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
               <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.7)' }}>{saved}</span>
               <span style={{ background: status === 'published' ? 'rgba(34,197,94,0.25)' : 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.25)', padding: '0.2rem 0.6rem', borderRadius: 20, fontSize: '0.72rem', fontWeight: 700 }}>{status === 'published' ? 'VERÖFFENTLICHT' : 'ENTWURF'}</span>
-              <Link to={`/projekte/${pid}/expose`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.25)', borderRadius: 7, padding: '0.4rem 0.8rem', fontSize: '0.78rem', textDecoration: 'none', fontWeight: 600 }}><Eye size={14} /> Vorschau</Link>
-              <button onClick={downloadPdf} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#c9a96e', color: '#10202c', border: 'none', borderRadius: 7, padding: '0.4rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}><Download size={14} /> PDF</button>
+              <Link to={`/projekte/${pid}/expose`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'rgba(255,255,255,0.12)', color: 'var(--f-papier)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: 7, padding: '0.4rem 0.8rem', fontSize: '0.78rem', textDecoration: 'none', fontWeight: 600 }}><Eye size={14} /> Vorschau</Link>
+              <button onClick={downloadPdf} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'var(--pxl-gold)', color: 'var(--f-tinte)', border: 'none', borderRadius: 7, padding: '0.4rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}><Download size={14} /> PDF</button>
               {/* Fertiges Exposé-PDF hochladen (landet im Safe, ersetzt die Generierung) */}
               {pdfItemId ? (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(34,197,94,0.22)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: 7, padding: '0.35rem 0.7rem', fontSize: '0.74rem', fontWeight: 700 }}>
@@ -177,7 +179,7 @@ export default function ExposeEditor() {
                   <button onClick={removeExposePdf} disabled={pdfBusy} title="Hochgeladenes PDF entfernen" style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.85)', cursor: 'pointer', fontSize: '0.72rem', textDecoration: 'underline', padding: 0 }}>entfernen</button>
                 </span>
               ) : (
-                <label title="Fertiges Exposé als PDF hochladen (wird im Safe abgelegt)" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: 7, padding: '0.4rem 0.8rem', fontSize: '0.78rem', fontWeight: 600, cursor: pdfBusy ? 'default' : 'pointer', color: '#fff' }}>
+                <label title="Fertiges Exposé als PDF hochladen (wird im Safe abgelegt)" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: 7, padding: '0.4rem 0.8rem', fontSize: '0.78rem', fontWeight: 600, cursor: pdfBusy ? 'default' : 'pointer', color: 'var(--f-papier)' }}>
                   <UploadIcon size={14} /> {pdfBusy ? `Wird hochgeladen… ${pdfStand == null ? '' : pdfStand + ' %'}` : 'Exposé-PDF hochladen'}
                   <input type="file" accept="application/pdf,.pdf" disabled={pdfBusy} style={{ display: 'none' }}
                     onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; uploadExposePdf(f); }} />
@@ -189,9 +191,9 @@ export default function ExposeEditor() {
       </div>
 
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '1.5rem' }}>
-        {msg && <div style={{ background: msg.includes('Fehler') ? '#fee2e2' : '#d1fae5', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: msg.includes('Fehler') ? '#991b1b' : '#065f46' }}>{msg}</div>}
+        {msg && <div style={{ background: msg.includes('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: msg.includes('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{msg}</div>}
 
-        {corridor && <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 8, padding: '0.7rem 1rem', marginBottom: '1rem', fontSize: '0.82rem', color: C.accent }}>Aus der geprüften Bewertung übernommen: Werte-Korridor {eur(corridor.conservative)} – {eur(corridor.optimistic)} (Basis {eur(corridor.base)}), erscheint im Exposé als „Indikative Kaufpreisvorstellung".</div>}
+        {corridor && <div style={{ background: 'var(--f-weich)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.7rem 1rem', marginBottom: '1rem', fontSize: '0.82rem', color: C.accent }}>Aus der geprüften Bewertung übernommen: Werte-Korridor {eur(corridor.conservative)} – {eur(corridor.optimistic)} (Basis {eur(corridor.base)}), erscheint im Exposé als „Indikative Kaufpreisvorstellung".</div>}
 
         {/* Keyfacts */}
         <Card title="Eckdaten (DUB-Raster)">
@@ -228,7 +230,7 @@ export default function ExposeEditor() {
                   <div key={img.id} style={{ textAlign: 'center' }}>
                     <div onClick={() => toggleGallery(img.id)} style={{ cursor: 'pointer', position: 'relative' }}>
                       <SafeThumb pid={pid} safeId={img.id} selected={gallery.includes(img.id) || heroId === img.id} />
-                      <button onClick={e => { e.stopPropagation(); setHero(img.id); }} title="Als Titelbild" style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: '50%', border: 'none', background: heroId === img.id ? '#f59e0b' : 'rgba(0,0,0,0.4)', color: '#fff', fontSize: 11, cursor: 'pointer', lineHeight: 1 }}>★</button>
+                      <button onClick={e => { e.stopPropagation(); setHero(img.id); }} title="Als Titelbild" style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: '50%', border: 'none', background: heroId === img.id ? 'var(--f-warn)' : 'rgba(0,0,0,0.4)', color: 'var(--f-papier)', fontSize: 11, cursor: 'pointer', lineHeight: 1 }}>★</button>
                     </div>
                     <div style={{ fontSize: '0.62rem', color: C.muted, maxWidth: 64, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{img.name}</div>
                   </div>
@@ -249,16 +251,16 @@ export default function ExposeEditor() {
           ))}
           <div style={{ display: 'flex', gap: '0.6rem', marginTop: '1rem', flexWrap: 'wrap' }}>
             {status !== 'published'
-              ? <button onClick={publish} disabled={!allChecked} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0.6rem 1.3rem', background: allChecked ? '#166534' : C.border, color: allChecked ? '#fff' : C.muted, border: 'none', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', cursor: allChecked ? 'pointer' : 'default' }}><Globe size={15} /> Veröffentlichen</button>
-              : <button onClick={unpublish} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0.6rem 1.3rem', background: '#fff', color: '#92400e', border: '1px solid #fcd34d', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}>Zurückziehen (Entwurf)</button>}
-            {status === 'published' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#166534', fontSize: '0.82rem', fontWeight: 600 }}><CheckCircle size={15} /> Veröffentlicht</span>}
+              ? <button onClick={publish} disabled={!allChecked} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0.6rem 1.3rem', background: allChecked ? 'var(--f-gut)' : C.border, color: allChecked ? 'var(--f-papier)' : C.muted, border: 'none', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', cursor: allChecked ? 'pointer' : 'default' }}><Globe size={15} /> Veröffentlichen</button>
+              : <button onClick={unpublish} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0.6rem 1.3rem', background: 'var(--f-papier)', color: 'var(--f-warn)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}>Zurückziehen (Entwurf)</button>}
+            {status === 'published' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--f-gut)', fontSize: '0.82rem', fontWeight: 600 }}><CheckCircle size={15} /> Veröffentlicht</span>}
           </div>
         </Card>
 
         {/* Kurzprofil → öffentliche Teaser-Karte */}
         <Card title="Öffentliche Teaser-Karte">
           <div style={{ fontSize: '0.82rem', color: C.muted, marginBottom: '0.75rem' }}>Aus den (anonymisierten) Eckdaten und der Unternehmens-/Stärken-Sektion die öffentliche Marktplatz-Karte befüllen: Branche, Region, Umsatzband, Kurzbeschreibung und Investment-Highlights.</div>
-          <button onClick={deriveTeaser} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0.55rem 1.1rem', background: '#fff', color: C.navy, border: `1px solid ${C.navy}`, borderRadius: 8, fontWeight: 600, fontSize: '0.83rem', cursor: 'pointer' }}><UploadIcon size={14} /> Öffentlichen Teaser aktualisieren</button>
+          <button onClick={deriveTeaser} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0.55rem 1.1rem', background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.navy}`, borderRadius: 8, fontWeight: 600, fontSize: '0.83rem', cursor: 'pointer' }}><UploadIcon size={14} /> Öffentlichen Teaser aktualisieren</button>
         </Card>
       </div>
     </div>

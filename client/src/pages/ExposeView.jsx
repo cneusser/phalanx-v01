@@ -4,7 +4,9 @@ import { api, getToken } from '../api/client';
 import { ChevronLeft, Download, Lock } from 'lucide-react';
 import { useT } from '../i18n';
 
-const C = { navy: '#111820', accent: '#1D4E89', steel: '#174a6a', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.535 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Die Werte selbst stehen dort und nirgends sonst.
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', steel: 'var(--f-primaer)', bg: 'var(--f-grund)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
 const eur = (n) => (Math.round(Number(n) || 0)).toLocaleString('de-DE') + ' €';
 const authHeaders = () => ({ Authorization: `Bearer ${getToken()}` });
 // Kennfeld: Feldname, Schlüssel, deutsche Beschriftung.
@@ -63,7 +65,7 @@ export default function ExposeView() {
       <Link to={`/projekte/${pid}`} style={{ color: C.accent, fontWeight: 600, textDecoration: 'none' }}>Zum Mandat & NDA anfordern →</Link>
     </div>
   );
-  if (state === 'error') return <div style={{ padding: '4rem', textAlign: 'center', color: '#991b1b' }}>Fehler: {err}</div>;
+  if (state === 'error') return <div style={{ padding: '4rem', textAlign: 'center', color: 'var(--f-rot)' }}>Fehler: {err}</div>;
 
   const { expose, project, corridor, can_manage } = data;
   const facts = KF.filter(([k]) => expose.keyfacts && String(expose.keyfacts[k] || '').trim() !== '');
@@ -71,14 +73,14 @@ export default function ExposeView() {
   const gallery = expose.gallery || [];
 
   return (
-    <div style={{ background: C.bg, minHeight: '100vh' }}>
-      <div style={{ background: C.navy, color: '#fff', padding: '2rem 1.5rem' }}>
+    <div className="flaeche" style={{ background: C.bg, minHeight: '100vh' }}>
+      <div style={{ background: C.navy, color: 'var(--f-papier)', padding: '2rem 1.5rem' }}>
         <div style={{ maxWidth: 860, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
             <Link to={`/projekte/${pid}`} style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.8rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}><ChevronLeft size={14} /> Zum Mandat</Link>
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               {can_manage && expose.status !== 'published' && <span style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.25)', padding: '0.2rem 0.6rem', borderRadius: 20, fontSize: '0.7rem', fontWeight: 700 }}>VORSCHAU (ENTWURF)</span>}
-              <button onClick={downloadPdf} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: '#c9a96e', color: '#10202c', border: 'none', borderRadius: 7, padding: '0.45rem 0.9rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}><Download size={14} /> PDF</button>
+              <button onClick={downloadPdf} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'var(--pxl-gold)', color: 'var(--f-tinte)', border: 'none', borderRadius: 7, padding: '0.45rem 0.9rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}><Download size={14} /> PDF</button>
             </div>
           </div>
           <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(255,255,255,0.6)', fontWeight: 600, marginTop: '1rem' }}>Vertrauliches Unternehmens-Exposé</div>
@@ -87,7 +89,7 @@ export default function ExposeView() {
       </div>
 
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '1.75rem 1.5rem 4rem' }}>
-        {pdfMsg && <div style={{ background: pdfMsg.includes('Fehler') ? '#fee2e2' : '#eff6ff', border: `1px solid ${pdfMsg.includes('Fehler') ? '#fca5a5' : '#bfdbfe'}`, borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: pdfMsg.includes('Fehler') ? '#991b1b' : C.accent }}>{pdfMsg}</div>}
+        {pdfMsg && <div style={{ background: pdfMsg.includes('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-weich)', border: `1px solid ${pdfMsg.includes('Fehler') ? 'var(--f-linie-stark)' : 'var(--f-linie-stark)'}`, borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: pdfMsg.includes('Fehler') ? 'var(--f-rot)' : C.accent }}>{pdfMsg}</div>}
 
         {facts.length === 0 && activeSections.length === 0 && gallery.length === 0 && !(corridor && corridor.base) ? (
           <div style={{ background: C.card, border: `1px dashed ${C.border}`, borderRadius: 12, padding: '2.5rem 1.5rem', textAlign: 'center' }}>
@@ -116,7 +118,7 @@ export default function ExposeView() {
         )}
 
         {corridor && corridor.base && (
-          <div style={{ background: C.navy, color: '#fff', borderRadius: 12, padding: '1.25rem', marginBottom: '1.5rem' }}>
+          <div style={{ background: C.navy, color: 'var(--f-papier)', borderRadius: 12, padding: '1.25rem', marginBottom: '1.5rem' }}>
             <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)', marginBottom: 4 }}>Indikative Kaufpreisvorstellung (Enterprise Value)</div>
             <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{eur(corridor.conservative)} – {eur(corridor.optimistic)}</div>
             <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.6)', marginTop: 4 }}>Basis {eur(corridor.base)} · indikativ, kein IDW-S1-Gutachten</div>

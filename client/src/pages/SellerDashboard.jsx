@@ -11,15 +11,17 @@ import ListingWizard from '../components/ListingWizard';
 import { NACE_INDUSTRIES, BUNDESLAENDER, DEAL_TYPES_MA, DEAL_TYPES_FUNDRAISING } from '../constants/projectOptions';
 import { useT } from '../i18n';
 
+// Die Farben dieser Seite zeigen seit v0.535 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Die Werte selbst stehen dort und nirgends sonst.
 const C = {
-  navy:    '#174a6a',
-  steel:   '#174a6a',
-  lightBg: '#f7f5f0',
-  xLight:  '#f4f6f7',
-  gray:    '#64748B',
-  border:  '#C8E4F4',
-  bg:      '#F8FAFC',
-  card:    '#FFFFFF',
+  navy:    'var(--f-primaer)',
+  steel:   'var(--f-primaer)',
+  lightBg: 'var(--pxl-papier)',
+  xLight:  'var(--f-grund)',
+  gray:    'var(--f-leise)',
+  border:  'var(--f-linie-stark)',
+  bg:      'var(--f-weich)',
+  card:    'var(--f-papier)',
 };
 
 const INPUT = {
@@ -150,21 +152,21 @@ export default function SellerDashboard() {
   }
 
   const STATUS_META = {
-    draft: { label: 'Entwurf', bg: '#f1f5f9', color: '#64748b' },
-    in_review: { label: t('vk.in_pruefung', 'In Prüfung'), bg: '#fef3c7', color: '#92400e' },
-    active: { label: 'Aktiv', bg: '#d1fae5', color: '#065f46' },
-    paused: { label: 'Pausiert', bg: '#e0f2fe', color: '#0369a1' },
-    closed: { label: 'Geschlossen', bg: '#f1f5f9', color: '#64748b' },
+    draft: { label: 'Entwurf', bg: 'var(--f-weich)', color: 'var(--f-leise)' },
+    in_review: { label: t('vk.in_pruefung', 'In Prüfung'), bg: 'var(--f-warn-hell)', color: 'var(--f-warn)' },
+    active: { label: 'Aktiv', bg: 'var(--f-gut-hell)', color: 'var(--f-gut)' },
+    paused: { label: 'Pausiert', bg: 'var(--f-weich)', color: 'var(--f-primaer)' },
+    closed: { label: 'Geschlossen', bg: 'var(--f-weich)', color: 'var(--f-leise)' },
   };
   const statusLabel = (s) => (STATUS_META[s] || STATUS_META.closed).label;
   const statusStyle = (s) => {
     const m = STATUS_META[s] || STATUS_META.closed;
     return { background: m.bg, color: m.color, padding: '0.2rem 0.6rem', borderRadius: 6, fontSize: '0.72rem', fontWeight: 700 };
   };
-  const smallBtn = { fontSize: '0.75rem', fontWeight: 700, borderRadius: 6, padding: '0.35rem 0.7rem', cursor: 'pointer', border: `1px solid ${C.border}`, background: '#fff', color: C.navy };
+  const smallBtn = { fontSize: '0.75rem', fontWeight: 700, borderRadius: 6, padding: '0.35rem 0.7rem', cursor: 'pointer', border: `1px solid ${C.border}`, background: 'var(--f-papier)', color: C.navy };
 
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: '2.5rem 1.5rem' }}>
+    <div className="flaeche eingebettet" style={{ maxWidth: 900, margin: '0 auto', padding: '2.5rem 1.5rem' }}>
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
@@ -186,13 +188,13 @@ export default function SellerDashboard() {
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button
             onClick={() => navigate('/projekte')}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#fff', color: C.navy, border: `1px solid ${C.navy}`, padding: '0.7rem 1.1rem', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: '0.875rem' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.navy}`, padding: '0.7rem 1.1rem', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: '0.875rem' }}
           >
             <Building2 size={16} /> Marktplatz & Kaufmandate
           </button>
           <button
             onClick={() => setWizardEditId(null)}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: C.navy, color: '#fff', border: 'none', padding: '0.7rem 1.25rem', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: '0.875rem' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: C.navy, color: 'var(--f-papier)', border: 'none', padding: '0.7rem 1.25rem', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: '0.875rem' }}
           >
             <Plus size={16} /> Inserat erstellen
           </button>
@@ -200,7 +202,7 @@ export default function SellerDashboard() {
       </div>
 
       {msg && (
-        <div style={{ background: '#d1fae5', border: '1px solid #6ee7b7', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.25rem', fontSize: '0.875rem', color: '#065f46' }}>
+        <div style={{ background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.25rem', fontSize: '0.875rem', color: 'var(--f-gut)' }}>
           {msg}
         </div>
       )}
@@ -212,23 +214,23 @@ export default function SellerDashboard() {
 
       {/* Freigabe recherchierter Kandidaten durch den Verkäufer */}
       {overview && (overview.pending || []).length > 0 && (
-        <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 12, padding: '1.1rem 1.25rem', marginBottom: '1.5rem' }}>
+        <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 12, padding: '1.1rem 1.25rem', marginBottom: '1.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '0.3rem' }}>
-            <CheckCircle size={16} color="#92400e" />
-            <h3 style={{ fontWeight: 800, color: '#92400e', fontSize: '0.95rem' }}>Kandidaten zur Freigabe ({overview.pending.length})</h3>
+            <CheckCircle size={16} color="var(--f-warn)" />
+            <h3 style={{ fontWeight: 800, color: 'var(--f-warn)', fontSize: '0.95rem' }}>Kandidaten zur Freigabe ({overview.pending.length})</h3>
           </div>
-          <p style={{ fontSize: '0.78rem', color: '#7c5e10', lineHeight: 1.5, marginBottom: '0.7rem' }}>
+          <p style={{ fontSize: '0.78rem', color: 'var(--f-warn)', lineHeight: 1.5, marginBottom: '0.7rem' }}>
             Diese Interessenten haben wir für Sie recherchiert. Erst nach Ihrer Freigabe sprechen wir sie an.
           </p>
           {overview.pending.map(p => (
-            <div key={p.party_id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0.5rem 0', borderTop: '1px solid #FDE68A', flexWrap: 'wrap' }}>
+            <div key={p.party_id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0.5rem 0', borderTop: '1px solid var(--f-linie-stark)', flexWrap: 'wrap' }}>
               <div style={{ flex: 1, minWidth: 200 }}>
                 <div style={{ fontWeight: 700, color: C.navy, fontSize: '0.87rem' }}>{p.name}</div>
                 <div style={{ fontSize: '0.74rem', color: C.gray }}>{[p.company, p.codename].filter(Boolean).join(' · ')}</div>
               </div>
               <div style={{ display: 'flex', gap: '0.4rem' }}>
-                <button onClick={() => decideCandidate(p, true)} style={{ background: '#d1fae5', color: '#065f46', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>Freigeben</button>
-                <button onClick={() => decideCandidate(p, false)} style={{ background: '#fee2e2', color: '#991b1b', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>Ablehnen</button>
+                <button onClick={() => decideCandidate(p, true)} style={{ background: 'var(--f-gut-hell)', color: 'var(--f-gut)', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>Freigeben</button>
+                <button onClick={() => decideCandidate(p, false)} style={{ background: 'var(--f-rot-hell)', color: 'var(--f-rot)', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>Ablehnen</button>
               </div>
             </div>
           ))}
@@ -241,10 +243,10 @@ export default function SellerDashboard() {
           {/* KPI-Kacheln */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem', marginBottom: '1.5rem' }}>
             {[
-              ['Aktiv', overview.byStatus?.active || 0, '#065f46', '#d1fae5'],
-              [t('vk.in_pruefung', 'In Prüfung'), overview.byStatus?.in_review || 0, '#92400e', '#fef3c7'],
-              ['Entwurf', overview.byStatus?.draft || 0, '#64748b', '#f1f5f9'],
-              ['Pausiert', overview.byStatus?.paused || 0, '#0369a1', '#e0f2fe'],
+              ['Aktiv', overview.byStatus?.active || 0, 'var(--f-gut)', 'var(--f-gut-hell)'],
+              [t('vk.in_pruefung', 'In Prüfung'), overview.byStatus?.in_review || 0, 'var(--f-warn)', 'var(--f-warn-hell)'],
+              ['Entwurf', overview.byStatus?.draft || 0, 'var(--f-leise)', 'var(--f-weich)'],
+              ['Pausiert', overview.byStatus?.paused || 0, 'var(--f-primaer)', 'var(--f-weich)'],
               ['Interessenten', overview.totalInterested || 0, C.navy, C.lightBg],
             ].map(([label, val, color, bg]) => (
               <div key={label} style={{ background: bg, border: `1px solid ${C.border}`, borderRadius: 10, padding: '0.9rem 1rem' }}>
@@ -273,8 +275,8 @@ export default function SellerDashboard() {
                     </button>
                   </div>
                   {m.parties.slice(0, 8).map((p, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0.28rem 0', borderTop: '1px solid #F1F5F9', fontSize: '0.83rem', color: '#334155' }}>
-                      <span style={{ width: 7, height: 7, borderRadius: '50%', background: p.active ? '#10b981' : '#cbd5e1', flexShrink: 0 }} />
+                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0.28rem 0', borderTop: '1px solid var(--f-weich)', fontSize: '0.83rem', color: 'var(--f-leise)' }}>
+                      <span style={{ width: 7, height: 7, borderRadius: '50%', background: p.active ? 'var(--f-gut)' : 'var(--f-linie-stark)', flexShrink: 0 }} />
                       <span style={{ fontWeight: 600 }}>{p.name}</span>
                       {p.company && <span style={{ color: C.gray }}>· {p.company}</span>}
                       <span style={{ marginLeft: 'auto', fontSize: '0.7rem', color: C.gray, background: C.lightBg, borderRadius: 10, padding: '0 0.5rem', fontWeight: 700 }}>{stageLabelOf(p.funnel_stage)}</span>
@@ -297,7 +299,7 @@ export default function SellerDashboard() {
                 <div style={{ color: C.gray, fontSize: '0.85rem' }}>{t('vk.keine_bewegung', 'Keine Bewegungen in den letzten 14 Tagen.')}</div>
               )}
               {(overview.recent || []).map((r, i) => (
-                <div key={i} style={{ padding: '0.4rem 0', borderTop: i ? '1px solid #F1F5F9' : 'none', fontSize: '0.8rem', color: '#334155' }}>
+                <div key={i} style={{ padding: '0.4rem 0', borderTop: i ? '1px solid var(--f-weich)' : 'none', fontSize: '0.8rem', color: 'var(--f-leise)' }}>
                   <span style={{ fontWeight: 700 }}>{r.name}</span> → {stageLabelOf(r.stage)}
                   <div style={{ fontSize: '0.7rem', color: C.gray }}>{r.codename} · {new Date(r.at).toLocaleDateString('de-DE')}</div>
                 </div>
@@ -317,7 +319,7 @@ export default function SellerDashboard() {
           <p style={{ color: C.gray, fontSize: '0.875rem', marginBottom: '1.5rem' }}>{t('vk.kein_unternehmen_text', 'Klicken Sie auf „Unternehmen einreichen", um anzufangen.')}</p>
           <button
             onClick={() => setWizardEditId(null)}
-            style={{ background: C.navy, color: '#fff', border: 'none', padding: '0.75rem 1.5rem', borderRadius: 8, cursor: 'pointer', fontWeight: 700 }}
+            style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', padding: '0.75rem 1.5rem', borderRadius: 8, cursor: 'pointer', fontWeight: 700 }}
           >
             Inserat erstellen
           </button>
@@ -332,14 +334,14 @@ export default function SellerDashboard() {
                   <span style={statusStyle(p.status)}>{statusLabel(p.status)}</span>
                   {p.visibility === 'invite_only' && (
                     <span title={t('vk.vertraulich', 'Vertraulich: nur für eingeladene Personen sichtbar')}
-                      style={{ background: '#fef3c7', color: '#92400e', padding: '0.2rem 0.6rem', borderRadius: 6, fontSize: '0.72rem', fontWeight: 700 }}>
+                      style={{ background: 'var(--f-warn-hell)', color: 'var(--f-warn)', padding: '0.2rem 0.6rem', borderRadius: 6, fontSize: '0.72rem', fontWeight: 700 }}>
                       Vertraulich
                     </span>
                   )}
                 </div>
                 <div style={{ fontSize: '0.8rem', color: C.gray }}>{p.industry} · {p.region}</div>
                 {p.short_description && (
-                  <div style={{ fontSize: '0.8rem', color: '#888', marginTop: '0.35rem', maxWidth: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--f-leise)', marginTop: '0.35rem', maxWidth: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {p.short_description}
                   </div>
                 )}
@@ -350,7 +352,7 @@ export default function SellerDashboard() {
                     aktive, und das stand an keiner Stelle. Die Karte trug nur
                     das Woertchen „Entwurf" und einen Knopf „Bearbeiten". */}
                 {p.status === 'draft' && (
-                  <div style={{ fontSize: '0.78rem', color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 6, padding: '0.45rem 0.7rem', marginTop: '0.5rem', maxWidth: 560, lineHeight: 1.55 }}>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--f-warn)', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.45rem 0.7rem', marginTop: '0.5rem', maxWidth: 560, lineHeight: 1.55 }}>
                     {t('vk.entwurf_hinweis', 'Noch nicht auf dem Marktplatz. Entwürfe sind nur für Sie sichtbar.')}
                     {' '}
                     {isAdmin
@@ -359,14 +361,14 @@ export default function SellerDashboard() {
                   </div>
                 )}
                 {p.status === 'draft' && p.review_note && (
-                  <div style={{ fontSize: '0.78rem', color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 6, padding: '0.4rem 0.6rem', marginTop: '0.5rem', maxWidth: 500 }}>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--f-rot)', background: 'var(--f-rot-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 6, padding: '0.4rem 0.6rem', marginTop: '0.5rem', maxWidth: 500 }}>
                     Zurückgewiesen: {p.review_note}
                   </div>
                 )}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                 {p.status === 'in_review' && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.78rem', color: '#92400e', background: '#fef3c7', padding: '0.4rem 0.75rem', borderRadius: 6 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.78rem', color: 'var(--f-warn)', background: 'var(--f-warn-hell)', padding: '0.4rem 0.75rem', borderRadius: 6 }}>
                     <Clock size={13} /> Wartet auf Freigabe
                   </div>
                 )}
@@ -380,11 +382,11 @@ export default function SellerDashboard() {
                     Langem, die Oberflaeche hat es nie angeboten (v0.494). */}
                 {p.status === 'draft' && (
                   isAdmin ? (
-                    <button onClick={() => veroeffentlichen(p)} style={{ ...smallBtn, background: '#065f46', color: '#fff', borderColor: '#065f46' }}>
+                    <button onClick={() => veroeffentlichen(p)} style={{ ...smallBtn, background: 'var(--f-gut)', color: 'var(--f-papier)', borderColor: 'var(--f-gut)' }}>
                       {t('vk.veroeffentlichen', 'Veröffentlichen')}
                     </button>
                   ) : (
-                    <button onClick={() => einreichen(p)} style={{ ...smallBtn, background: C.navy, color: '#fff', borderColor: C.navy }}>
+                    <button onClick={() => einreichen(p)} style={{ ...smallBtn, background: C.navy, color: 'var(--f-papier)', borderColor: C.navy }}>
                       {t('vk.einreichen', 'Zur Prüfung einreichen')}
                     </button>
                   )
@@ -393,15 +395,15 @@ export default function SellerDashboard() {
                   <button onClick={() => lifecycle(p.id, 'paused')} style={smallBtn}>Pausieren</button>
                 )}
                 {p.status === 'paused' && (
-                  <button onClick={() => lifecycle(p.id, 'active')} style={{ ...smallBtn, borderColor: '#065f46', color: '#065f46' }}>Reaktivieren</button>
+                  <button onClick={() => lifecycle(p.id, 'active')} style={{ ...smallBtn, borderColor: 'var(--f-gut)', color: 'var(--f-gut)' }}>Reaktivieren</button>
                 )}
                 {['active', 'paused'].includes(p.status) && (
-                  <button onClick={() => lifecycle(p.id, 'closed', t('vk.schliessen_frage', 'Inserat wirklich schließen? Es ist danach nicht mehr sichtbar.'))} style={{ ...smallBtn, borderColor: '#fecaca', color: '#b91c1c' }}>{t('vk.schliessen', 'Schließen')}</button>
+                  <button onClick={() => lifecycle(p.id, 'closed', t('vk.schliessen_frage', 'Inserat wirklich schließen? Es ist danach nicht mehr sichtbar.'))} style={{ ...smallBtn, borderColor: 'var(--f-linie-stark)', color: 'var(--f-rot)' }}>{t('vk.schliessen', 'Schließen')}</button>
                 )}
                 {p.status === 'closed' && (
-                  <button onClick={() => lifecycle(p.id, 'active')} style={{ ...smallBtn, borderColor: '#065f46', color: '#065f46' }}>Reaktivieren</button>
+                  <button onClick={() => lifecycle(p.id, 'active')} style={{ ...smallBtn, borderColor: 'var(--f-gut)', color: 'var(--f-gut)' }}>Reaktivieren</button>
                 )}
-                <div style={{ fontSize: '0.72rem', color: '#aaa', width: '100%', textAlign: 'right' }}>
+                <div style={{ fontSize: '0.72rem', color: 'var(--f-leiser)', width: '100%', textAlign: 'right' }}>
                   {new Date(p.created_at).toLocaleDateString('de-DE')}
                 </div>
               </div>
@@ -420,13 +422,13 @@ export default function SellerDashboard() {
         const total = d.parties.length;
         return (
           <div onClick={() => setPreview(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-            <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, width: 'min(640px, 96vw)', maxHeight: '88vh', overflow: 'auto' }}>
+            <div onClick={e => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, width: 'min(640px, 96vw)', maxHeight: '88vh', overflow: 'auto' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.1rem 1.4rem', borderBottom: `1px solid ${C.border}` }}>
                 <div>
                   <h2 style={{ fontWeight: 800, color: C.navy, fontSize: '1.05rem' }}>Prozessstand · {d.project.codename}</h2>
                   <div style={{ fontSize: '0.75rem', color: C.gray }}>{total} Interessent(en) im Prozess</div>
                 </div>
-                <button onClick={() => setPreview(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999' }}><X size={20} /></button>
+                <button onClick={() => setPreview(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--f-leiser)' }}><X size={20} /></button>
               </div>
               <div style={{ padding: '1.1rem 1.4rem' }}>
                 <p style={{ fontSize: '0.78rem', color: C.gray, marginBottom: '1rem', lineHeight: 1.5 }}>
@@ -440,8 +442,8 @@ export default function SellerDashboard() {
                       <span style={{ background: C.lightBg, color: C.navy, borderRadius: 10, padding: '0 0.5rem', fontSize: '0.72rem', fontWeight: 700 }}>{d.counts[s.key]}</span>
                     </div>
                     {d.parties.filter(p => p.funnel_stage === s.key).map((p, i) => (
-                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0.28rem 0', borderTop: '1px solid #F1F5F9', fontSize: '0.85rem', color: '#334155' }}>
-                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: p.active ? '#10b981' : '#cbd5e1', flexShrink: 0 }} />
+                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0.28rem 0', borderTop: '1px solid var(--f-weich)', fontSize: '0.85rem', color: 'var(--f-leise)' }}>
+                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: p.active ? 'var(--f-gut)' : 'var(--f-linie-stark)', flexShrink: 0 }} />
                         <span style={{ fontWeight: 600 }}>{p.name}</span>
                         {p.company && <span style={{ color: C.gray }}>· {p.company}</span>}
                       </div>

@@ -7,8 +7,10 @@ import { NACE_INDUSTRIES } from '../constants/projectOptions';
 import { REGIONEN as TAX_REGIONEN, auswahl } from '../constants/taxonomie';
 import { useT, useI18n } from '../i18n';
 
-const C = { navy: '#174a6a', accent: '#174a6a', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
-const INPUT = { width: '100%', padding: '0.6rem 0.8rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box', background: '#fff' };
+// Die Farben dieser Seite zeigen seit v0.535 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Die Werte selbst stehen dort und nirgends sonst.
+const C = { navy: 'var(--f-primaer)', accent: 'var(--f-primaer)', bg: 'var(--f-grund)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
+const INPUT = { width: '100%', padding: '0.6rem 0.8rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box', background: 'var(--f-papier)' };
 const LABEL = { display: 'block', fontSize: '0.82rem', fontWeight: 600, color: C.navy, marginBottom: '0.35rem' };
 
 const SPECIALS = ['Seed / Start-up', 'Spin-off', 'Growth / Internationalisierung', 'Buy-out / Buy-in', 'Turnaround', 'IPO'];
@@ -41,7 +43,7 @@ function GroupedCheck({ groups, value, onChange }) {
   const list = value || [];
   const toggle = (o) => onChange(list.includes(o) ? list.filter(x => x !== o) : [...list, o]);
   return (
-    <div style={{ maxHeight: 260, overflowY: 'auto', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.6rem 0.8rem', background: '#fff' }}>
+    <div style={{ maxHeight: 260, overflowY: 'auto', border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.6rem 0.8rem', background: 'var(--f-papier)' }}>
       {groups.map(g => (
         <div key={g.group} style={{ marginBottom: '0.6rem' }}>
           <div style={{ fontSize: '0.72rem', fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.03em', margin: '0.2rem 0 0.3rem' }}>{g.group}</div>
@@ -106,7 +108,7 @@ export default function SuccessionProfile() {
   if (loading) return <div style={{ padding: '3rem', textAlign: 'center', color: C.muted }}>{t('nf.laedt', 'Profil wird geladen...')}</div>;
 
   return (
-    <div style={{ background: C.bg, minHeight: '100vh', padding: '2.5rem 1.5rem' }}>
+    <div className="flaeche" style={{ background: C.bg, minHeight: '100vh', padding: '2.5rem 1.5rem' }}>
       <div style={{ maxWidth: 820, margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.4rem' }}>
           <UserCog size={22} color={C.navy} />
@@ -114,21 +116,21 @@ export default function SuccessionProfile() {
         </div>
 
         {msg && (
-          <div style={{ background: msg.startsWith('Fehler') ? '#fee2e2' : '#d1fae5', color: msg.startsWith('Fehler') ? '#991b1b' : '#065f46', borderRadius: 8, padding: '0.7rem 1rem', fontSize: '0.85rem', marginBottom: '1rem' }}>
+          <div style={{ background: msg.startsWith('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', color: msg.startsWith('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)', borderRadius: 8, padding: '0.7rem 1rem', fontSize: '0.85rem', marginBottom: '1rem' }}>
             <CheckCircle size={15} style={{ verticalAlign: -2 }} /> {msg}
           </div>
         )}
 
         {/* Passende Nachfolge-Mandate: prominent, ganz oben */}
         {matches.length > 0 && (
-          <div style={{ background: `linear-gradient(135deg, ${C.navy}, #111820)`, borderRadius: 14, padding: '1.4rem', marginBottom: '1.2rem', color: '#fff', boxShadow: '0 6px 22px rgba(13,27,54,0.18)' }}>
+          <div style={{ background: `linear-gradient(135deg, ${C.navy}, var(--f-tinte))`, borderRadius: 14, padding: '1.4rem', marginBottom: '1.2rem', color: 'var(--f-papier)', boxShadow: '0 6px 22px rgba(13,27,54,0.18)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.9rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Target size={20} color="#fff" />
-                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#fff', margin: 0 }}>{t('nf.passende', 'Passende Nachfolge-Mandate für Sie')}</h3>
+                <Target size={20} color="var(--f-papier)" />
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--f-papier)', margin: 0 }}>{t('nf.passende', 'Passende Nachfolge-Mandate für Sie')}</h3>
               </div>
               <button onClick={() => setShowHelp(v => !v)} title={t('nf.wie_berechnet', 'Wie wird die Übereinstimmung berechnet?')}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'rgba(255,255,255,0.14)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)', borderRadius: 20, padding: '0.28rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'rgba(255,255,255,0.14)', color: 'var(--f-papier)', border: '1px solid rgba(255,255,255,0.3)', borderRadius: 20, padding: '0.28rem 0.7rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
                 <HelpCircle size={14} /> Wie wird das berechnet?
               </button>
             </div>
@@ -144,8 +146,8 @@ export default function SuccessionProfile() {
                 const sc = Math.round(m.score);
                 const strong = sc >= 55; const mid = sc >= 25 && sc < 55;
                 // Lesbare Kontraste, auch bei niedrigem Wert (Kachel steht auf hellem Grund).
-                const badgeBg = strong ? '#16a34a' : mid ? '#0ea5e9' : '#e2e8f0';
-                const badgeFg = strong || mid ? '#ffffff' : C.navy;
+                const badgeBg = strong ? 'var(--f-gut)' : mid ? 'var(--f-primaer)' : 'var(--f-linie)';
+                const badgeFg = strong || mid ? 'var(--f-papier)fff' : C.navy;
                 return (
                   <Link key={m.id} to={`/projekte/${m.id}`} style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.9rem', background: 'rgba(255,255,255,0.96)', borderRadius: 10, padding: '0.8rem 0.9rem' }}>
                     <div style={{ minWidth: 0 }}>
@@ -153,7 +155,7 @@ export default function SuccessionProfile() {
                       <div style={{ fontSize: '0.78rem', color: C.muted, marginTop: 2 }}>{[m.industry, m.region, m.revenue_band].filter(Boolean).join(' · ')}</div>
                       {m.reasons?.length > 0 ? (
                         <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', marginTop: 5 }}>
-                          {m.reasons.map(r => <span key={r} style={{ fontSize: '0.68rem', fontWeight: 700, color: '#065f46', background: '#d1fae5', borderRadius: 20, padding: '0.1rem 0.5rem' }}>{r}</span>)}
+                          {m.reasons.map(r => <span key={r} style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--f-gut)', background: 'var(--f-gut-hell)', borderRadius: 20, padding: '0.1rem 0.5rem' }}>{r}</span>)}
                         </div>
                       ) : (
                         <div style={{ fontSize: '0.7rem', color: C.muted, marginTop: 5 }}>{t('nf.basiswert', 'Basiswert. Ergänzen Sie Branche, Region und Umsatz, dann steigt der Wert.')}</div>
@@ -232,7 +234,7 @@ export default function SuccessionProfile() {
           <textarea value={f.bemerkungen} onChange={set('bemerkungen')} rows={3} placeholder={t('nf.ph_sonstiges', 'Was sollten wir noch wissen?')} style={{ ...INPUT, resize: 'vertical' }} />
         </Section>
 
-        <button onClick={save} disabled={saving} style={{ background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.8rem 1.6rem', fontWeight: 700, fontSize: '0.92rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', opacity: saving ? 0.7 : 1 }}>
+        <button onClick={save} disabled={saving} style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.8rem 1.6rem', fontWeight: 700, fontSize: '0.92rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', opacity: saving ? 0.7 : 1 }}>
           <Save size={16} /> {saving ? 'Wird gespeichert...' : 'Nachfolge-Profil speichern'}
         </button>
       </div>

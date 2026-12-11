@@ -4,9 +4,11 @@ import { VALUATION_INDUSTRIES as INDUSTRIES } from '../constants/valuationIndust
 import { FileText, Plus, Download, ChevronLeft, ChevronRight, CheckCircle, AlertTriangle } from 'lucide-react';
 import { useT, useI18n } from '../i18n';
 
-const C = { navy: '#111820', accent: '#1D4E89', steel: '#174a6a', bg: '#f4f6f7', card: '#FFFFFF', border: '#d8dde1', text: '#0F172A', muted: '#64748B' };
+// Die Farben dieser Seite zeigen seit v0.535 auf das Gestaltungsregelwerk
+// (arbeitsflaeche.css). Die Werte selbst stehen dort und nirgends sonst.
+const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', steel: 'var(--f-primaer)', bg: 'var(--f-grund)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
 const INPUT = { width: '100%', padding: '0.6rem 0.75rem', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' };
-const LABEL = { display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.35rem' };
+const LABEL = { display: 'block', fontSize: '0.82rem', fontWeight: 600, color: 'var(--f-leise)', marginBottom: '0.35rem' };
 const eur = (n) => (Math.round(Number(n) || 0)).toLocaleString('de-DE') + ' €';
 const num = (v) => { const n = parseFloat(String(v).replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
 
@@ -27,7 +29,7 @@ const STATUS_LABEL = {
   submitted: ['ab.st_berechnet', 'Berechnet'],
   reviewed:  ['ab.geprueft',    'Geprüft'],
 };
-const STATUS_COLOR = { draft: '#64748B', submitted: '#1D4E89', reviewed: '#166534' };
+const STATUS_COLOR = { draft: 'var(--f-leise)', submitted: 'var(--f-primaer)', reviewed: 'var(--f-gut)' };
 
 const emptyInputs = () => ({
   industry: '', revenues: ['', '', ''], ebits: ['', '', ''],
@@ -164,7 +166,7 @@ export default function DetailedValuation() {
   if (view === 'list') {
     return (
       <div style={{ background: C.bg, minHeight: '100vh' }}>
-        <div style={{ background: C.navy, color: '#fff', padding: '2.5rem 1.5rem 2rem' }}>
+        <div style={{ background: C.navy, color: 'var(--f-papier)', padding: '2.5rem 1.5rem 2rem' }}>
           <div style={{ maxWidth: 900, margin: '0 auto' }}>
             <h1 style={{ fontSize: '1.7rem', fontWeight: 700, marginBottom: '0.4rem' }}>{t('ab.titel', 'Ausführliche Unternehmensbewertung')}</h1>
             <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '0.92rem', maxWidth: 640 }}>{t('ab.intro', 'Geführte, mehrstufige Bewertung mit Bereinigungsrechnung, Qualitäts-Scorecard, Ertragswert und Kapitaldienst-Check, als ausführlicher PDF-Report. Indikativ, kein IDW-S1-Gutachten.')}</p>
@@ -172,15 +174,15 @@ export default function DetailedValuation() {
         </div>
         <div style={{ maxWidth: 900, margin: '0 auto', padding: '1.75rem 1.5rem 4rem' }}>
           {access && (access.requires_payment
-            ? <div style={{ background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 8, padding: '0.7rem 1rem', marginBottom: '1rem', fontSize: '0.83rem', color: '#92400e' }}>Die ausführliche Bewertung ist seit {new Date(access.free_until).toLocaleDateString('de-DE')} kostenpflichtig. Bitte sprechen Sie uns zur Freischaltung an.</div>
+            ? <div style={{ background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.7rem 1rem', marginBottom: '1rem', fontSize: '0.83rem', color: 'var(--f-warn)' }}>Die ausführliche Bewertung ist seit {new Date(access.free_until).toLocaleDateString('de-DE')} kostenpflichtig. Bitte sprechen Sie uns zur Freischaltung an.</div>
             : access.in_free_period && access.paywall_enabled
-              ? <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 8, padding: '0.7rem 1rem', marginBottom: '1rem', fontSize: '0.83rem', color: '#065f46' }}>{t('ab.frei_bis', 'Die ausführliche Bewertung ist bis zum')} <strong>{new Date(access.free_until).toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE')}</strong> {t('ab.kostenlos', 'kostenlos.')}</div>
+              ? <div style={{ background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.7rem 1rem', marginBottom: '1rem', fontSize: '0.83rem', color: 'var(--f-gut)' }}>{t('ab.frei_bis', 'Die ausführliche Bewertung ist bis zum')} <strong>{new Date(access.free_until).toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE')}</strong> {t('ab.kostenlos', 'kostenlos.')}</div>
               : null)}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
             <div style={{ fontWeight: 700, color: C.navy }}>{t('ab.ihre_bewertungen', 'Ihre Bewertungen')}</div>
-            <button onClick={startNew} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: C.navy, color: '#fff', border: 'none', borderRadius: 8, padding: '0.6rem 1.1rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}><Plus size={15} /> Neue Bewertung</button>
+            <button onClick={startNew} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.6rem 1.1rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}><Plus size={15} /> Neue Bewertung</button>
           </div>
-          {msg && <div style={{ background: msg.startsWith('Fehler') || msg.includes('Fehler') ? '#fee2e2' : '#d1fae5', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '0.9rem', fontSize: '0.82rem', color: msg.includes('Fehler') ? '#991b1b' : '#065f46' }}>{msg}</div>}
+          {msg && <div style={{ background: msg.startsWith('Fehler') || msg.includes('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '0.9rem', fontSize: '0.82rem', color: msg.includes('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{msg}</div>}
           {loading ? <div style={{ padding: '3rem', textAlign: 'center', color: C.muted }}>Wird geladen…</div>
             : list.length === 0 ? <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: '3rem', textAlign: 'center', color: C.muted }}>{t('ab.keine', 'Noch keine Bewertung. Legen Sie oben rechts eine neue an.')}</div>
             : (
@@ -193,13 +195,13 @@ export default function DetailedValuation() {
                     {list.map(r => (
                       <tr key={r.id} style={{ borderBottom: `1px solid ${C.border}` }}>
                         <td style={{ padding: '0.7rem 1rem', fontWeight: 600, color: C.text, cursor: 'pointer' }} onClick={() => openOne(r)}>{r.title || '(ohne Titel)'}</td>
-                        <td style={{ padding: '0.7rem 1rem', color: '#555' }}>{r.industry || 'k. A.'}</td>
+                        <td style={{ padding: '0.7rem 1rem', color: 'var(--f-leise)' }}>{r.industry || 'k. A.'}</td>
                         <td style={{ padding: '0.7rem 1rem' }}><span style={{ background: STATUS_COLOR[r.status] + '18', color: STATUS_COLOR[r.status], fontWeight: 600, fontSize: '0.72rem', padding: '0.15rem 0.55rem', borderRadius: 20 }}>{STATUS_LABEL[r.status] ? t(STATUS_LABEL[r.status][0], STATUS_LABEL[r.status][1]) : r.status}</span></td>
                         <td style={{ padding: '0.7rem 1rem', fontWeight: 600 }}>{r.positive && r.corridor_base != null ? eur(r.corridor_base) : (r.status === 'draft' ? 'k. A.' : 'n. b.')}</td>
-                        <td style={{ padding: '0.7rem 1rem', color: '#555' }}>{r.codename || 'k. A.'}</td>
+                        <td style={{ padding: '0.7rem 1rem', color: 'var(--f-leise)' }}>{r.codename || 'k. A.'}</td>
                         <td style={{ padding: '0.7rem 1rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
                           <button onClick={() => openOne(r)} style={{ background: 'none', border: `1px solid ${C.border}`, borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', cursor: 'pointer', marginRight: 6 }}>{t('ab.oeffnen', 'Öffnen')}</button>
-                          {r.status !== 'draft' && <button onClick={() => downloadPdf(r.id)} style={{ background: '#c9a96e', color: '#10202c', border: 'none', borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>PDF</button>}
+                          {r.status !== 'draft' && <button onClick={() => downloadPdf(r.id)} style={{ background: 'var(--pxl-gold)', color: 'var(--f-tinte)', border: 'none', borderRadius: 6, padding: '0.35rem 0.7rem', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>PDF</button>}
                         </td>
                       </tr>
                     ))}
@@ -218,19 +220,19 @@ export default function DetailedValuation() {
   const locked = status === 'reviewed';
 
   return (
-    <div style={{ background: C.bg, minHeight: '100vh' }}>
+    <div className="flaeche" style={{ background: C.bg, minHeight: '100vh' }}>
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '1.75rem 1.5rem 4rem' }}>
         <button onClick={() => { setView('list'); loadList(); }} style={{ background: 'none', border: 'none', color: C.accent, cursor: 'pointer', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 4, marginBottom: '1rem' }}><ChevronLeft size={15} /> {t('ab.uebersicht', 'Zur Übersicht')}</button>
 
         {/* Stepper header */}
         <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
           {steps.map((s, i) => (
-            <button key={s} onClick={() => setStep(i)} style={{ flex: 1, minWidth: 140, padding: '0.6rem', borderRadius: 8, border: `1.5px solid ${step === i ? C.navy : C.border}`, background: step === i ? C.navy : '#fff', color: step === i ? '#fff' : C.muted, fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer' }}>{i + 1}. {s}</button>
+            <button key={s} onClick={() => setStep(i)} style={{ flex: 1, minWidth: 140, padding: '0.6rem', borderRadius: 8, border: `1.5px solid ${step === i ? C.navy : C.border}`, background: step === i ? C.navy : 'var(--f-papier)', color: step === i ? 'var(--f-papier)' : C.muted, fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer' }}>{i + 1}. {s}</button>
           ))}
         </div>
 
-        {locked && <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: '#065f46' }}><CheckCircle size={14} style={{ verticalAlign: -2 }} /> Diese Bewertung wurde geprüft und ist schreibgeschützt.{comment ? ` Kommentar: „${comment}"` : ''}</div>}
-        {msg && <div style={{ background: msg.includes('Fehler') ? '#fee2e2' : '#d1fae5', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: msg.includes('Fehler') ? '#991b1b' : '#065f46' }}>{msg}</div>}
+        {locked && <div style={{ background: 'var(--f-gut-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: 'var(--f-gut)' }}><CheckCircle size={14} style={{ verticalAlign: -2 }} /> Diese Bewertung wurde geprüft und ist schreibgeschützt.{comment ? ` Kommentar: „${comment}"` : ''}</div>}
+        {msg && <div style={{ background: msg.includes('Fehler') ? 'var(--f-rot-hell)' : 'var(--f-gut-hell)', borderRadius: 8, padding: '0.6rem 0.9rem', marginBottom: '1rem', fontSize: '0.82rem', color: msg.includes('Fehler') ? 'var(--f-rot)' : 'var(--f-gut)' }}>{msg}</div>}
 
         <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: '1.75rem' }}>
           {/* STEP 0: Finanzdaten */}
@@ -273,7 +275,7 @@ export default function DetailedValuation() {
                   <div style={{ display: 'flex', gap: '0.3rem' }}>
                     {SC_OPTS.map(([lbl, val]) => {
                       const active = (inputs.scorecard[key] ?? 0) === val;
-                      return <button key={val} type="button" onClick={() => !locked && setScore(key, val)} style={{ width: 38, padding: '0.35rem 0', borderRadius: 8, fontSize: '0.78rem', cursor: locked ? 'default' : 'pointer', border: `1.5px solid ${active ? C.navy : '#ddd'}`, background: active ? C.navy : '#fff', color: active ? '#fff' : '#666', fontWeight: active ? 700 : 400 }}>{lbl}</button>;
+                      return <button key={val} type="button" onClick={() => !locked && setScore(key, val)} style={{ width: 38, padding: '0.35rem 0', borderRadius: 8, fontSize: '0.78rem', cursor: locked ? 'default' : 'pointer', border: `1.5px solid ${active ? C.navy : 'var(--f-linie-stark)'}`, background: active ? C.navy : 'var(--f-papier)', color: active ? 'var(--f-papier)' : 'var(--f-leise)', fontWeight: active ? 700 : 400 }}>{lbl}</button>;
                     })}
                   </div>
                 </div>
@@ -300,7 +302,7 @@ export default function DetailedValuation() {
           {/* STEP 3: Planung & Kapitalkosten (DCF) */}
           {step === 3 && (
             <div>
-              <div style={{ background: '#EDF4FA', border: '1px solid #bfdbfe', borderRadius: 8, padding: '0.8rem 1rem', marginBottom: '1.25rem', fontSize: '0.8rem', color: '#475569', lineHeight: 1.55 }}>
+              <div style={{ background: 'var(--f-weich)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.8rem 1rem', marginBottom: '1.25rem', fontSize: '0.8rem', color: 'var(--f-leise)', lineHeight: 1.55 }}>
                 Für den <strong>Discounted-Cash-Flow</strong> planen wir fünf Jahre. Lassen Sie Felder leer, leiten wir die Annahmen
                 konservativ aus Ihrer Historie ab (Wachstum gedeckelt auf ±5 % p. a.). Jeder Wert ist im Report offengelegt.
               </div>
@@ -338,7 +340,7 @@ export default function DetailedValuation() {
                   <AlertTriangle size={22} style={{ marginBottom: 8 }} /><div>{t('ab.kein_ergebnis', 'Noch kein Ergebnis. Klicken Sie auf „Berechnen".')}</div>
                 </div>
               ) : !result.positive ? (
-                <div style={{ display: 'flex', gap: '0.6rem', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 8, padding: '1rem', fontSize: '0.85rem', color: '#92400e' }}><AlertTriangle size={18} style={{ flexShrink: 0 }} /><span>{t('ab.nicht_positiv', 'Das bereinigte nachhaltige Ergebnis ist nicht positiv, ertragsorientierte Verfahren liefern hier keinen sinnvollen Wert.')}</span></div>
+                <div style={{ display: 'flex', gap: '0.6rem', background: 'var(--f-warn-hell)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '1rem', fontSize: '0.85rem', color: 'var(--f-warn)' }}><AlertTriangle size={18} style={{ flexShrink: 0 }} /><span>{t('ab.nicht_positiv', 'Das bereinigte nachhaltige Ergebnis ist nicht positiv, ertragsorientierte Verfahren liefern hier keinen sinnvollen Wert.')}</span></div>
               ) : (
                 <div>
                   <div style={{ fontSize: '0.8rem', color: C.muted, marginBottom: '0.9rem' }}>Enterprise Value · {result.industryLabel} · {result.sizeBand?.label}</div>
@@ -346,12 +348,12 @@ export default function DetailedValuation() {
                     {[['Konservativ', result.corridor.conservative, false], ['Basis', result.corridor.base, true], ['Optimistisch', result.corridor.optimistic, false]].map(([lbl, val, hi]) => (
                       <div key={lbl} style={{ background: hi ? C.navy : C.bg, borderRadius: 8, padding: '1rem 0.5rem', textAlign: 'center', border: `1px solid ${C.border}` }}>
                         <div style={{ fontSize: '0.64rem', fontWeight: 700, letterSpacing: '0.06em', color: hi ? 'rgba(255,255,255,0.7)' : C.muted, marginBottom: 4 }}>{String(lbl).toUpperCase()}</div>
-                        <div style={{ fontSize: '1.1rem', fontWeight: 700, color: hi ? '#fff' : C.text }}>{eur(val)}</div>
+                        <div style={{ fontSize: '1.1rem', fontWeight: 700, color: hi ? 'var(--f-papier)' : C.text }}>{eur(val)}</div>
                       </div>
                     ))}
                   </div>
                   {result.equity && <div style={{ fontSize: '0.82rem', color: C.muted, marginBottom: '0.8rem' }}>{t('ab.equity_value', 'Equity Value (nach Netto-Finanzschulden): ca.')} <strong style={{ color: C.text }}>{eur(result.equity.base)}</strong> (Basis).</div>}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem', fontSize: '0.8rem', color: '#475569', borderTop: `1px solid ${C.border}`, paddingTop: '0.9rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem', fontSize: '0.8rem', color: 'var(--f-leise)', borderTop: `1px solid ${C.border}`, paddingTop: '0.9rem' }}>
                     <div><strong>Bereinigtes EBIT:</strong> {eur(result.inputsSummary.adjustedEbit)}</div>
                     <div><strong>Multiple:</strong> {String(result.methods.multiple.chosenMultiple).replace('.', ',')}× (Band {String(result.methods.multiple.band.min).replace('.', ',')}–{String(result.methods.multiple.band.max).replace('.', ',')}×)</div>
                     <div><strong>Ertragswert:</strong> {eur(result.methods.income.value)} (Zins {String(result.methods.income.capRate).replace('.', ',')} %)</div>
@@ -367,9 +369,9 @@ export default function DetailedValuation() {
                         const max = Math.max(...result.methodValues.map(m => m.value || 0), 1);
                         return result.methodValues.map(m => (
                           <div key={m.key} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.4rem' }}>
-                            <div style={{ width: 190, fontSize: '0.78rem', color: '#475569' }}>{m.label}</div>
+                            <div style={{ width: 190, fontSize: '0.78rem', color: 'var(--f-leise)' }}>{m.label}</div>
                             <div style={{ flex: 1, background: C.bg, borderRadius: 5, height: 18, position: 'relative', overflow: 'hidden' }}>
-                              <div style={{ width: `${Math.max(2, (m.value / max) * 100)}%`, height: '100%', background: m.key === 'multiple' ? C.navy : m.key === 'dcf' ? '#1D4E89' : '#7c3aed' }} />
+                              <div style={{ width: `${Math.max(2, (m.value / max) * 100)}%`, height: '100%', background: m.key === 'multiple' ? C.navy : m.key === 'dcf' ? 'var(--f-primaer)' : 'var(--f-primaer)' }} />
                             </div>
                             <div style={{ width: 120, textAlign: 'right', fontSize: '0.8rem', fontWeight: 700, color: C.text }}>{eur(m.value)}</div>
                           </div>
@@ -418,12 +420,12 @@ export default function DetailedValuation() {
                             {result.dcf.sensitivity.matrix.map((row, ri) => {
                               const mid = ri === Math.floor(result.dcf.sensitivity.matrix.length / 2);
                               return (
-                                <tr key={row.wacc} style={{ background: mid ? '#EDF4FA' : 'transparent' }}>
+                                <tr key={row.wacc} style={{ background: mid ? 'var(--f-weich)' : 'transparent' }}>
                                   <td style={{ padding: '0.3rem 0.5rem', fontWeight: 700, color: C.navy }}>{(row.wacc * 100).toFixed(1).replace('.', ',')} %</td>
                                   {row.values.map((v, ci) => {
                                     const center = mid && ci === Math.floor(row.values.length / 2);
                                     return (
-                                      <td key={ci} style={{ padding: '0.3rem 0.5rem', textAlign: 'right', fontWeight: center ? 800 : 400, color: center ? C.navy : '#475569' }}>
+                                      <td key={ci} style={{ padding: '0.3rem 0.5rem', textAlign: 'right', fontWeight: center ? 800 : 400, color: center ? C.navy : 'var(--f-leise)' }}>
                                         {v.enterpriseValue == null ? 'k. A.' : eur(v.enterpriseValue)}
                                       </td>
                                     );
@@ -448,10 +450,10 @@ export default function DetailedValuation() {
                       </div>
                       <div style={{ fontSize: '0.72rem', color: C.muted, marginBottom: '0.7rem' }}>{result.benchmark.industry}</div>
                       {result.benchmark.items.map(it => {
-                        const col = it.color === 'green' ? '#059669' : it.color === 'amber' ? '#d97706' : '#dc2626';
+                        const col = it.color === 'green' ? 'var(--f-gut)' : it.color === 'amber' ? 'var(--f-warn)' : 'var(--f-rot)';
                         return (
                           <div key={it.key} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '0.45rem' }}>
-                            <div style={{ width: 190, fontSize: '0.78rem', color: '#475569' }}>{it.metric}</div>
+                            <div style={{ width: 190, fontSize: '0.78rem', color: 'var(--f-leise)' }}>{it.metric}</div>
                             <div style={{ fontSize: '0.85rem', fontWeight: 700, color: C.text, width: 70 }}>{String(it.value).replace('.', ',')}</div>
                             <div style={{ flex: 1, minWidth: 150, fontSize: '0.72rem', color: C.muted }}>
                               Branche: {String(it.p25).replace('.', ',')} / {String(it.median).replace('.', ',')} / {String(it.p75).replace('.', ',')}
@@ -464,8 +466,8 @@ export default function DetailedValuation() {
                     </div>
                   )}
 
-                  <div style={{ background: '#EDF4FA', border: '1px solid #bfdbfe', borderRadius: 8, padding: '0.75rem 1rem', marginTop: '1rem', fontSize: '0.76rem', color: '#475569', lineHeight: 1.5 }}><strong>Wichtig:</strong> {result.disclaimer} Indikativ, kein IDW-S1-Gutachten.</div>
-                  <button onClick={() => id && downloadPdf(id)} style={{ marginTop: '1.1rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.7rem 1.4rem', background: '#c9a96e', color: '#10202c', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: '0.88rem' }}><Download size={15} /> {t('ab.report_laden', 'Ausführlichen PDF-Report herunterladen')}</button>
+                  <div style={{ background: 'var(--f-weich)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, padding: '0.75rem 1rem', marginTop: '1rem', fontSize: '0.76rem', color: 'var(--f-leise)', lineHeight: 1.5 }}><strong>Wichtig:</strong> {result.disclaimer} Indikativ, kein IDW-S1-Gutachten.</div>
+                  <button onClick={() => id && downloadPdf(id)} style={{ marginTop: '1.1rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.7rem 1.4rem', background: 'var(--pxl-gold)', color: 'var(--f-tinte)', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: '0.88rem' }}><Download size={15} /> {t('ab.report_laden', 'Ausführlichen PDF-Report herunterladen')}</button>
                 </div>
               )}
             </div>
@@ -474,12 +476,12 @@ export default function DetailedValuation() {
           {/* Footer actions */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.75rem', paddingTop: '1.25rem', borderTop: `1px solid ${C.border}`, gap: '0.75rem', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <button disabled={step === 0} onClick={() => setStep(s => Math.max(0, s - 1))} style={{ padding: '0.6rem 1rem', border: `1px solid ${C.border}`, background: '#fff', borderRadius: 8, cursor: step === 0 ? 'default' : 'pointer', opacity: step === 0 ? 0.4 : 1, fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 4 }}><ChevronLeft size={15} /> {t('ab.zurueck', 'Zurück')}</button>
-              {step < 4 && <button onClick={() => setStep(s => Math.min(4, s + 1))} style={{ padding: '0.6rem 1rem', border: `1px solid ${C.border}`, background: '#fff', borderRadius: 8, cursor: 'pointer', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 4 }}>Weiter <ChevronRight size={15} /></button>}
+              <button disabled={step === 0} onClick={() => setStep(s => Math.max(0, s - 1))} style={{ padding: '0.6rem 1rem', border: `1px solid ${C.border}`, background: 'var(--f-papier)', borderRadius: 8, cursor: step === 0 ? 'default' : 'pointer', opacity: step === 0 ? 0.4 : 1, fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 4 }}><ChevronLeft size={15} /> {t('ab.zurueck', 'Zurück')}</button>
+              {step < 4 && <button onClick={() => setStep(s => Math.min(4, s + 1))} style={{ padding: '0.6rem 1rem', border: `1px solid ${C.border}`, background: 'var(--f-papier)', borderRadius: 8, cursor: 'pointer', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 4 }}>Weiter <ChevronRight size={15} /></button>}
             </div>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
-              {!locked && <button onClick={saveDraft} disabled={busy} style={{ padding: '0.6rem 1.1rem', border: `1px solid ${C.navy}`, background: '#fff', color: C.navy, borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', opacity: busy ? 0.6 : 1 }}>Entwurf speichern</button>}
-              {!locked && <button onClick={submit} disabled={busy} style={{ padding: '0.6rem 1.3rem', border: 'none', background: C.navy, color: '#fff', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem', opacity: busy ? 0.6 : 1 }}>{busy ? 'Rechnet…' : 'Berechnen'}</button>}
+              {!locked && <button onClick={saveDraft} disabled={busy} style={{ padding: '0.6rem 1.1rem', border: `1px solid ${C.navy}`, background: 'var(--f-papier)', color: C.navy, borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', opacity: busy ? 0.6 : 1 }}>Entwurf speichern</button>}
+              {!locked && <button onClick={submit} disabled={busy} style={{ padding: '0.6rem 1.3rem', border: 'none', background: C.navy, color: 'var(--f-papier)', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem', opacity: busy ? 0.6 : 1 }}>{busy ? 'Rechnet…' : 'Berechnen'}</button>}
             </div>
           </div>
         </div>
