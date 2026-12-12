@@ -16,6 +16,7 @@ import ProjectDetail from './pages/ProjectDetail';
 import ValuationCalculator from './pages/ValuationCalculator';
 import DetailedValuation from './pages/DetailedValuation';
 import ProjectSafe from './pages/ProjectSafe';
+import Longlist from './pages/Longlist';
 import ExposeEditor from './pages/ExposeEditor';
 import ExposeView from './pages/ExposeView';
 import Feedback from './pages/Feedback';
@@ -132,6 +133,7 @@ function AppRoutes() {
           <Route path="/bewertung" element={<ProtectedRoute><DetailedValuation /></ProtectedRoute>} />
           <Route path="/mandat/:id/safe" element={<ProtectedRoute><ProjectSafe /></ProtectedRoute>} />
           <Route path="/mandat/:id/expose" element={<ProtectedRoute><ExposeEditor /></ProtectedRoute>} />
+          <Route path="/mandat/:id/longlist" element={<ProtectedRoute><Longlist /></ProtectedRoute>} />
           <Route path="/projekte/:id/expose" element={<ProtectedRoute><ExposeView /></ProtectedRoute>} />
           <Route path="/feedback" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
           <Route path="/nachfolge-profil" element={<ProtectedRoute><SuccessionProfile /></ProtectedRoute>} />

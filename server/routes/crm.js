@@ -2011,6 +2011,122 @@ async function autoGrantSellerEditor(req, projectId, contactId) {
   db.auditLog(req.user.id, 'PROJECT_MEMBER_AUTO', 'project', projectId, `Verkäufer-Kontakt #${contactId} automatisch als Pfleger`, req.ip);
 }
 
+// ── Die Longlist im Mandat (v0.540) ─────────────────────────────────────────
+//
+// Geführt wurde sie bisher in Excel. Die Stufen gab es längst, was fehlte, war
+// die Arbeit daran: bewerten, mit Begründung aussortieren, vorlegen,
+// freigeben. Gearbeitet wird auf crm_deal_parties, nicht auf einer zweiten
+// Tabelle; eine Longlist ist die frühe Form derselben Sache, die später der
+// Funnel zeigt.
+router.get('/deals/:projectId/longlist', ...isStaff, wrap(async (req, res) => {
+  const { longlist } = require('../utils/longlist');
+  res.json({ success: true, data: await longlist(db, Number(req.params.projectId)) });
+}));
+
+// Aufnehmen: entweder ein Kontakt, oder eine Firma ohne Ansprechpartner.
+// Beides kommt vor, und „erst den Kontakt suchen" wäre genau die Hürde, wegen
+// der die Liste in Excel geblieben ist.
+router.post('/deals/:projectId/longlist', ...isStaff, canWrite, wrap(async (req, res) => {
+  const { passungGueltig } = require('../utils/longlist');
+  const projectId = Number(req.params.projectId);
+  const contactId = Number(req.body.contact_id) || null;
+  const companyId = Number(req.body.company_id) || null;
+  if (!contactId && !companyId) {
+    return res.status(400).json({ success: false, error: 'Bitte einen Kontakt oder ein Unternehmen angeben.' });
+  }
+  if (!passungGueltig(req.body.passung)) return res.status(400).json({ success: false, error: 'Diese Passung kennen wir nicht.' });
+
+  // Die Platzhalter tragen ihren Typ mit: Ein blankes Fragezeichen in
+  // „? IS NOT NULL" kann Postgres nicht einordnen und bricht die Abfrage ab.
+  // Im Pruefstand sah das aus wie ein Serverfehler beim zweiten Aufnehmen.
+  const dup = await scoped(req, (t) => t.get(
+    `SELECT id FROM crm_deal_parties WHERE project_id = ?
+      AND ((CAST(? AS integer) IS NOT NULL AND contact_id = CAST(? AS integer))
+        OR (CAST(? AS integer) IS NOT NULL AND contact_id IS NULL AND company_id = CAST(? AS integer)))`,
+    [projectId, contactId, contactId, companyId, companyId])).catch(() => null);
+  if (dup) return res.status(409).json({ success: false, code: 'SCHON_DRAUF', error: 'Steht schon auf der Liste dieses Mandats.' });
+
+  const id = await scoped(req, (t) => t.insert(`
+    INSERT INTO crm_deal_parties (tenant_id, project_id, company_id, contact_id, party_role,
+                                  funnel_stage, party_status, passung, longlist_notiz, source, created_by)
+    VALUES (?, ?, ?, ?, 'buyer', 0, 'open', ?, ?, 'longlist', ?) RETURNING id`,
+    [req.tenantId || 1, projectId, companyId, contactId,
+     req.body.passung || null, (req.body.notiz || '').trim() || null, req.user.id]));
+  db.auditLog(req.user.id, 'LONGLIST_AUFGENOMMEN', 'project', projectId,
+    contactId ? `Kontakt ${contactId}` : `Unternehmen ${companyId}`, req.ip);
+  res.status(201).json({ success: true, data: { id } });
+}));
+
+// Passung und Notiz. Beides darf jederzeit geändert werden; eine Einschätzung
+// ist kein Beschluss.
+router.put('/longlist/:id', ...isStaff, canWrite, wrap(async (req, res) => {
+  const { passungGueltig } = require('../utils/longlist');
+  if (!passungGueltig(req.body.passung)) return res.status(400).json({ success: false, error: 'Diese Passung kennen wir nicht.' });
+  const sets = []; const params = [];
+  if (req.body.passung !== undefined) { sets.push('passung = ?'); params.push(req.body.passung || null); }
+  if (req.body.notiz !== undefined) { sets.push('longlist_notiz = ?'); params.push(String(req.body.notiz || '').trim() || null); }
+  if (!sets.length) return res.json({ success: true, data: { message: 'Nichts zu ändern' } });
+  params.push(req.params.id);
+  await scoped(req, (t) => t.run(`UPDATE crm_deal_parties SET ${sets.join(', ')} WHERE id = ?`, params));
+  res.json({ success: true, data: { message: 'Gespeichert' } });
+}));
+
+// Aussortieren, und zwar mit Begründung. Die Frage „warum haben wir die
+// eigentlich nicht angesprochen?" kommt zuverlässig, und zwar Monate später.
+router.post('/longlist/:id/aussortieren', ...isStaff, canWrite, wrap(async (req, res) => {
+  const grund = String((req.body && req.body.grund) || '').trim();
+  if (grund.length < 5) {
+    return res.status(400).json({ success: false, code: 'GRUND_FEHLT',
+      error: 'Bitte nennen Sie den Grund. Er erklärt in einem halben Jahr, warum dieser Kandidat nicht angesprochen wurde.' });
+  }
+  const zeile = await scoped(req, (t) => t.get('SELECT * FROM crm_deal_parties WHERE id = ?', [req.params.id]));
+  if (!zeile) return res.status(404).json({ success: false, error: 'Eintrag nicht gefunden' });
+  if (Number(zeile.funnel_stage) > 1) {
+    return res.status(409).json({ success: false, code: 'SCHON_IM_PROZESS',
+      error: 'Dieser Kandidat ist schon im Prozess. Aussortiert wird im Funnel, nicht auf der Longlist.' });
+  }
+  await scoped(req, (t) => t.run(
+    `UPDATE crm_deal_parties SET party_status = 'dropped', longlist_notiz = ?, stage_changed_at = now() WHERE id = ?`,
+    [grund, req.params.id]));
+  db.auditLog(req.user.id, 'LONGLIST_AUSSORTIERT', 'project', zeile.project_id,
+    `Eintrag ${req.params.id}. Begründung: ${grund}`, req.ip);
+  res.json({ success: true, data: { message: 'Aussortiert' } });
+}));
+
+// Wieder aufnehmen: Ein Aussortieren ist keine Einbahnstrasse.
+router.post('/longlist/:id/zurueckholen', ...isStaff, canWrite, wrap(async (req, res) => {
+  const zeile = await scoped(req, (t) => t.get('SELECT * FROM crm_deal_parties WHERE id = ?', [req.params.id]));
+  if (!zeile) return res.status(404).json({ success: false, error: 'Eintrag nicht gefunden' });
+  await scoped(req, (t) => t.run(
+    `UPDATE crm_deal_parties SET party_status = 'open', stage_changed_at = now() WHERE id = ?`, [req.params.id]));
+  db.auditLog(req.user.id, 'LONGLIST_ZURUECKGEHOLT', 'project', zeile.project_id, `Eintrag ${req.params.id}`, req.ip);
+  res.json({ success: true, data: { message: 'Wieder auf der Liste' } });
+}));
+
+// Freigeben: Stufe 0 wird Stufe 1. Die Stufen heissen „Longlist zur Freigabe"
+// und „Shortlist freigegeben"; genau dieser Schritt fehlte als Handlung.
+// Festgehalten wird, wer freigegeben hat, denn die Freigabe ist die des
+// Verkäufers und nicht unsere.
+router.post('/deals/:projectId/longlist/freigeben', ...isStaff, canWrite, wrap(async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const ids = Array.isArray(req.body && req.body.ids) ? req.body.ids.map(Number).filter(Boolean) : [];
+  if (!ids.length) return res.status(400).json({ success: false, error: 'Keine Auswahl.' });
+  const platz = ids.map(() => '?').join(', ');
+  const betroffen = await scoped(req, (t) => t.all(
+    `SELECT id FROM crm_deal_parties
+      WHERE project_id = ? AND id IN (${platz}) AND funnel_stage = 0 AND party_status <> 'dropped'`,
+    [projectId, ...ids])).catch(() => []);
+  for (const z of betroffen) {
+    await scoped(req, (t) => t.run(
+      `UPDATE crm_deal_parties SET funnel_stage = 1, seller_approved = 1, seller_approved_at = now(),
+                                   seller_approved_by = ?, stage_changed_at = now() WHERE id = ?`,
+      [req.user.id, z.id]));
+  }
+  db.auditLog(req.user.id, 'LONGLIST_FREIGEGEBEN', 'project', projectId,
+    `${betroffen.length} von ${ids.length} Einträgen freigegeben`, req.ip);
+  res.json({ success: true, data: { freigegeben: betroffen.length, angefragt: ids.length } });
+}));
+
 router.post('/deals/:projectId/parties', ...isStaff, canWrite, wrap(async (req, res) => {
   const contactId = Number(req.body.contact_id);
   if (!contactId) return res.status(400).json({ success: false, error: 'contact_id fehlt' });

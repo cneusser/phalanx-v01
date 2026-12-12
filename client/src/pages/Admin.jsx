@@ -1966,6 +1966,7 @@ export default function Admin() {
                       <button onClick={() => setKontaktProjekt(p.id)} title="Kontaktdaten zwischen Verkäufer und Interessent offenlegen" className="knopf klein">
                         Kontakt
                       </button>
+                      <Link to={`/mandat/${p.id}/longlist`} className="knopf klein" style={{ textDecoration: 'none' }}>Longlist</Link>
                       <Link to={`/mandat/${p.id}/safe`} className="knopf klein" style={{ textDecoration: 'none' }}>Datenraum</Link>
                       <Link to={`/mandat/${p.id}/expose`} className="knopf klein" style={{ textDecoration: 'none' }}>Exposé</Link>
                       <button onClick={() => killProject(p)} title="Endgültig löschen (Killswitch)" className="knopf ernst klein">
