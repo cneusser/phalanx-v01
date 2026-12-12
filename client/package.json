@@ -1,6 +1,6 @@
 {
   "name": "phalanx-client",
-  "version": "0.537.0",
+  "version": "0.538.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -136,14 +136,50 @@ router.put('/:projectId', authenticate, wrap(async (req, res) => {
   res.json({ success: true, data: { message: 'Gespeichert' } });
 }));
 
-// ── Publish / Unpublish ─────────────────────────────────────────────────────
+// ── Die Prüfung vor dem Veröffentlichen (v0.538) ────────────────────────────
+//
+// Anlass, wörtlich: „Expose darf in Zukunft nur noch anonym sein."
+//
+// Vorher stand hier ein Häkchen. Ein Häkchen prüft nichts; es verschiebt die
+// Verantwortung auf den, der es setzt, und das ist bei fünfzig Abschnitten um
+// elf Uhr abends keine Prüfung. Jetzt wird geprüft, bevor etwas hinausgeht.
+//
+// Die Prüfung blockiert nicht endgültig: Es gibt Fälle, in denen ein Name mit
+// Absicht im Exposé steht, etwa der des Beraters. Dann braucht es aber eine
+// ausdrückliche Begründung, und die steht im Prüfpfad. Ein Weiter-Klicken ohne
+// Wort gibt es nicht.
+router.get('/:projectId/anonymitaet', authenticate, wrap(async (req, res) => {
+  const projectId = req.params.projectId;
+  if (!(await canManage(req, projectId))) return res.status(403).json({ success: false, error: 'Kein Zugriff' });
+  const { pruefeExpose } = require('../utils/anonymitaet');
+  res.json({ success: true, data: await pruefeExpose(db, Number(projectId)) });
+}));
+
 router.post('/:projectId/publish', authenticate, wrap(async (req, res) => {
   const projectId = req.params.projectId;
   if (!(await canManage(req, projectId))) return res.status(403).json({ success: false, error: 'Kein Zugriff' });
   const row = await loadExpose(req, projectId);
-  const ack = req.body.anonymized_ack != null ? req.body.anonymized_ack : (row && row.anonymized_ack);
-  if (!ack) return res.status(400).json({ success: false, error: 'Bitte bestätigen Sie die Anonymisierungs-Checkliste vor der Veröffentlichung.' });
   if (!row) return res.status(400).json({ success: false, error: 'Bitte zuerst Inhalte speichern.' });
+
+  const { pruefeExpose } = require('../utils/anonymitaet');
+  const pruefung = await pruefeExpose(db, Number(projectId));
+  const begruendung = String((req.body && req.body.begruendung) || '').trim();
+  if (pruefung.zahlen.gesamt > 0 && begruendung.length < 5) {
+    return res.status(409).json({
+      success: false,
+      code: 'NICHT_ANONYM',
+      error: `Dieses Exposé nennt ${pruefung.zahlen.gesamt} identifizierende Stellen: `
+        + `${pruefung.zahlen.personen} zu Personen, ${pruefung.zahlen.unternehmen} zum Unternehmen. `
+        + 'Bitte schwärzen Sie sie oder nennen Sie den Grund, warum sie stehen bleiben sollen.',
+      zahlen: pruefung.zahlen,
+      funde: pruefung.funde.slice(0, 50),
+    });
+  }
+  if (pruefung.zahlen.gesamt > 0) {
+    db.auditLog(req.user.id, 'EXPOSE_TROTZ_FUNDEN_VEROEFFENTLICHT', 'expose', row.id,
+      `${pruefung.zahlen.gesamt} Fundstellen (${pruefung.zahlen.personen} Personen, ${pruefung.zahlen.unternehmen} Unternehmen). Begründung: ${begruendung}`,
+      req.ip);
+  }
   await scoped(req, (t) => t.run(`UPDATE exposes SET status = 'published', anonymized_ack = 1, published_at = now(), updated_at = now() WHERE project_id = ?`, [projectId]));
   db.auditLog(req.user.id, 'EXPOSE_PUBLISH', 'expose', row.id, null, req.ip);
   // Sprint 18: Follower über das neue Exposé informieren

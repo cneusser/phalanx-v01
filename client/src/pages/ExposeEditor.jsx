@@ -86,11 +86,44 @@ export default function ExposeEditor() {
 
   const allChecked = ANON_CHECKS.every((_, i) => checks[i]);
 
-  async function publish() {
+  // ── Die Prüfung vor dem Veröffentlichen (v0.538) ─────────────────────────
+  //
+  // Die Checkliste bleibt, aber sie ist nicht mehr der einzige Halt. Geprüft
+  // wird auf dem Server, und was dort gefunden wird, steht hier mit Fundstelle
+  // und Umgebung, bevor etwas hinausgeht.
+  const [pruefung, setPruefung] = useState(null);
+  const [pruefLaeuft, setPruefLaeuft] = useState(false);
+
+  async function anonymitaetPruefen() {
+    setPruefLaeuft(true);
+    try { setPruefung(await api.get(`/exposes/${pid}/anonymitaet`)); }
+    catch (e) { setMsg('Die Prüfung liess sich nicht ausführen: ' + e.message); }
+    finally { setPruefLaeuft(false); }
+  }
+
+  async function publish(begruendung = null) {
     if (!allChecked) { setMsg('Bitte alle Punkte der Anonymisierungs-Checkliste bestätigen.'); return; }
     setMsg('');
-    try { await api.put(`/exposes/${pid}`, { anonymized_ack: true }); await api.post(`/exposes/${pid}/publish`, { anonymized_ack: true }); setStatus('published'); setAck(true); setMsg('Exposé veröffentlicht, jetzt für berechtigte Interessenten (nach NDA) sichtbar.'); }
-    catch (e) { setMsg('Fehler: ' + e.message); }
+    try {
+      await api.put(`/exposes/${pid}`, { anonymized_ack: true });
+      await api.post(`/exposes/${pid}/publish`, { anonymized_ack: true, ...(begruendung ? { begruendung } : {}) });
+      setStatus('published'); setAck(true); setPruefung(null);
+      setMsg('Exposé veröffentlicht, jetzt für berechtigte Interessenten (nach NDA) sichtbar.');
+    } catch (e) {
+      // Der Server hat Fundstellen gemeldet. Sie werden gezeigt, nicht
+      // weggeklickt; wer trotzdem veröffentlichen will, nennt den Grund.
+      const fund = e && e.daten && e.daten.funde;
+      if (fund || /identifizierende Stellen/.test(String(e.message))) {
+        await anonymitaetPruefen();
+        const grund = window.prompt(
+          `${e.message}\n\nWenn eine Nennung mit Absicht stehen bleibt, nennen Sie bitte den Grund. `
+          + 'Er steht danach im Prüfpfad. Abbrechen, um zuerst zu schwärzen.');
+        if (grund && grund.trim().length >= 5) return publish(grund.trim());
+        setMsg('Nicht veröffentlicht. Die Fundstellen stehen unten.');
+        return;
+      }
+      setMsg('Fehler: ' + e.message);
+    }
   }
   async function unpublish() { try { await api.post(`/exposes/${pid}/unpublish`, {}); setStatus('draft'); setMsg('Exposé zurückgezogen (Entwurf).'); } catch (e) { setMsg('Fehler: ' + e.message); } }
   async function deriveTeaser() {
@@ -250,11 +283,50 @@ export default function ExposeEditor() {
             </label>
           ))}
           <div style={{ display: 'flex', gap: '0.6rem', marginTop: '1rem', flexWrap: 'wrap' }}>
+            <button onClick={anonymitaetPruefen} disabled={pruefLaeuft} className="knopf">
+              {pruefLaeuft ? 'wird geprüft' : 'Auf Anonymität prüfen'}
+            </button>
             {status !== 'published'
               ? <button onClick={publish} disabled={!allChecked} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0.6rem 1.3rem', background: allChecked ? 'var(--f-gut)' : C.border, color: allChecked ? 'var(--f-papier)' : C.muted, border: 'none', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', cursor: allChecked ? 'pointer' : 'default' }}><Globe size={15} /> Veröffentlichen</button>
               : <button onClick={unpublish} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0.6rem 1.3rem', background: 'var(--f-papier)', color: 'var(--f-warn)', border: '1px solid var(--f-linie-stark)', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}>Zurückziehen (Entwurf)</button>}
             {status === 'published' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--f-gut)', fontSize: '0.82rem', fontWeight: 600 }}><CheckCircle size={15} /> Veröffentlicht</span>}
           </div>
+
+          {pruefung && (
+            <div style={{ marginTop: '1rem' }}>
+              {pruefung.zahlen.gesamt === 0 ? (
+                <div className="meldung gut">
+                  Keine identifizierende Stelle gefunden. Geprüft wurde gegen die Namen, die zu diesem Mandat
+                  hinterlegt sind, und gegen Firmenname, Standort, Web-Adresse und den echten Projektnamen.
+                  Was das System nicht kennt, kann es nicht finden.
+                </div>
+              ) : (
+                <>
+                  <div className="meldung ernst">
+                    {pruefung.zahlen.gesamt} identifizierende Stellen: {pruefung.zahlen.personen} zu Personen,
+                    {' '}{pruefung.zahlen.unternehmen} zum Unternehmen.
+                  </div>
+                  <table className="liste">
+                    <thead><tr><th>Wo</th><th>Was</th><th>Fund</th><th>Umgebung</th></tr></thead>
+                    <tbody>
+                      {pruefung.funde.map((f, i) => (
+                        <tr key={i}>
+                          <td><span className="haupt">{f.bereich}</span><div className="leise">{f.feld}</div></td>
+                          <td><span className={`kennzeichen ${f.gruppe === 'person' ? 'ernst' : 'warnt'}`}>{f.hinweis}</span></td>
+                          <td className="haupt">{f.treffer}</td>
+                          <td className="leise">{f.umgebung}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="leise" style={{ marginTop: '0.5rem' }}>
+                    Geschwärzt wird im Verwaltungsbereich, Berichte, Klarnamen. Dort steht je Fundstelle ein Vorschlag,
+                    und die Ersetzung lässt sich zurücknehmen.
+                  </p>
+                </>
+              )}
+            </div>
+          )}
         </Card>
 
         {/* Kurzprofil → öffentliche Teaser-Karte */}
