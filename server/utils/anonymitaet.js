@@ -31,7 +31,8 @@
 // geht damit durch dieselbe Strecke zum Schwärzen wie der Klarnamenbericht.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const { pruefeText, normal, escapeRegex, namensteile } = require('./klarnamen');
+const { pruefeText, normal, escapeRegex } = require('./klarnamen');
+const { vorschlagFuer } = require('./schwaerzen');
 
 // Rechtsformen und Zusätze, die für sich genommen nichts verraten. „GmbH" in
 // einem Exposé zu melden wäre Lärm.
@@ -182,15 +183,48 @@ async function pruefeExpose(db, projectId) {
     }
   }
 
+  // ── Was mit Absicht dasteht, meldet sich nicht jedes Mal (v0.539) ────────
+  //
+  // Manche Nennungen gehören hinein, etwa der Name der Beratung. Ohne diesen
+  // Filter fragt die Prüfung bei jeder Veröffentlichung erneut danach, und
+  // eine Meldung, die immer dasselbe sagt, wird weggeklickt. Genau dann
+  // übersieht man die eine, die wirklich zählt.
+  const gewollt = new Set((await db.all(
+    `SELECT spalte, COALESCE(pfad, '') AS pfad, lower(treffer) AS treffer
+       FROM schwaerzungen
+      WHERE project_id = ? AND status = 'gewollt' AND zurueckgenommen_am IS NULL
+        AND quelle_tabelle = 'exposes'`, [projectId]).catch(() => []))
+    .map((g) => `${g.spalte}:${g.pfad}:${g.treffer}`));
+
   // Dieselbe Stelle nur einmal, und bei Überschneidung der längere Treffer:
   // „Meier Elektrotechnik" und „Elektrotechnik" sind ein Fund, nicht zwei.
   const proStelle = new Map();
   for (const f of funde) {
+    if (gewollt.has(`${f.quelle.spalte}:${f.quelle.pfad || ''}:${String(f.treffer).toLowerCase()}`)) continue;
     const schluessel = `${f.quelle.spalte}:${f.quelle.pfad || ''}:${f.position}`;
     const da = proStelle.get(schluessel);
     if (!da || String(f.treffer).length > String(da.treffer).length) proStelle.set(schluessel, f);
   }
-  const sauber = [...proStelle.values()].sort((a, b) => a.position - b.position);
+  // Je Fund ein Vorschlag, in der Sprache des Feldes und in der Rolle der
+  // Person. Beim Verkäufer heisst es „der Inhaber", bei uns „die Beratung"
+  // (v0.539). Der Vorschlag ist ein Vorschlag und kein Automatismus; geändert
+  // wird er im Dialog.
+  const rollen = new Map();
+  for (const r of personen) {
+    for (const teil of [`${r.first_name || ''} ${r.last_name || ''}`.trim(), r.first_name, r.last_name]) {
+      const s = normal(teil);
+      if (s && !rollen.has(s)) rollen.set(s, r.party_role);
+    }
+  }
+  for (const r of mitglieder) {
+    for (const teil of [`${r.first_name || ''} ${r.last_name || ''}`.trim(), r.first_name, r.last_name]) {
+      const s = normal(teil);
+      if (s && !rollen.has(s)) rollen.set(s, 'beratung');
+    }
+  }
+  const sauber = [...proStelle.values()]
+    .map((f) => ({ ...f, vorschlag: vorschlagFuer({ art: f.art, rolle: rollen.get(normal(f.treffer)), spalte: f.quelle.spalte }) }))
+    .sort((a, b) => a.position - b.position);
 
   return {
     funde: sauber,

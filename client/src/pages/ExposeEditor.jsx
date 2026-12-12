@@ -101,6 +101,37 @@ export default function ExposeEditor() {
     finally { setPruefLaeuft(false); }
   }
 
+  // Schwärzen, wo gefunden wurde (v0.539). Der Vorschlag kommt vom Server,
+  // geändert werden darf er: „das Unternehmen" passt nicht in jeden Satz.
+  async function schwaerzen(f) {
+    const ersatz = window.prompt(
+      `„${f.treffer}" ersetzen durch:\n\n${f.umgebung}`, f.vorschlag || '');
+    if (ersatz == null) return;
+    if (!ersatz.trim()) { setMsg('Die Ersetzung darf nicht leer sein.'); return; }
+    try {
+      await api.post(`/exposes/${pid}/schwaerzen`, {
+        spalte: f.quelle.spalte, pfad: f.quelle.pfad, treffer: f.treffer,
+        position: f.position, ersatz: ersatz.trim(), art: f.art,
+      });
+      setMsg(`Ersetzt durch „${ersatz.trim()}". Zurücknehmen lässt sich das im Verwaltungsbereich unter Berichte.`);
+      await load(); await anonymitaetPruefen();
+    } catch (e) { setMsg('Fehler: ' + e.message); }
+  }
+
+  async function gehoertHinein(f) {
+    const grund = window.prompt(
+      `„${f.treffer}" bleibt im Exposé stehen. Bitte nennen Sie den Grund; er erklärt in einem halben Jahr, warum.`);
+    if (!grund || grund.trim().length < 5) return;
+    try {
+      await api.post(`/exposes/${pid}/gewollt`, {
+        spalte: f.quelle.spalte, pfad: f.quelle.pfad, treffer: f.treffer,
+        art: f.art, begruendung: grund.trim(),
+      });
+      setMsg('Vermerkt. Diese Nennung wird nicht mehr gemeldet.');
+      await anonymitaetPruefen();
+    } catch (e) { setMsg('Fehler: ' + e.message); }
+  }
+
   async function publish(begruendung = null) {
     if (!allChecked) { setMsg('Bitte alle Punkte der Anonymisierungs-Checkliste bestätigen.'); return; }
     setMsg('');
@@ -307,7 +338,7 @@ export default function ExposeEditor() {
                     {' '}{pruefung.zahlen.unternehmen} zum Unternehmen.
                   </div>
                   <table className="liste">
-                    <thead><tr><th>Wo</th><th>Was</th><th>Fund</th><th>Umgebung</th></tr></thead>
+                    <thead><tr><th>Wo</th><th>Was</th><th>Fund</th><th>Umgebung</th><th></th></tr></thead>
                     <tbody>
                       {pruefung.funde.map((f, i) => (
                         <tr key={i}>
@@ -315,13 +346,21 @@ export default function ExposeEditor() {
                           <td><span className={`kennzeichen ${f.gruppe === 'person' ? 'ernst' : 'warnt'}`}>{f.hinweis}</span></td>
                           <td className="haupt">{f.treffer}</td>
                           <td className="leise">{f.umgebung}</td>
+                          <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
+                            <button onClick={() => schwaerzen(f)} className="knopf erste klein">Schwärzen</button>
+                            {' '}
+                            <button onClick={() => gehoertHinein(f)} className="knopf klein" title="Diese Nennung gehört hinein und soll nicht mehr gemeldet werden">
+                              gehört hinein
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                   <p className="leise" style={{ marginTop: '0.5rem' }}>
-                    Geschwärzt wird im Verwaltungsbereich, Berichte, Klarnamen. Dort steht je Fundstelle ein Vorschlag,
-                    und die Ersetzung lässt sich zurücknehmen.
+                    Der Vorschlag lässt sich beim Schwärzen ändern, „das Unternehmen" passt nicht in jeden Satz.
+                    Zurücknehmen lässt sich jede Ersetzung im Verwaltungsbereich unter Berichte; der ursprüngliche
+                    Text wird dafür aufbewahrt.
                   </p>
                 </>
               )}

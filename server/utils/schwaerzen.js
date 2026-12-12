@@ -80,6 +80,13 @@ const VORSCHLAG = {
     person: 'ein Mitglied der Geschäftsleitung',
     email: 'die hinterlegte Kontaktadresse',
     telefon: 'die hinterlegte Telefonnummer',
+    // Die Identität des Unternehmens (v0.539). Ein Firmenname ersatzlos
+    // gestrichen hinterlässt einen Satz ohne Subjekt; „das Unternehmen" ist
+    // die Formulierung, die in einem anonymen Exposé ohnehin üblich ist.
+    firmenname: 'das Unternehmen',
+    standort: 'die Region',
+    webadresse: 'die Internetseite des Unternehmens',
+    projektname: 'das Mandat',
   },
   en: {
     verkaeufer: 'the owner',
@@ -87,13 +94,18 @@ const VORSCHLAG = {
     person: 'a member of the management team',
     email: 'the contact address on file',
     telefon: 'the phone number on file',
+    firmenname: 'the company',
+    standort: 'the region',
+    webadresse: 'the company website',
+    projektname: 'the mandate',
   },
 };
 
 /**
  * Ein Vorschlag für diese Fundstelle.
  *
- * @param art     bekannt | anrede | titel | email | telefon | unterschrift
+ * @param art     bekannt | anrede | titel | email | telefon | unterschrift |
+ *                firmenname | standort | webadresse | projektname
  * @param rolle   verkaeufer | beratung | null, soweit bekannt
  * @param spalte  entscheidet über die Sprache: Spalten auf _en sind englisch
  */
@@ -101,6 +113,8 @@ function vorschlagFuer({ art, rolle, spalte } = {}) {
   const w = VORSCHLAG[String(spalte || '').endsWith('_en') ? 'en' : 'de'];
   if (art === 'email') return w.email;
   if (art === 'telefon') return w.telefon;
+  // Was das Unternehmen verrät, hat eigene Wendungen (v0.539).
+  if (w[art]) return w[art];
   if (rolle === 'seller' || rolle === 'verkaeufer') return w.verkaeufer;
   if (rolle === 'beratung' || rolle === 'advisor') return w.beratung;
   return w.person;

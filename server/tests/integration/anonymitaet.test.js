@@ -138,12 +138,74 @@ const PORT = 5623;
     ok('veroeffentlicht', r.status === 200, `${r.status} ${(r.text || '').slice(0, 120)}`);
   }
 
+  console.log('\n══ Schwaerzen aus dem Expose heraus (v0.539) ══');
+  {
+    await schreibe({ Sitz: 'Pegnitzstadt' }, [
+      { key: 'u', title: 'Das Unternehmen', body: 'Die Meier Elektrotechnik GmbH sucht eine Nachfolge. Ansprechpartner ist Herr Bergmann.' },
+    ]);
+    let r = await pruefeExpose(db, pid);
+    ok('die Funde bringen einen Vorschlag mit', r.funde.every((f) => f.vorschlag && f.vorschlag.length > 3),
+      JSON.stringify(r.funde.map((f) => [f.art, f.vorschlag])));
+    ok('fuer den Firmennamen heisst er „das Unternehmen"',
+      r.funde.some((f) => f.art === 'firmenname' && f.vorschlag === 'das Unternehmen'),
+      JSON.stringify(r.funde.map((f) => [f.art, f.vorschlag])));
+
+    const firmenfund = r.funde.find((f) => f.art === 'firmenname');
+    const s = await ruf(`/api/exposes/${pid}/schwaerzen`, {
+      token: tAdmin, methode: 'POST',
+      koerper: { spalte: firmenfund.quelle.spalte, pfad: firmenfund.quelle.pfad, treffer: firmenfund.treffer,
+        position: firmenfund.position, ersatz: 'Das Unternehmen', art: firmenfund.art },
+    });
+    ok('das Schwaerzen laeuft', s.status === 200, `${s.status} ${(s.text || '').slice(0, 140)}`);
+    const nachher = await db.get('SELECT sections_json FROM exposes WHERE project_id = ?', [pid]);
+    ok('der Name steht nicht mehr im Text', !/Meier Elektrotechnik/.test(nachher.sections_json), nachher.sections_json.slice(0, 120));
+    ok('und der Satz ist nicht zerrissen', /Das Unternehmen/.test(nachher.sections_json));
+    const protokoll = await db.get(
+      "SELECT * FROM schwaerzungen WHERE project_id = ? AND status = 'geschwaerzt' ORDER BY id DESC LIMIT 1", [pid]);
+    ok('die Ruecknahme ist moeglich, der Urtext liegt vor',
+      protokoll && /Meier Elektrotechnik/.test(protokoll.original || ''), String(protokoll && protokoll.id));
+
+    const leer = await ruf(`/api/exposes/${pid}/schwaerzen`, {
+      token: tAdmin, methode: 'POST',
+      koerper: { spalte: 'sections_json', pfad: '0', treffer: 'Bergmann', position: 0, ersatz: '  ' },
+    });
+    ok('eine leere Ersetzung wird abgewiesen', leer.status === 400, String(leer.status));
+    const fremd = await ruf(`/api/exposes/${pid}/schwaerzen`, {
+      token: tAdmin, methode: 'POST',
+      koerper: { spalte: 'full_description', pfad: null, treffer: 'x', position: 0, ersatz: 'y' },
+    });
+    ok('und eine Stelle ausserhalb des Exposés auch', fremd.status === 400, String(fremd.status));
+  }
+
+  console.log('\n══ Was hineingehoert, meldet sich nicht wieder ══');
+  {
+    let r = await pruefeExpose(db, pid);
+    const person = r.funde.find((f) => f.gruppe === 'person');
+    ok('eine Person ist noch da', !!person, JSON.stringify(r.funde.map((f) => f.treffer)));
+    const ohne = await ruf(`/api/exposes/${pid}/gewollt`, {
+      token: tAdmin, methode: 'POST',
+      koerper: { spalte: person.quelle.spalte, pfad: person.quelle.pfad, treffer: person.treffer, art: person.art },
+    });
+    ok('ohne Begruendung geht es nicht', ohne.status === 400 && ohne.json.code === 'GRUND_FEHLT', String(ohne.status));
+    const mit = await ruf(`/api/exposes/${pid}/gewollt`, {
+      token: tAdmin, methode: 'POST',
+      koerper: { spalte: person.quelle.spalte, pfad: person.quelle.pfad, treffer: person.treffer,
+        art: person.art, begruendung: 'Das ist unser Berater, der Name gehoert hinein.' },
+    });
+    ok('mit Begruendung schon', mit.status === 200, String(mit.status));
+    r = await pruefeExpose(db, pid);
+    ok('und die Stelle wird nicht mehr gemeldet',
+      !r.funde.some((f) => f.treffer === person.treffer), JSON.stringify(r.funde.map((f) => f.treffer)));
+  }
+
   console.log('\n══ Die Oberflaeche zeigt die Funde, statt sie zu verschlucken ══');
   {
     const quelle = require('fs').readFileSync(`${__dirname}/../../../client/src/pages/ExposeEditor.jsx`, 'utf8');
     ok('es gibt einen Knopf zum Pruefen', /Auf Anonymität prüfen/.test(quelle));
     ok('die Funde werden aufgelistet', /pruefung\.funde\.map/.test(quelle));
     ok('und nach dem Grund wird gefragt', /window\.prompt/.test(quelle) && /Prüfpfad/.test(quelle));
+    ok('geschwaerzt wird im Editor selbst', /async function schwaerzen/.test(quelle));
+    ok('und eine Nennung laesst sich als gewollt vermerken', /async function gehoertHinein/.test(quelle));
   }
 
   schluss();

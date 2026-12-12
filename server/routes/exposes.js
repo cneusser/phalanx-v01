@@ -155,6 +155,93 @@ router.get('/:projectId/anonymitaet', authenticate, wrap(async (req, res) => {
   res.json({ success: true, data: await pruefeExpose(db, Number(projectId)) });
 }));
 
+/**
+ * Eine Fundstelle im Exposé unkenntlich machen (v0.539).
+ *
+ * Gefunden wurde sie hier, geschwärzt wurde bisher im Verwaltungsbereich. Das
+ * ist ein Medienbruch an der falschen Stelle: Wer neunzehn Fundstellen
+ * abarbeiten will, wechselt neunzehn Mal die Seite und verliert dabei den
+ * Zusammenhang, in dem der Name steht.
+ *
+ * Gebaut wird dafür keine zweite Strecke. Es ist dieselbe Logik wie im
+ * Klarnamenbericht, nur erreichbar, wo gearbeitet wird. Eingeschränkt ist sie
+ * auf das Exposé dieses Mandats: Wer ein Mandat pflegen darf, soll nicht über
+ * diesen Weg in Detailangaben oder in den Datenraum schreiben können.
+ */
+router.post('/:projectId/schwaerzen', authenticate, wrap(async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  if (!(await canManage(req, projectId))) return res.status(403).json({ success: false, error: 'Kein Zugriff' });
+  const sch = require('../utils/schwaerzen');
+  const { spalte, pfad, treffer, position, ersatz, art } = req.body || {};
+
+  if (!treffer || !String(treffer).trim()) return res.status(400).json({ success: false, error: 'Es fehlt die Angabe, was ersetzt werden soll.' });
+  const neu = String(ersatz == null ? '' : ersatz).trim();
+  if (!neu) {
+    return res.status(400).json({ success: false,
+      error: 'Die Ersetzung darf nicht leer sein. Ein Name ersatzlos aus einem Satz entfernt '
+        + 'hinterlässt eine Lücke, die beim Lesen auffälliger ist als der Name.' });
+  }
+  if (neu.length > 200) return res.status(400).json({ success: false, error: 'Die Ersetzung ist zu lang.' });
+  if (!['keyfacts_json', 'sections_json'].includes(spalte)) {
+    return res.status(400).json({ success: false, error: 'Diese Stelle gehört nicht zum Exposé.' });
+  }
+
+  const zeile = await db.get('SELECT * FROM exposes WHERE project_id = ?', [projectId]);
+  if (!zeile) return res.status(404).json({ success: false, error: 'Die Fundstelle gibt es nicht mehr.' });
+
+  let gelesen;
+  try { gelesen = sch.jsonLesen(zeile[spalte], spalte, pfad); }
+  catch (e) { return res.status(400).json({ success: false, error: `Das Feld lässt sich nicht lesen: ${e.message}` }); }
+  if (gelesen.fehler) return res.status(409).json({ success: false, error: gelesen.fehler });
+
+  const stelle = sch.stelleFinden(gelesen.text, treffer, Number.isInteger(position) ? position : parseInt(position, 10));
+  if (!stelle.ok) return res.status(409).json({ success: false, code: 'STELLE_UNKLAR', error: stelle.grund });
+
+  const ersetzt = sch.ersetzen(gelesen.text, stelle.position, String(treffer).length, neu);
+  await db.run(`UPDATE exposes SET ${spalte} = ?, updated_at = now() WHERE id = ?`,
+    [sch.jsonSchreiben(gelesen.daten, spalte, pfad, ersetzt), zeile.id]);
+  const id = await db.insert(
+    `INSERT INTO schwaerzungen (tenant_id, project_id, quelle_tabelle, quelle_id, spalte, pfad,
+                                position, treffer, ersetzt_durch, original, art, status, wer)
+     VALUES (1, ?, 'exposes', ?, ?, ?, ?, ?, ?, ?, ?, 'geschwaerzt', ?) RETURNING id`,
+    [projectId, zeile.id, spalte, pfad || null, stelle.position, String(treffer), neu, gelesen.text, art || null, req.user.id]);
+
+  // Der Name selbst gehört nicht ins Protokoll: Er wäre sonst genau dort
+  // wieder lesbar, wo er gerade entfernt wurde.
+  db.auditLog(req.user.id, 'KLARNAME_GESCHWAERZT', 'project', projectId,
+    `Exposé ${spalte}${pfad ? `[${pfad}]` : ''} unkenntlich gemacht, Art ${art || 'unbekannt'}`, req.ip);
+  res.json({ success: true, data: { id, position: stelle.position, ersetzt_durch: neu } });
+}));
+
+/**
+ * Diese Nennung gehört hinein (v0.539).
+ *
+ * Der Name der Beratung etwa. Ohne diesen Weg fragt die Prüfung bei jeder
+ * Veröffentlichung erneut danach, und eine Meldung, die immer dasselbe sagt,
+ * wird weggeklickt. Genau dann übersieht man die eine, die zählt.
+ */
+router.post('/:projectId/gewollt', authenticate, wrap(async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  if (!(await canManage(req, projectId))) return res.status(403).json({ success: false, error: 'Kein Zugriff' });
+  const { spalte, pfad, treffer, art, begruendung } = req.body || {};
+  if (!treffer || !String(treffer).trim()) return res.status(400).json({ success: false, error: 'Angaben zur Fundstelle fehlen.' });
+  const grund = String(begruendung || '').trim();
+  if (grund.length < 5) {
+    return res.status(400).json({ success: false, code: 'GRUND_FEHLT',
+      error: 'Bitte nennen Sie den Grund. Er erklärt in einem halben Jahr, warum dieser Name im Exposé steht.' });
+  }
+  const zeile = await db.get('SELECT id FROM exposes WHERE project_id = ?', [projectId]);
+  if (!zeile) return res.status(404).json({ success: false, error: 'Kein Exposé zu diesem Mandat.' });
+  const id = await db.insert(
+    `INSERT INTO schwaerzungen (tenant_id, project_id, quelle_tabelle, quelle_id, spalte, pfad,
+                                treffer, art, status, begruendung, wer)
+     VALUES (1, ?, 'exposes', ?, ?, ?, ?, ?, 'gewollt', ?, ?) RETURNING id`,
+    [projectId, zeile.id, spalte, pfad || null, String(treffer), art || null, grund, req.user.id]);
+  db.auditLog(req.user.id, 'KLARNAME_GEWOLLT', 'project', projectId,
+    `Exposé ${spalte}${pfad ? `[${pfad}]` : ''}: Nennung bleibt stehen. Begründung: ${grund}`, req.ip);
+  res.json({ success: true, data: { id } });
+}));
+
 router.post('/:projectId/publish', authenticate, wrap(async (req, res) => {
   const projectId = req.params.projectId;
   if (!(await canManage(req, projectId))) return res.status(403).json({ success: false, error: 'Kein Zugriff' });
