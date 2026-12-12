@@ -44,8 +44,11 @@ export default function Longlist() {
     e.preventDefault();
     if (!suche.trim()) { setTreffer([]); return; }
     try {
+      // v0.541: api.get reicht bereits data.data heraus, also die Liste selbst.
+      // Der frühere Griff nach d.contacts lief deshalb immer ins Leere, und die
+      // Suche blieb stumm, obwohl der Server Treffer lieferte.
       const d = await api.get(`/crm/contacts?q=${encodeURIComponent(suche.trim())}&limit=20`);
-      setTreffer(d.contacts || []);
+      setTreffer(Array.isArray(d) ? d : (d?.contacts || []));
     } catch (err) { setMsg('Fehler bei der Suche: ' + err.message); }
   }
 
