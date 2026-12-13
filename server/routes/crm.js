@@ -3194,13 +3194,16 @@ const campaigns = require('../utils/campaigns');
 // Empfänger-Vorschau: wer bekommt die Mail: und wer nicht (mit Begründung)
 router.post('/deals/:projectId/campaign/preview', ...isStaff, wrap(async (req, res) => {
   const ids = (req.body.contact_ids || []).slice(0, 200).map(Number).filter(Boolean);
+  const { nichtFreigegebene, GRUND_NICHT_FREIGEGEBEN } = require('../utils/longlist');
+  const gesperrt = await scoped(req, (t) => nichtFreigegebene(t, Number(req.params.projectId), ids));
   const rows = [];
   for (const cid of ids) {
     const k = await scoped(req, (t) => t.get('SELECT * FROM crm_contacts WHERE id = ?', [cid]));
     if (!k) continue;
     const name = [k.first_name, k.last_name].filter(Boolean).join(' ');
     let skip = null;
-    if (!k.email) skip = 'keine E-Mail-Adresse';
+    if (gesperrt.has(cid)) skip = GRUND_NICHT_FREIGEGEBEN;
+    else if (!k.email) skip = 'keine E-Mail-Adresse';
     else if (k.contact_status === 'do_not_contact' || k.consent_status === 'opt_out') skip = 'Widerspruch, wird nie angeschrieben';
     rows.push({
       id: cid, name, email: k.email, skip,
@@ -3230,10 +3233,24 @@ router.post('/deals/:projectId/campaign', ...isStaff, canSend, wrap(async (req, 
     [tenant, projectId, req.body.name || `Ansprache ${project.codename}`,
      req.body.subject || null, req.body.intro || null, remind, req.user.id]));
 
+  // v0.542: Wer in diesem Mandat noch auf Stufe 0 steht, ist vom Verkaeufer
+  // nicht freigegeben. Eine Mail an ihn waere am Mandanten vorbei, und die
+  // laesst sich nicht zurueckholen.
+  const { nichtFreigegebene, GRUND_NICHT_FREIGEGEBEN } = require('../utils/longlist');
+  const gesperrt = await scoped(req, (t) => nichtFreigegebene(t, projectId, ids));
+
   const sent = [], skipped = [];
   for (const cid of ids) {
     const k = await scoped(req, (t) => t.get('SELECT * FROM crm_contacts WHERE id = ?', [cid]));
     if (!k || !k.email) { skipped.push({ id: cid, reason: 'keine E-Mail' }); continue; }
+    if (gesperrt.has(cid)) {
+      skipped.push({ id: cid, email: k.email, reason: GRUND_NICHT_FREIGEGEBEN });
+      await scoped(req, (t) => t.run(`
+        INSERT INTO crm_campaign_recipients (tenant_id, campaign_id, contact_id, email, status, skip_reason)
+        VALUES (?, ?, ?, ?, 'skipped', ?) ON CONFLICT (campaign_id, contact_id) DO NOTHING`,
+        [tenant, campaignId, cid, k.email, GRUND_NICHT_FREIGEGEBEN])).catch(() => {});
+      continue;
+    }
     if (k.contact_status === 'do_not_contact' || k.consent_status === 'opt_out') {
       skipped.push({ id: cid, email: k.email, reason: 'Widerspruch' });
       await scoped(req, (t) => t.run(`
@@ -3607,6 +3624,11 @@ router.post('/deals/:projectId/send-template', ...isStaff, canSend, wrap(async (
     [tenant, projectId, `${tpl.name}: ${project.codename}`,
      req.body.subject || tpl.subject, req.body.body || null, remind, req.user.id, tpl.key]));
 
+  // v0.542: dieselbe Sperre wie beim Mandats-Mailing. Eine Prozess-Mail an
+  // jemanden, den der Verkaeufer nie freigegeben hat, waere derselbe Fehler.
+  const { nichtFreigegebene, GRUND_NICHT_FREIGEGEBEN } = require('../utils/longlist');
+  const gesperrt = await scoped(req, (t) => nichtFreigegebene(t, projectId, ids));
+
   const sent = [], skipped = [];
   for (const cid of ids) {
     const k = await scoped(req, (t) => t.get(`
@@ -3614,6 +3636,14 @@ router.post('/deals/:projectId/send-template', ...isStaff, canSend, wrap(async (
                     WHERE cc.contact_id = k.id AND cc.ended_on IS NULL LIMIT 1) AS company_name
       FROM crm_contacts k WHERE k.id = ?`, [cid]));
     if (!k || !k.email) { skipped.push({ id: cid, reason: 'keine E-Mail' }); continue; }
+    if (gesperrt.has(cid)) {
+      skipped.push({ id: cid, email: k.email, reason: GRUND_NICHT_FREIGEGEBEN });
+      await scoped(req, (t) => t.run(`
+        INSERT INTO crm_campaign_recipients (tenant_id, campaign_id, contact_id, email, status, skip_reason)
+        VALUES (?, ?, ?, ?, 'skipped', ?) ON CONFLICT (campaign_id, contact_id) DO NOTHING`,
+        [tenant, campaignId, cid, k.email, GRUND_NICHT_FREIGEGEBEN])).catch(() => {});
+      continue;
+    }
     if (k.contact_status === 'do_not_contact' || k.consent_status === 'opt_out') {
       skipped.push({ id: cid, email: k.email, reason: 'Widerspruch' });
       await scoped(req, (t) => t.run(`

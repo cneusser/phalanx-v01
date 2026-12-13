@@ -76,4 +76,35 @@ function passungGueltig(wert) {
   return wert == null || wert === '' || PASSUNG.includes(String(wert));
 }
 
-module.exports = { longlist, PASSUNG, passungGueltig };
+// ── Die Freigabe ist eine Sperre, nicht nur eine Anzeige (v0.542) ────────────
+//
+// Stufe 0 heisst: wir schlagen jemanden vor, der Verkaeufer hat noch nicht
+// zugestimmt. Wer in diesem Zustand eine Mail bekommt, ist am Mandanten vorbei
+// angeschrieben worden, und das laesst sich nicht zurueckholen. Deshalb hindert
+// die Stufe den Versand, statt nur eine Farbe zu setzen.
+//
+// Bewusst eng: Nur wer in DIESEM Mandat auf Stufe 0 steht, wird gesperrt. Wer
+// dort gar nicht gefuehrt wird, hat mit der Longlist nichts zu tun und wird wie
+// bisher behandelt.
+const GRUND_NICHT_FREIGEGEBEN = 'noch nicht freigegeben';
+
+/**
+ * Welche dieser Kontakte stehen in diesem Mandat noch auf Stufe 0?
+ *
+ * @param {object} t    Abfragehelfer mit all(), bereits auf den Mandanten begrenzt
+ * @param {number} projectId
+ * @param {number[]} contactIds
+ * @returns {Promise<Set<number>>}
+ */
+async function nichtFreigegebene(t, projectId, contactIds) {
+  const ids = (contactIds || []).map(Number).filter(Boolean);
+  if (!ids.length) return new Set();
+  const platzhalter = ids.map(() => '?').join(', ');
+  const zeilen = await t.all(`
+    SELECT contact_id FROM crm_deal_parties
+     WHERE project_id = ? AND funnel_stage = 0 AND contact_id IN (${platzhalter})`,
+  [projectId, ...ids]).catch(() => []);
+  return new Set((zeilen || []).map((z) => Number(z.contact_id)));
+}
+
+module.exports = { longlist, PASSUNG, passungGueltig, nichtFreigegebene, GRUND_NICHT_FREIGEGEBEN };

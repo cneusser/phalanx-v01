@@ -14,8 +14,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ChevronLeft, Plus, Search } from 'lucide-react';
+import { ChevronLeft, Plus, Search, Send } from 'lucide-react';
 import { api } from '../api/client';
+import AnspracheModal from '../components/AnspracheModal';
 
 const PASSUNGEN = [['hoch', 'hoch'], ['mittel', 'mittel'], ['niedrig', 'niedrig']];
 
@@ -27,6 +28,7 @@ export default function Longlist() {
   const [suche, setSuche] = useState('');
   const [treffer, setTreffer] = useState([]);
   const [auswahl, setAuswahl] = useState([]);
+  const [ansprache, setAnsprache] = useState(false);
 
   const laden = useCallback(async () => {
     try { setDaten(await api.get(`/crm/deals/${pid}/longlist`)); }
@@ -87,10 +89,11 @@ export default function Longlist() {
   }
 
   async function freigeben() {
-    if (!auswahl.length) return;
-    if (!window.confirm(`${auswahl.length} Kandidaten auf die Shortlist heben. Angesprochen wird damit noch niemand.`)) return;
+    const ids = markVorgeschlagen.map((e) => e.id);
+    if (!ids.length) return;
+    if (!window.confirm(`${ids.length} Kandidaten auf die Shortlist heben. Angesprochen wird damit noch niemand.`)) return;
     try {
-      const r = await api.post(`/crm/deals/${pid}/longlist/freigeben`, { ids: auswahl });
+      const r = await api.post(`/crm/deals/${pid}/longlist/freigeben`, { ids });
       setMsg(`${r.freigegeben} freigegeben.`);
       setAuswahl([]); await laden();
     } catch (e) { setMsg('Fehler: ' + e.message); }
@@ -98,7 +101,21 @@ export default function Longlist() {
 
   const eintraege = (daten && daten.eintraege) || [];
   const zahlen = (daten && daten.zahlen) || {};
-  const offen = eintraege.filter((e) => e.stand === 'vorgeschlagen');
+  const waehlbar = eintraege.filter((e) => e.stand !== 'aussortiert');
+
+  // ── Was mit der Auswahl geschehen kann, haengt am Stand (v0.542) ──────────
+  //
+  // Zwei Schritte, die nicht vertauscht werden duerfen: freigeben ist die
+  // Zustimmung des Verkaeufers, ansprechen ist die erste Mail nach draussen.
+  // Deshalb entscheidet nicht ein Knopf, sondern der Stand der markierten
+  // Zeilen, was angeboten wird.
+  const markierte = eintraege.filter((e) => auswahl.includes(e.id));
+  const markVorgeschlagen = markierte.filter((e) => e.stand === 'vorgeschlagen');
+  const markFreigegeben = markierte.filter((e) => e.stand === 'freigegeben');
+  // Eine Firma ohne Ansprechpartner kann auf der Liste stehen, aber nicht
+  // angeschrieben werden. Das soll man vor dem Klick sehen, nicht danach.
+  const anspracheIds = markFreigegeben.map((e) => e.contact_id).filter(Boolean);
+  const ohneAnsprechpartner = markFreigegeben.length - anspracheIds.length;
 
   return (
     <div className="flaeche" style={{ minHeight: '100vh', padding: '1.5rem' }}>
@@ -169,7 +186,21 @@ export default function Longlist() {
           <div className="tafel-koerper">
             {auswahl.length > 0 && (
               <div className="werkzeuge">
-                <button onClick={freigeben} className="knopf erste">Auf die Shortlist heben</button>
+                {markVorgeschlagen.length > 0 && (
+                  <button onClick={freigeben} className="knopf erste">
+                    {markVorgeschlagen.length} auf die Shortlist heben
+                  </button>
+                )}
+                {markFreigegeben.length > 0 && (
+                  <button onClick={() => setAnsprache(true)} className="knopf erste" disabled={!anspracheIds.length}>
+                    <Send size={11} /> {anspracheIds.length} ansprechen
+                  </button>
+                )}
+                {ohneAnsprechpartner > 0 && (
+                  <span className="beiwort">
+                    {ohneAnsprechpartner} ohne Ansprechpartner, dafür zuerst einen Kontakt hinterlegen
+                  </span>
+                )}
                 <button onClick={() => setAuswahl([])} className="knopf">Auswahl aufheben</button>
               </div>
             )}
@@ -181,8 +212,8 @@ export default function Longlist() {
                   <tr>
                     <th style={{ width: 30 }}>
                       <input type="checkbox"
-                        checked={offen.length > 0 && auswahl.length === offen.length}
-                        onChange={() => setAuswahl(auswahl.length === offen.length ? [] : offen.map((e) => e.id))} />
+                        checked={waehlbar.length > 0 && auswahl.length === waehlbar.length}
+                        onChange={() => setAuswahl(auswahl.length === waehlbar.length ? [] : waehlbar.map((e) => e.id))} />
                     </th>
                     <th>Kandidat</th><th>Passung</th><th>Stand</th><th>Notiz</th><th></th>
                   </tr>
@@ -191,7 +222,7 @@ export default function Longlist() {
                   {eintraege.map((e) => (
                     <tr key={e.id} style={e.stand === 'aussortiert' ? { opacity: 0.6 } : undefined}>
                       <td>
-                        {e.stand === 'vorgeschlagen' && (
+                        {e.stand !== 'aussortiert' && (
                           <input type="checkbox" checked={auswahl.includes(e.id)}
                             onChange={() => setAuswahl((a) => (a.includes(e.id) ? a.filter((x) => x !== e.id) : [...a, e.id]))} />
                         )}
@@ -231,6 +262,20 @@ export default function Longlist() {
           </div>
         </div>
       </div>
+
+      {ansprache && projekt && (
+        <AnspracheModal
+          project={projekt}
+          contactIds={anspracheIds}
+          onClose={() => setAnsprache(false)}
+          onSent={(r) => {
+            setAnsprache(false); setAuswahl([]); laden();
+            setMsg(`Ansprache versendet: ${r.sent} Kontakt(e), ${r.skipped} übersprungen. `
+              + 'Wer angeschrieben wurde, steht ab jetzt im Funnel, nicht mehr auf dieser Liste.');
+          }}
+          show={setMsg}
+        />
+      )}
     </div>
   );
 }
