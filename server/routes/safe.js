@@ -134,9 +134,18 @@ async function ensureFolderPath(req, projectId, parentId, segments) {
     // v0.519: Ohne Rücksicht auf Gross- und Kleinschreibung suchen. Sonst legt
     // ein Import „Finanzen" neben ein vorhandenes „finanzen", und beide sehen
     // in der Liste gleich aus.
-    let f = await scoped(req, (t) => t.get(
-      `SELECT id FROM safe_items WHERE project_id = ? AND is_folder = 1 AND lower(btrim(name)) = lower(btrim(?)) AND deleted_at IS NULL AND ${pid == null ? 'parent_id IS NULL' : 'parent_id = ?'}`,
-      pid == null ? [projectId, seg] : [projectId, seg, pid]));
+    // v0.545: Ohne Ruecksicht auf ein fuehrendes Nummernpraefix suchen. Die
+    // Oberflaeche blendet „1 ", „2. " und „3) " seit jeher aus, weil das eine
+    // Sortierhilfe ist. Wurde hier mit Praefix verglichen, fand „1 Transaktion"
+    // vom Laufwerk das vorhandene „Transaktion" nicht, und es entstand ein
+    // zweiter Ordner, der in der Liste genauso hiess wie der erste.
+    const { ordnerSchluessel } = require('../utils/abgleich');
+    const geschwister = await scoped(req, (t) => t.all(
+      `SELECT id, name FROM safe_items WHERE project_id = ? AND is_folder = 1 AND deleted_at IS NULL
+        AND ${pid == null ? 'parent_id IS NULL' : 'parent_id = ?'}`,
+      pid == null ? [projectId] : [projectId, pid]));
+    const gesucht = ordnerSchluessel(seg);
+    let f = (geschwister || []).find((g) => ordnerSchluessel(g.name) === gesucht) || null;
     if (!f) {
       const pos = await nextPosition(req, projectId, pid);
       const id = await scoped(req, (t) => t.insert(
@@ -802,7 +811,8 @@ router.post('/:projectId/umstrukturieren', authenticate, wrap(async (req, res) =
   const maxTiefe = Math.max(1, Number((req.body || {}).max_tiefe ?? 2));
   const aktionen = [];
 
-  const schluessel = (n) => String(n || '').replace(/^\s*\d+(\.\d+)*[.)]?\s+/, '').trim().toLowerCase();
+  // v0.545: dieselbe Regel wie ueberall sonst, aus einer Datei.
+  const { ordnerSchluessel: schluessel } = require('../utils/abgleich');
 
   const alle = await scoped(req, (t) => t.all(
     'SELECT id, parent_id, name, is_folder FROM safe_items WHERE project_id = ? AND deleted_at IS NULL', [projectId]));
@@ -892,6 +902,107 @@ router.post('/:projectId/umstrukturieren', authenticate, wrap(async (req, res) =
   }
   const verbleibendOben = lebend().filter((i) => i.parent_id == null && Number(i.is_folder) === 1).length;
   res.json({ success: true, data: { aktionen, anzahl: aktionen.length, ordner_oben: verbleibendOben, trocken } });
+}));
+
+// ── Doppelte Ordner zusammenfuehren (v0.545) ────────────────────────────────
+//
+// Anlass: Nach dem ersten vollstaendigen Upload des eigenen VDR stand jeder
+// Bereich zweimal da. Die Ursache ist behoben, aber die entstandenen Paare
+// bleiben stehen, und von Hand sind das sieben Ordner mit allem, was darunter
+// haengt.
+//
+// Zusammengefuehrt wird in den aelteren Ordner, denn an dem haengen die
+// Freigaben. Geloescht wird nichts: Eine Datei, die im Ziel schon Byte fuer
+// Byte identisch liegt, wandert in den Papierkorb, alles andere wird
+// verschoben. Geleerte Huellen gehen ebenfalls nur in den Papierkorb.
+//
+// Mit dry: true rechnet die Route nur und schreibt nichts.
+router.post('/:projectId/ordner-zusammenfuehren', authenticate, wrap(async (req, res) => {
+  if (!(await guard(req, res))) return;
+  const projectId = Number(req.params.projectId);
+  const trocken = (req.body || {}).dry === true;
+  const { ordnerSchluessel } = require('../utils/abgleich');
+
+  const alle = await scoped(req, (t) => t.all(
+    `SELECT id, parent_id, name, is_folder, checksum_sha256, version
+       FROM safe_items WHERE project_id = ? AND deleted_at IS NULL ORDER BY id ASC`, [projectId]));
+  const weg = new Set();                       // was in den Papierkorb geht
+  const aktionen = [];
+  const kinderVon = (pid) => alle.filter((i) => !weg.has(i.id)
+    && (pid == null ? i.parent_id == null : Number(i.parent_id) === Number(pid)));
+
+  async function verschiebe(id, zielId) {
+    const eintrag = alle.find((i) => i.id === id);
+    if (eintrag) eintrag.parent_id = zielId;
+    if (trocken) return;
+    const pos = await nextPosition(req, projectId, zielId);
+    await scoped(req, (t) => t.run('UPDATE safe_items SET parent_id = ?, position = ? WHERE id = ?', [zielId, pos, id]));
+  }
+  async function inPapierkorb(id) {
+    weg.add(id);
+    if (!trocken) await scoped(req, (t) => t.run('UPDATE safe_items SET deleted_at = now() WHERE id = ?', [id]));
+  }
+
+  // Fuehrt quelle in ziel zusammen, rekursiv, damit nicht eine Ebene tiefer
+  // dasselbe Paar wieder entsteht.
+  async function fuehreZusammen(quelle, ziel, pfad) {
+    for (const kind of kinderVon(quelle.id)) {
+      const geschwister = kinderVon(ziel.id);
+      if (Number(kind.is_folder) === 1) {
+        const treffer = geschwister.find((g) => Number(g.is_folder) === 1
+          && ordnerSchluessel(g.name) === ordnerSchluessel(kind.name));
+        if (treffer) { await fuehreZusammen(kind, treffer, `${pfad}/${kind.name}`); continue; }
+        await verschiebe(kind.id, ziel.id);
+        aktionen.push(`Ordner verschoben: ${pfad}/${kind.name}`);
+        continue;
+      }
+      const gleich = geschwister.find((g) => Number(g.is_folder) === 0
+        && String(g.name).trim().toLowerCase() === String(kind.name).trim().toLowerCase()
+        && g.checksum_sha256 && kind.checksum_sha256
+        && String(g.checksum_sha256).toLowerCase() === String(kind.checksum_sha256).toLowerCase());
+      if (gleich) {
+        await inPapierkorb(kind.id);
+        aktionen.push(`Dublette in den Papierkorb: ${pfad}/${kind.name}`);
+        continue;
+      }
+      await verschiebe(kind.id, ziel.id);
+      aktionen.push(`Datei verschoben: ${pfad}/${kind.name}`);
+    }
+    if (kinderVon(quelle.id).length === 0) {
+      await inPapierkorb(quelle.id);
+      aktionen.push(`Leere Hülle in den Papierkorb: ${pfad}`);
+    }
+  }
+
+  // Ebene fuer Ebene, von oben nach unten.
+  async function ebene(pid, pfad) {
+    const ordner = kinderVon(pid).filter((i) => Number(i.is_folder) === 1);
+    const gruppen = new Map();
+    for (const o of ordner) {
+      const k = ordnerSchluessel(o.name);
+      if (!gruppen.has(k)) gruppen.set(k, []);
+      gruppen.get(k).push(o);
+    }
+    for (const [, liste] of gruppen) {
+      if (liste.length < 2) continue;
+      const [ziel, ...quellen] = liste.sort((a, b) => a.id - b.id);
+      for (const q of quellen) {
+        aktionen.push(`„${q.name}" wird in „${ziel.name}" zusammengeführt`);
+        await fuehreZusammen(q, ziel, `${pfad}/${q.name}`);
+      }
+    }
+    for (const o of kinderVon(pid).filter((i) => Number(i.is_folder) === 1)) {
+      await ebene(o.id, `${pfad}/${o.name}`);
+    }
+  }
+
+  await ebene(null, '');
+
+  if (!trocken && aktionen.length) {
+    db.auditLog(req.user.id, 'SAFE_ORDNER_ZUSAMMENGEFUEHRT', 'project', projectId,
+      `${aktionen.length} Aktion(en)`, req.ip);
+  }
+  res.json({ success: true, data: { aktionen, anzahl: aktionen.length, trocken } });
 }));
 
 // ── Speicher-Umzug auf Cloudflare R2 (v0.393) ───────────────────────────────

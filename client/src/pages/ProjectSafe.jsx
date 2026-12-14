@@ -193,6 +193,29 @@ export default function ProjectSafe() {
       load(parent);
     } catch (e) { setMsg('Fehler: ' + e.message); }
   }
+  // ── Doppelte Ordner zusammenführen (v0.545) ───────────────────────────────
+  //
+  // Erst rechnen, dann fragen, dann schreiben. Die Liste der Aktionen steht in
+  // der Rückfrage, und sie ist der ganze Punkt: Wer sieben Bereiche
+  // zusammenführt, will vorher lesen, was mit den Dateien darunter geschieht.
+  async function dublettenZusammenfuehren() {
+    setMsg('');
+    try {
+      const probe = await api.post(`/safe/${pid}/ordner-zusammenfuehren`, { dry: true });
+      if (!probe.anzahl) { setMsg('Keine doppelten Ordner gefunden.'); return; }
+      const vorschau = probe.aktionen.slice(0, 12).join('\n')
+        + (probe.anzahl > 12 ? `\n… und ${probe.anzahl - 12} weitere` : '');
+      if (!window.confirm(
+        `${probe.anzahl} Schritt(e). Zusammengeführt wird jeweils in den älteren Ordner, `
+        + 'weil daran die Freigaben hängen.\n\n'
+        + 'Gelöscht wird nichts: Inhaltsgleiche Dateien und geleerte Ordner wandern in den Papierkorb.\n\n'
+        + vorschau)) return;
+      const d = await api.post(`/safe/${pid}/ordner-zusammenfuehren`, {});
+      setMsg(`Zusammengeführt: ${d.anzahl} Schritt(e).`);
+      load(parent);
+    } catch (e) { setMsg('Fehler: ' + e.message); }
+  }
+
   // Struktur zusammenführen: Vorschlag, den man vor dem Anwenden anpassen kann.
   async function stdVorschau() {
     setStdBusy(true); setMsg('');
@@ -648,6 +671,7 @@ export default function ProjectSafe() {
           <button onClick={speicherUmzug} disabled={!!umzug} title="Dateien dieses Mandats in den Cloudflare-Speicher kopieren (nichts wird gelöscht)" style={btn('var(--f-papier)', C.navy, true)}><HardDrive size={15} /> {umzug || 'Speicher-Umzug'}</button>
           <button onClick={() => { setStdOffen(true); setStdPlan(null); stdVorschau(); }} title="Diesen Datenraum auf die einheitliche Struktur umbauen: sieben Bereiche, zwei Ebenen" style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Einheitliche Struktur</button>
           <button onClick={() => { setPlanOffen(true); setPlanVorschau(null); }} title="Zwei Gliederungen zu einer zusammenführen und die Tiefe begrenzen" style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Struktur aufräumen</button>
+          <button onClick={dublettenZusammenfuehren} title="Ordner, die auf derselben Ebene denselben Namen tragen, in den älteren zusammenführen. Es wird nichts gelöscht." style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Doppelte Ordner</button>
           <button onClick={() => showReport ? setShowReport(false) : loadReport()} style={btn('var(--f-papier)', showReport ? C.accent : C.muted, true)}><BarChart3 size={15} /> Zugriffe</button>
           <button onClick={() => showTrash ? setShowTrash(false) : loadTrash()} style={btn('var(--f-papier)', showTrash ? 'var(--f-rot)' : C.muted, true)}><Trash2 size={15} /> Papierkorb</button>
           <input ref={fileInput} type="file" multiple hidden onChange={e => doUpload(Array.from(e.target.files), false)} />

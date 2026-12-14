@@ -38,6 +38,34 @@ function schluessel(name) {
   return String(name == null ? '' : name).trim().toLowerCase();
 }
 
+// ── Die Nummer vor dem Ordnernamen gehoert zur Sortierung (v0.545) ──────────
+//
+// Anlass: Beim ersten vollstaendigen Upload des eigenen VDR stand anschliessend
+// jeder der sieben Bereiche zweimal da. In der Liste sahen beide gleich aus,
+// „Transaktion" und „Transaktion", und wer sie ansieht, haelt das fuer einen
+// Fehler der Anzeige.
+//
+// Dahinter steckte eine alte Unstimmigkeit: Die Oberflaeche blendet ein
+// fuehrendes „1 ", „2. " oder „3) " seit jeher aus, weil es eine
+// Sortierhilfe ist und kein Teil des Namens. Verglichen wurde beim Anlegen
+// aber mit Praefix. „1 Transaktion" vom Laufwerk fand deshalb das vorhandene
+// „Transaktion" nicht, und es entstand ein zweiter Ordner mit demselben
+// sichtbaren Namen.
+//
+// Was die Oberflaeche nicht zeigt, darf ueber Gleichheit nicht entscheiden.
+// Diese Funktion ist ab jetzt die eine Stelle, die sagt, wann zwei
+// ORDNER derselbe sind. Fuer Dateien gilt sie nicht: Dort kann eine Nummer
+// den Unterschied zwischen zwei Unterlagen ausmachen.
+// Erlaubt sind „1 ", „2. ", „3) ", „4 - " und „1.2 ". Eine Zahl, die ohne
+// Leerzeichen am Namen klebt, bleibt dagegen stehen: „10_Bestand" ist ein
+// Ordnername und kein nummeriertes „Bestand". Lieber ein Ordner zu viel als
+// zwei verschiedene, die faelschlich zu einem werden.
+const NUMMER_VORN = /^\s*\d+(\.\d+)*\s*[.)_-]?\s+/;
+
+function ordnerSchluessel(name) {
+  return schluessel(String(name == null ? '' : name).replace(NUMMER_VORN, ''));
+}
+
 /**
  * Nur die Ordner behalten, die wirklich leer sind (v0.519).
  *
@@ -118,7 +146,10 @@ async function plan(db, { projectId, parentId = null, manifest = [], ordner = []
     kinder.get(k).push(i);
   }
   const finde = (pid, name, ordner) => (kinder.get(pid == null ? '' : String(pid)) || [])
-    .find((i) => !!i.is_folder === ordner && schluessel(i.name) === schluessel(name));
+    // v0.545: Ordner ohne Nummernpraefix vergleichen, Dateien mit.
+    .find((i) => !!i.is_folder === ordner
+      && (ordner ? ordnerSchluessel(i.name) === ordnerSchluessel(name)
+        : schluessel(i.name) === schluessel(name)));
 
   const eintraege = [];
   const neueOrdner = new Set();
@@ -263,4 +294,4 @@ async function plan(db, { projectId, parentId = null, manifest = [], ordner = []
   return { eintraege, neue_ordner: [...neueOrdner].sort(), nur_online: nurOnline, zahlen, fremd };
 }
 
-module.exports = { plan, nurLeereOrdner, teile, schluessel };
+module.exports = { plan, nurLeereOrdner, teile, schluessel, ordnerSchluessel };
