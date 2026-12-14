@@ -304,8 +304,9 @@ export default function ProjectSafe() {
 
   useEffect(() => { load(null); }, [load]);
   useEffect(() => { if (project) document.title = `Safe · ${project.codename}, CapitalMatch`; return () => { document.title = 'CapitalMatch'; }; }, [project]);
-  // Ordner-Upload zuverlässig aktivieren (Attribute per Ref setzen)
-  useEffect(() => { if (dirInput.current) { dirInput.current.setAttribute('webkitdirectory', ''); dirInput.current.setAttribute('directory', ''); } }, []);
+  // v0.544: Der frühere Effekt, der die Ordnerauswahl hier einmalig gesetzt
+  // hat, ist entfallen. Die Attribute stehen jetzt am Element selbst, siehe
+  // weiter unten bei der Dateiauswahl.
 
   async function createFolder() {
     const name = window.prompt('Name des neuen Ordners:');
@@ -650,7 +651,23 @@ export default function ProjectSafe() {
           <button onClick={() => showReport ? setShowReport(false) : loadReport()} style={btn('var(--f-papier)', showReport ? C.accent : C.muted, true)}><BarChart3 size={15} /> Zugriffe</button>
           <button onClick={() => showTrash ? setShowTrash(false) : loadTrash()} style={btn('var(--f-papier)', showTrash ? 'var(--f-rot)' : C.muted, true)}><Trash2 size={15} /> Papierkorb</button>
           <input ref={fileInput} type="file" multiple hidden onChange={e => doUpload(Array.from(e.target.files), false)} />
-          <input ref={dirInput} type="file" hidden multiple onChange={e => doUpload(Array.from(e.target.files), true)} />
+          {/* ── Die Ordnerauswahl haengt am Element, nicht an einem Effekt (v0.544)
+              Vorher wurden webkitdirectory und directory in einem useEffect mit
+              leerer Abhaengigkeitsliste gesetzt. Der laeuft einmal. Entsteht das
+              Element danach neu, und das tut es hier, steht es ohne die beiden
+              Attribute da: Der Knopf oeffnet dann die gewoehnliche
+              Dateiauswahl, und ein Ordner laesst sich gar nicht waehlen.
+              Jetzt stehen sie im Element selbst, und der Ref-Rueckruf setzt sie
+              bei jedem Einhaengen noch einmal. Zwei Wege zum selben Ziel sind
+              hier richtig: Welcher der beiden in welchem Browser greift, soll
+              nicht die Frage sein, die ueber einen Upload entscheidet. */}
+          <input
+            ref={(el) => {
+              dirInput.current = el;
+              if (el) { el.setAttribute('webkitdirectory', ''); el.setAttribute('directory', ''); }
+            }}
+            type="file" hidden multiple webkitdirectory="" directory=""
+            onChange={e => doUpload(Array.from(e.target.files), true)} />
         </div>
         )}
 
