@@ -1085,7 +1085,8 @@ export default function ProjectSafe() {
 
             <div style={{ display: 'flex', gap: '1.4rem', flexWrap: 'wrap', margin: '0.7rem 0 1rem' }}>
               {[['neu', plan.zahlen.neu], ['unverändert', plan.zahlen.unveraendert],
-                ['geändert', plan.zahlen.geaendert], ['neue Ordner', plan.zahlen.neue_ordner]].map(([l, n]) => (
+                ['geändert', plan.zahlen.geaendert], ['neue Ordner', plan.zahlen.neue_ordner],
+                ['nur im Datenraum', plan.zahlen.nur_online || 0]].map(([l, n]) => (
                 <div key={l}>
                   <div style={{ fontSize: '1.3rem', fontWeight: 700, color: C.navy }}>{n}</div>
                   <div style={{ fontSize: '0.72rem', color: C.muted }}>{l}</div>
@@ -1111,6 +1112,27 @@ export default function ProjectSafe() {
                   {plan.neue_ordner.map((o) => (
                     <div key={o} style={{ fontSize: '0.74rem', color: o.includes('/') ? 'var(--f-tinte)' : 'var(--f-warn)' }}>
                       {o}{o.includes('/') ? '' : '  (auf der obersten Ebene)'}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ── Die andere Richtung (v0.543) ──────────────────────────────
+                Was im Datenraum steht und im mitgebrachten Ordner fehlt. Ein
+                Hinweis, mehr nicht: Hier gibt es bewusst keinen Knopf, der
+                etwas entfernt. Wer eine Unterlage herausnehmen will, tut das
+                einzeln und sieht dabei, was er tut. */}
+            {(plan.nur_online || []).length > 0 && (
+              <div style={{ marginBottom: '0.8rem' }}>
+                <div style={{ fontSize: '0.76rem', color: C.muted, marginBottom: 4 }}>
+                  Diese Unterlagen stehen im Datenraum, im mitgebrachten Ordner fehlen sie.
+                  Sie bleiben, wo sie sind. Gelöscht wird hier nichts.
+                </div>
+                <div style={{ maxHeight: 120, overflow: 'auto', border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.4rem 0.6rem' }}>
+                  {plan.nur_online.map((d) => (
+                    <div key={d.id} style={{ fontSize: '0.74rem', color: 'var(--f-tinte)' }}>
+                      {d.pfad}{d.fassung > 1 ? `  (Fassung ${d.fassung})` : ''}
                     </div>
                   ))}
                 </div>

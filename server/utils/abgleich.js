@@ -185,12 +185,67 @@ async function plan(db, { projectId, parentId = null, manifest = [], ordner = []
     if (t.length) obersteGesamt.add(schluessel(t[0]));
   }
 
+  // ── Die andere Richtung: was steht hier, das Sie nicht mitbringen? (v0.543)
+  //
+  // Bis hierher sah der Plan nur, was ankommt. Wer seinen Ordner auf dem
+  // Laufwerk fuehrt und den Datenraum nachziehen laesst, will aber die zweite
+  // Haelfte wissen: Wo laufen die beiden Staende auseinander? Eine Unterlage,
+  // die online steht und lokal nicht mehr existiert, ist entweder dort
+  // geloescht worden oder sie ist hier nie angekommen. Beides will man sehen,
+  // und beides sieht man heute nicht.
+  //
+  // Zwei Einschraenkungen, beide mit Absicht:
+  //
+  //   · Gemeldet werden nur Ordner, die beide Seiten kennen. Sonst wuerde ein
+  //     Upload eines einzelnen Hauptordners den gesamten uebrigen Datenraum
+  //     als „fehlt lokal" auffuehren, und der Hinweis waere wertlos.
+  //   · Es bleibt ein Hinweis. Es gibt hier keinen Weg, der etwas entfernt,
+  //     und es soll keiner entstehen. Wer etwas aus dem Datenraum nehmen will,
+  //     tut das einzeln und bewusst.
+  const mitgebracht = new Map();               // Ordner-Id -> Set der Dateinamen
+  const pfadZu = new Map();                    // Ordner-Id -> Pfad in Worten
+  for (const e of manifest || []) {
+    const t = teile(e && e.pfad);
+    if (!t.length) continue;
+    t.pop();
+    let pid = parentId;
+    let gefunden = true;
+    for (const stueck of t) {
+      const treffer = gefunden ? finde(pid, stueck, true) : null;
+      if (!treffer) { gefunden = false; break; }
+      pid = treffer.id;
+    }
+    if (!gefunden) continue;                   // der Ordner ist neu, dort steht nichts
+    const k = pid == null ? '' : String(pid);
+    if (!mitgebracht.has(k)) mitgebracht.set(k, new Set());
+    mitgebracht.get(k).add(schluessel(teile(e.pfad).pop()));
+    pfadZu.set(k, t.join('/'));
+  }
+
+  const nurOnline = [];
+  for (const [k, namen] of mitgebracht) {
+    for (const i of kinder.get(k) || []) {
+      if (i.is_folder) continue;
+      if (namen.has(schluessel(i.name))) continue;
+      nurOnline.push({
+        id: i.id,
+        name: i.name,
+        ordner: pfadZu.get(k) || null,
+        pfad: [pfadZu.get(k), i.name].filter(Boolean).join('/'),
+        groesse: Number(i.size || 0),
+        fassung: Number(i.version || 1),
+      });
+    }
+  }
+  nurOnline.sort((a, b) => a.pfad.localeCompare(b.pfad, 'de'));
+
   const zahlen = {
     gesamt: eintraege.length,
     neu: eintraege.filter((e) => e.art === 'neu').length,
     unveraendert: eintraege.filter((e) => e.art === 'unveraendert').length,
     geaendert: eintraege.filter((e) => e.art === 'geaendert').length,
     neue_ordner: neueOrdner.size,
+    nur_online: nurOnline.length,
   };
 
   // ── Der Hinweis auf ein fremdes Mandat (v0.519) ───────────────────────────
@@ -205,7 +260,7 @@ async function plan(db, { projectId, parentId = null, manifest = [], ordner = []
       + 'Unterlagen zu diesem Mandat gehören.'
     : null;
 
-  return { eintraege, neue_ordner: [...neueOrdner].sort(), zahlen, fremd };
+  return { eintraege, neue_ordner: [...neueOrdner].sort(), nur_online: nurOnline, zahlen, fremd };
 }
 
 module.exports = { plan, nurLeereOrdner, teile, schluessel };
