@@ -792,9 +792,88 @@ function startScheduler() {
   setInterval(tick, c.intervalMin * 60 * 1000);
 }
 
+// ── Wo steckt diese Person? (v0.548) ────────────────────────────────────────
+//
+// Anlass: Ein Mandant stand in Phalanx OS, trug das richtige Schlagwort, der
+// Vollabgleich lief, und hier kam er trotzdem nicht an. Ab diesem Punkt war
+// Raten das einzige Werkzeug, und Raten ist bei einer Schnittstelle zwischen
+// zwei Systemen besonders teuer: Jede Seite sieht nur die eigene Haelfte.
+//
+// Diese Funktion beantwortet eine einzige Frage, dafuer eindeutig: Liefert der
+// Pool diese Person, und unter welchem Schlagwort? Daraus folgt die Diagnose
+// von selbst:
+//
+//   im Pool unter einem unserer Schlagworte  → der Fehler liegt hier
+//   im Pool, aber unter keinem davon         → das Schlagwort passt nicht
+//   gar nicht im Pool                        → die Schnittstelle liefert ihn nicht
+//
+// Gelesen wird nur. Die Grenze von zehn Seiten je Schlagwort ist Absicht: Eine
+// Diagnose darf nicht selbst zum Problem werden.
+async function suchePerson(suchwort, { client = null, maxSeiten = 10 } = {}) {
+  const q = String(suchwort || '').trim().toLowerCase();
+  if (q.length < 3) return { fehler: 'Bitte mindestens drei Zeichen.' };
+  if (!isConfigured()) return { fehler: 'Phalanx OS ist nicht konfiguriert.' };
+
+  const c = config();
+  const cl = client || httpClient();
+  const passt = (pc) => {
+    const { consented, nonConsented } = pickEmails(pc);
+    const felder = [...consented, ...nonConsented,
+      `${pc.first_name || ''} ${pc.last_name || ''}`.trim(), pc.last_name || '', pc.company || ''];
+    return felder.some((f) => String(f || '').toLowerCase().includes(q));
+  };
+
+  // Ohne Filter beantwortet die Frage, ob es am Schlagwort liegt.
+  const abschnitte = [{ tag: null, titel: 'ohne Schlagwort' },
+    ...c.tags.map((t) => ({ tag: t, titel: t }))];
+  const ergebnis = [];
+  for (const a of abschnitte) {
+    let gelesen = 0;
+    const treffer = [];
+    let fehler = null;
+    try {
+      for (let seite = 0; seite < maxSeiten; seite++) {
+        // eslint-disable-next-line no-await-in-loop
+        const zeilen = await cl.getContacts({ tag: a.tag || undefined, limit: 200, offset: seite * 200 });
+        if (!zeilen || !zeilen.length) break;
+        gelesen += zeilen.length;
+        for (const pc of zeilen) {
+          if (!passt(pc)) continue;
+          const { consented, nonConsented } = pickEmails(pc);
+          treffer.push({
+            pool_contact_id: String(pc.id),
+            name: `${pc.first_name || ''} ${pc.last_name || ''}`.trim(),
+            emails: [...consented, ...nonConsented].slice(0, 3),
+            firma: pc.company || null,
+          });
+        }
+        if (zeilen.length < 200) break;
+      }
+    } catch (e) { fehler = e.message; }
+    ergebnis.push({ ...a, gelesen, treffer, fehler });
+  }
+
+  // Und was steht hier? Ohne diese Haelfte faehrt man im Kreis.
+  const hier = await db.all(
+    `SELECT id, first_name, last_name, email, pool_contact_id FROM crm_contacts
+      WHERE lower(coalesce(email,'')) LIKE ? OR lower(coalesce(last_name,'')) LIKE ? LIMIT 10`,
+    [`%${q}%`, `%${q}%`]).catch(() => []);
+
+  const imPool = ergebnis.some((e) => e.treffer.length);
+  const unterSchlagwort = ergebnis.some((e) => e.tag && e.treffer.length);
+  const befund = !imPool
+    ? 'Der Pool liefert diese Person nicht. Dann liegt es an der Schnittstelle oder am Bestand drüben, nicht hier.'
+    : (unterSchlagwort
+      ? 'Der Pool liefert sie unter einem unserer Schlagworte. Dann liegt es an der Verarbeitung hier.'
+      : 'Der Pool kennt sie, aber unter keinem unserer Schlagworte. Dann passt das Schlagwort nicht zur Abfrage.');
+
+  return { suchwort: q, abschnitte: ergebnis, hier: hier || [], befund };
+}
+
 module.exports = {
   // Produktion
   startScheduler, syncNow, drainOutbox, enqueueWriteback, merkeStand, status, ping, discovery, getPoolToken, config, isConfigured,
+  suchePerson,
   nachlauf, nachlaufZahlen, nachlaufProtokoll, buildWritebackBody,
   // Kern (für Tests und Wiederverwendung)
   runSync, reconcileOne, buildCreateFields, buildEnrichPatch, buildWritebackBody, zeilenAus,

@@ -1818,6 +1818,15 @@ router.get('/phalanx/ping', ...isAdmin, wrap(async (req, res) => {
   res.json({ success: true, data: await phalanxPool.ping() });
 }));
 
+// v0.548: Wo steckt diese Person? Liest nur und beantwortet die Frage, an
+// welcher der beiden Seiten es liegt.
+router.get('/phalanx/suche', ...isAdmin, wrap(async (req, res) => {
+  const d = await phalanxPool.suchePerson(req.query.q || '');
+  if (d.fehler) return res.status(400).json({ success: false, error: d.fehler });
+  db.auditLog(req.user.id, 'PHALANX_SUCHE', 'system', null, String(req.query.q || '').slice(0, 80), req.ip);
+  res.json({ success: true, data: d });
+}));
+
 router.post('/phalanx/sync', ...isAdmin, darfCrmPflegen, wrap(async (req, res) => {
   if (!phalanxPool.isConfigured()) return res.status(503).json({ success: false, error: 'Phalanx OS ist nicht konfiguriert.' });
   // voll=true liest den ganzen Pool, nicht nur das seit dem letzten Lauf Geänderte.

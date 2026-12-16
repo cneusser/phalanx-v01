@@ -1062,6 +1062,18 @@ export default function Admin() {
       setPhalanx(st); setPhalanxReviews(rev || []);
     } catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
   }
+  // v0.548: Eine Person im Pool suchen, mit und ohne Schlagwort.
+  const [phalanxSuche, setPhalanxSuche] = useState('');
+  const [phalanxFund, setPhalanxFund] = useState(null);
+  const [phalanxSuchBusy, setPhalanxSuchBusy] = useState(false);
+  async function phalanxSuchen() {
+    if (phalanxSuche.trim().length < 3) { showMsg('Bitte mindestens drei Zeichen.', 'error'); return; }
+    setPhalanxSuchBusy(true);
+    try { setPhalanxFund(await api.get(`/admin/phalanx/suche?q=${encodeURIComponent(phalanxSuche.trim())}`)); }
+    catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
+    finally { setPhalanxSuchBusy(false); }
+  }
+
   // voll=true ignoriert den Zeitstempel des letzten Laufs und liest den ganzen Pool.
   async function runPhalanxSync(voll = false) {
     setPhalanxBusy(true);
@@ -2159,6 +2171,57 @@ export default function Admin() {
               <button onClick={pingPhalanx} disabled={phalanxBusy} style={{ background: C.card, color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: phalanxBusy ? 'default' : 'pointer' }}>Verbindung prüfen</button>
               <button onClick={() => runPhalanxSync(false)} disabled={phalanxBusy || !phalanx?.configured} style={{ background: (phalanxBusy || !phalanx?.configured) ? 'var(--f-leiser)' : 'var(--f-gut)', color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: (phalanxBusy || !phalanx?.configured) ? 'default' : 'pointer' }}>{phalanxBusy ? 'Bitte warten…' : 'Jetzt synchronisieren'}</button>
               <button onClick={() => runPhalanxSync(true)} disabled={phalanxBusy || !phalanx?.configured} title="Liest den ganzen Pool, nicht nur das seit dem letzten Lauf Geänderte" style={{ background: 'var(--f-papier)', color: C.navy, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem', fontSize: '0.82rem', fontWeight: 700, cursor: (phalanxBusy || !phalanx?.configured) ? 'default' : 'pointer' }}>Vollabgleich</button>
+            </div>
+          </div>
+
+          {/* ── Wo steckt diese Person? (v0.548) ──────────────────────────
+              Zwischen zwei Systemen sieht jede Seite nur die eigene Hälfte,
+              und ab da ist Raten das einzige Werkzeug. Diese Suche liest den
+              Pool mit und ohne Schlagwort und sagt, an welcher Seite es liegt. */}
+          <div className="tafel" style={{ marginBottom: '1rem' }}>
+            <div className="tafel-kopf">
+              <h2>Wo steckt diese Person?</h2>
+              <span className="beiwort">liest nur, ändert nichts</span>
+            </div>
+            <div className="tafel-koerper">
+              <form className="werkzeuge" onSubmit={(e) => { e.preventDefault(); phalanxSuchen(); }}>
+                <div className="wachsend" style={{ maxWidth: 420 }}>
+                  <input value={phalanxSuche} onChange={(e) => setPhalanxSuche(e.target.value)}
+                    placeholder="E-Mail, Nachname oder Firma" />
+                </div>
+                <button type="submit" className="knopf" disabled={phalanxSuchBusy}>
+                  {phalanxSuchBusy ? 'Wird gesucht…' : 'Im Pool suchen'}
+                </button>
+              </form>
+              {phalanxFund && (
+                <div style={{ marginTop: '0.7rem' }}>
+                  <div className="meldung">{phalanxFund.befund}</div>
+                  <table className="liste">
+                    <thead><tr><th>Abfrage</th><th>gelesen</th><th>Treffer</th></tr></thead>
+                    <tbody>
+                      {phalanxFund.abschnitte.map((a) => (
+                        <tr key={a.titel}>
+                          <td><span className="haupt">{a.titel}</span>
+                            {a.fehler && <div className="leise">Fehler: {a.fehler}</div>}</td>
+                          <td>{a.gelesen}</td>
+                          <td>
+                            {a.treffer.length === 0 ? <span className="leise">keiner</span>
+                              : a.treffer.map((t) => (
+                                <div key={t.pool_contact_id} className="leise">
+                                  {t.name} · {t.emails.join(', ') || 'ohne Adresse'} · Pool {t.pool_contact_id}
+                                </div>
+                              ))}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="leise" style={{ marginTop: '0.4rem' }}>
+                    Hier in CapitalMatch: {phalanxFund.hier.length === 0 ? 'kein Eintrag'
+                      : phalanxFund.hier.map((h) => `${[h.first_name, h.last_name].filter(Boolean).join(' ')} (${h.email || 'ohne Adresse'}${h.pool_contact_id ? ', verknüpft' : ''})`).join(' · ')}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
