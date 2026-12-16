@@ -1809,6 +1809,23 @@ router.get('/:projectId/klarnamen-pruefung', authenticate, wrap(async (req, res)
   res.json({ success: true, data: { ...r, bekannte_namen: bekannt.length, sperrliste: sperre } });
 }));
 
+// ── Stimmt die Nummerierung noch? (v0.549) ─────────────────────────────────
+//
+// Die Nummer ist die Sprache, in der ueber Unterlagen gesprochen wird: In der
+// Q&A-Liste und im Kaufvertrag steht „siehe 7.1.3". Sagt die Nummer etwas
+// anderes als der Baum, widersprechen sich zwei Quellen, und das faellt
+// niemandem auf, bis jemand die falsche Datei oeffnet.
+//
+// Gemeldet wird, geaendert nichts: Umnummerieren braeche Verweise, die
+// ausserhalb der Plattform stehen.
+router.get('/:projectId/nummern-pruefung', authenticate, wrap(async (req, res) => {
+  if (!(await guard(req, res))) return;
+  const alle = await scoped(req, (t) => t.all(
+    `SELECT id, parent_id, name, is_folder FROM safe_items
+      WHERE project_id = ? AND deleted_at IS NULL`, [req.params.projectId]));
+  res.json({ success: true, data: require('../utils/nummernPruefung').pruefe(alle || []) });
+}));
+
 // ── Gefundene Dateien in den Clean-Team-Bereich legen (v0.547) ─────────────
 //
 // Das Kennzeichen „vertraulich" sperrt die Datei, laesst sie aber stehen, wo

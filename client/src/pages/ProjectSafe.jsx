@@ -193,6 +193,25 @@ export default function ProjectSafe() {
       load(parent);
     } catch (e) { setMsg('Fehler: ' + e.message); }
   }
+  // ── Stimmt die Nummerierung noch? (v0.549) ────────────────────────────────
+  //
+  // „7.2" als Ordner, „7.1.3" als Inhalt: Eines von beiden ist falsch, und von
+  // aussen sieht man nicht, welches. Die Prüfung meldet solche Stellen, ändert
+  // aber nichts, denn Verweise auf eine Nummer stehen auch ausserhalb der
+  // Plattform, in der Q&A-Liste und im Vertrag.
+  const [nummern, setNummern] = useState(null);
+  const [nummernBusy, setNummernBusy] = useState(false);
+
+  async function nummernPruefen() {
+    setNummernBusy(true); setMsg('');
+    try {
+      const d = await api.get(`/safe/${pid}/nummern-pruefung`);
+      setNummern(d);
+      if (!d.zahlen.gesamt) setMsg(`Nummerierung geprüft: ${d.zahlen.ordner} Ordner, nichts Auffälliges.`);
+    } catch (e) { setMsg('Fehler: ' + e.message); }
+    setNummernBusy(false);
+  }
+
   // ── Personendaten im Datenraum (v0.547) ───────────────────────────────────
   //
   // Die Prüfung gibt es seit v0.479, aber es führte kein Weg zu ihr. Eine
@@ -712,6 +731,7 @@ export default function ProjectSafe() {
           <button onClick={() => { setPlanOffen(true); setPlanVorschau(null); }} title="Zwei Gliederungen zu einer zusammenführen und die Tiefe begrenzen" style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Struktur aufräumen</button>
           <button onClick={dublettenZusammenfuehren} title="Ordner, die auf derselben Ebene denselben Namen tragen, in den älteren zusammenführen. Es wird nichts gelöscht." style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Doppelte Ordner</button>
           <button onClick={personendatenPruefen} disabled={pdBusy} title="Alle Dateien auf Namen, Adressen und Nummern durchsuchen. Es wird nichts geändert." style={btn('var(--f-papier)', C.navy, true)}><ShieldCheck size={15} /> {pdBusy ? 'Wird geprüft…' : 'Personendaten'}</button>
+          <button onClick={nummernPruefen} disabled={nummernBusy} title="Stimmt die Nummerierung der Ordner noch mit dem Baum überein? Es wird nichts geändert." style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> {nummernBusy ? 'Wird geprüft…' : 'Nummerierung'}</button>
           <button onClick={() => showReport ? setShowReport(false) : loadReport()} style={btn('var(--f-papier)', showReport ? C.accent : C.muted, true)}><BarChart3 size={15} /> Zugriffe</button>
           <button onClick={() => showTrash ? setShowTrash(false) : loadTrash()} style={btn('var(--f-papier)', showTrash ? 'var(--f-rot)' : C.muted, true)}><Trash2 size={15} /> Papierkorb</button>
           <input ref={fileInput} type="file" multiple hidden onChange={e => doUpload(Array.from(e.target.files), false)} />
@@ -1147,6 +1167,49 @@ export default function ProjectSafe() {
         <GrantsDialog projectId={pid} item={grantItem} C={C}
           onClose={() => setGrantItem(null)}
           onChanged={() => load(parent)} />
+      )}
+
+      {/* ── Nummerierung (v0.549) ───────────────────────────────────────── */}
+      {nummern && nummern.zahlen.gesamt > 0 && (
+        <div onClick={() => setNummern(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(13,27,54,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 330, padding: '1rem' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.4rem 1.5rem', width: 'min(840px, 100%)', maxHeight: '84vh', overflow: 'auto' }}>
+            <div style={{ fontWeight: 700, color: C.navy, marginBottom: '0.3rem' }}>Nummerierung</div>
+            <p style={{ fontSize: '0.78rem', color: C.muted, lineHeight: 1.6, margin: '0 0 0.9rem' }}>
+              In der Q&amp;A-Liste und im Vertrag steht „siehe 7.1.3", nicht „der dritte Ordner von oben".
+              Sagt die Nummer etwas anderes als der Baum, zeigen zwei Quellen auf dieselbe Sache und
+              widersprechen sich. Geändert wird hier nichts: Umnummerieren bricht Verweise, die
+              ausserhalb der Plattform stehen.
+            </p>
+            <div style={{ display: 'flex', gap: '1.4rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+              {[['Ordner', nummern.zahlen.ordner], ['passt nicht zur Ebene', nummern.zahlen.passt_nicht_zur_ebene],
+                ['doppelt', nummern.zahlen.doppelt_auf_der_ebene], ['ohne Nummer', nummern.zahlen.ohne_nummer]].map(([l, n]) => (
+                <div key={l}>
+                  <div style={{ fontSize: '1.3rem', fontWeight: 700, color: C.navy }}>{n}</div>
+                  <div style={{ fontSize: '0.72rem', color: C.muted }}>{l}</div>
+                </div>
+              ))}
+            </div>
+            <table style={{ width: '100%', fontSize: '0.78rem', borderCollapse: 'collapse' }}>
+              <tbody>
+                {nummern.funde.map((f) => (
+                  <tr key={`${f.id}-${f.art}`} style={{ borderTop: '1px solid var(--f-weich)' }}>
+                    <td style={{ padding: '0.4rem 0.3rem' }}>
+                      <div style={{ color: C.text }}>{f.name}</div>
+                      <div style={{ color: C.muted, fontSize: '0.72rem' }}>{f.pfad || 'auf der obersten Ebene'}</div>
+                    </td>
+                    <td style={{ padding: '0.4rem 0.3rem', color: C.muted }}>
+                      {f.grund}{f.erwartet ? `, erwartet wäre ${f.erwartet}` : ''}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
+              <button onClick={() => setNummern(null)}
+                style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 1rem', background: 'var(--f-papier)', fontSize: '0.82rem', fontWeight: 700, color: C.muted, cursor: 'pointer' }}>Schliessen</button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* ── Personendaten im Datenraum (v0.547) ─────────────────────────────
