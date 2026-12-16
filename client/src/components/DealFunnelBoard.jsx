@@ -99,6 +99,61 @@ export default function DealFunnelBoard({ show }) {
   }, [suche, gewaehlt]);
 
 
+  // ── Kein Treffer, dann anlegen (v0.546) ───────────────────────────────────
+  //
+  // Anlass: Ein Mandant stand in Phalanx OS, aber nicht hier. Der Pool zieht
+  // nur drei Schlagworte, und das ist richtig so, denn CapitalMatch braucht die
+  // Zielgruppen der Ansprache und nicht den ganzen Bestand. Nur endete der Weg
+  // damit an einem Satz: „Kein Treffer." Wer hier steht, will nicht in ein
+  // anderes Werkzeug wechseln, sondern weiterarbeiten.
+  //
+  // Der Name aus dem Suchfeld wird uebernommen: Was man einmal getippt hat,
+  // tippt man nicht noch einmal.
+  const [neuOffen, setNeuOffen] = useState(false);
+  const [neu, setNeu] = useState({ first_name: '', last_name: '', email: '', company_name: '' });
+  const [neuBusy, setNeuBusy] = useState(false);
+
+  function neuAnlegenOeffnen() {
+    const teile = suche.trim().split(/\s+/).filter(Boolean);
+    const nach = teile.length > 1 ? teile[teile.length - 1] : (teile[0] || '');
+    const vor = teile.length > 1 ? teile.slice(0, -1).join(' ') : '';
+    setNeu({ first_name: vor, last_name: nach, email: '', company_name: '' });
+    setNeuOffen(true);
+  }
+
+  async function neuAnlegen() {
+    if (!neu.last_name.trim()) { show('Ohne Nachnamen geht es nicht.'); return; }
+    setNeuBusy(true);
+    try {
+      let id = null;
+      try {
+        const r = await api.post('/crm/contacts', {
+          first_name: neu.first_name.trim() || null,
+          last_name: neu.last_name.trim(),
+          email: neu.email.trim() || null,
+          company_name: neu.company_name.trim() || null,
+        });
+        id = r.id;
+      } catch (e) {
+        // Die E-Mail gibt es schon. Dann ist der Kontakt da und nur nicht
+        // gefunden worden, etwa weil er anders geschrieben steht. Zwei
+        // Eintraege fuer dieselbe Person waeren der schlechtere Ausgang.
+        if (e.status === 409) {
+          show('Diese E-Mail steht schon im Bestand. Bitte oben nach ihr suchen.');
+          setNeuBusy(false); return;
+        }
+        throw e;
+      }
+      await api.post(`/crm/deals/${active}/parties`, {
+        contact_id: Number(id), party_role: addRole, funnel_stage: Number(addStage),
+      });
+      setNeuOffen(false); setSuche(''); setTreffer(null); setGewaehlt(null); setAddContact('');
+      await loadBoard();
+      show('Kontakt angelegt und zum Mandat hinzugefügt.');
+    } catch (e) { show('Fehler: ' + e.message); }
+    setNeuBusy(false);
+  }
+
   async function addParty() {
     if (!addContact || !active) return;
     try {
@@ -390,6 +445,12 @@ export default function DealFunnelBoard({ show }) {
                 {!sucheLaeuft && treffer.length === 0 && (
                   <div style={{ padding: '0.5rem 0.7rem', fontSize: '0.78rem', color: C.muted }}>
                     Kein Treffer. Die Suche geht über Vorname, Nachname, E-Mail, Telefon und Ort, in beliebiger Reihenfolge.
+                    <div style={{ marginTop: '0.5rem' }}>
+                      <button onClick={neuAnlegenOeffnen}
+                        style={{ background: C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 7, padding: '0.35rem 0.8rem', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+                        „{suche.trim()}" als Kontakt anlegen
+                      </button>
+                    </div>
                   </div>
                 )}
                 {treffer.slice(0, 25).map((k) => {
@@ -903,6 +964,39 @@ export default function DealFunnelBoard({ show }) {
       )}
 
       {!deals.length && <div style={{ padding: '2rem', textAlign: 'center', color: C.muted }}>Noch keine Mandate mit Beteiligten.</div>}
+
+      {/* v0.546: Anlegen aus der Suche heraus, mit der Rolle und der Stufe,
+          die oben schon gewählt sind. Ein Kontakt, der hier entsteht, wird
+          beim nächsten Abgleich über die E-Mail mit dem Eintrag in Phalanx OS
+          verbunden; eine Dublette entsteht also nicht. */}
+      {neuOffen && (
+        <div onClick={() => setNeuOffen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(13,27,54,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.4rem', width: 'min(460px, 100%)' }}>
+            <h3 style={{ margin: '0 0 0.3rem', color: C.navy, fontSize: '1.02rem' }}>Kontakt anlegen</h3>
+            <p style={{ margin: '0 0 1rem', fontSize: '0.78rem', color: C.muted, lineHeight: 1.55 }}>
+              Er wird gleich als {ROLE_LABEL[addRole] || addRole} auf Stufe {addStage} zu diesem Mandat
+              hinzugefügt. Im Kontaktbestand steht er danach wie jeder andere.
+            </p>
+            {[['first_name', 'Vorname'], ['last_name', 'Nachname'], ['email', 'E-Mail'], ['company_name', 'Firma']].map(([f, l]) => (
+              <div key={f} style={{ marginBottom: '0.6rem' }}>
+                <label style={{ fontSize: '0.76rem', fontWeight: 700, color: C.text }}>
+                  {l}{f === 'last_name' ? '' : ' (optional)'}
+                </label>
+                <input value={neu[f]} onChange={(e) => setNeu((n) => ({ ...n, [f]: e.target.value }))}
+                  style={{ ...SELECT, marginTop: '0.25rem' }} />
+              </div>
+            ))}
+            <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
+              <button onClick={() => setNeuOffen(false)}
+                style={{ background: 'var(--f-papier)', color: C.muted, border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 1rem', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>Abbrechen</button>
+              <button onClick={neuAnlegen} disabled={neuBusy || !neu.last_name.trim()}
+                style={{ background: neuBusy || !neu.last_name.trim() ? 'var(--f-linie-stark)' : C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.5rem 1.2rem', fontSize: '0.82rem', fontWeight: 700, cursor: neuBusy ? 'default' : 'pointer' }}>
+                {neuBusy ? 'Wird angelegt…' : 'Anlegen und hinzufügen'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {campaign && deal && (
         <AnspracheModal

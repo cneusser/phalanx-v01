@@ -1809,6 +1809,44 @@ router.get('/:projectId/klarnamen-pruefung', authenticate, wrap(async (req, res)
   res.json({ success: true, data: { ...r, bekannte_namen: bekannt.length, sperrliste: sperre } });
 }));
 
+// ── Gefundene Dateien in den Clean-Team-Bereich legen (v0.547) ─────────────
+//
+// Das Kennzeichen „vertraulich" sperrt die Datei, laesst sie aber stehen, wo
+// sie ist. Fuer eine Gehaltsliste in „5 Personal" ist das zu wenig: Der
+// Bereich wird als Ganzes weitergereicht, und was dort liegt, wird
+// frueher oder spaeter mitgenommen. Deshalb hier der zweite Weg, der die
+// Datei dorthin bringt, wo sie hingehoert.
+//
+// Verschoben wird, nicht kopiert, und das Kennzeichen wird gleich mitgesetzt.
+// Geloescht wird nichts.
+router.post('/:projectId/klarnamen-pruefung/clean-team', authenticate, wrap(async (req, res) => {
+  if (!(await guard(req, res))) return;
+  const projectId = Number(req.params.projectId);
+  const ids = Array.isArray(req.body.ids) ? req.body.ids.map(Number).filter(Boolean) : [];
+  if (!ids.length) return res.status(400).json({ success: false, error: 'Bitte mindestens eine Datei auswählen.' });
+
+  // Den Bereich suchen, ohne Ruecksicht auf ein Nummernpraefix (v0.545), und
+  // nur anlegen, wenn es ihn wirklich nicht gibt.
+  const ziel = await ensureFolderPath(req, projectId, null, ['Clean Team']);
+
+  const treffer = await scoped(req, (t) => t.all(
+    `SELECT id, name, parent_id FROM safe_items WHERE project_id = ? AND deleted_at IS NULL AND is_folder = 0
+       AND id IN (${ids.map(() => '?').join(',')})`, [projectId, ...ids]));
+  const bewegt = [];
+  for (const i of treffer) {
+    if (Number(i.parent_id) === Number(ziel)) continue;     // liegt schon dort
+    // eslint-disable-next-line no-await-in-loop
+    const pos = await nextPosition(req, projectId, ziel);
+    // eslint-disable-next-line no-await-in-loop
+    await scoped(req, (t) => t.run(
+      'UPDATE safe_items SET parent_id = ?, position = ?, confidential = 1 WHERE id = ?', [ziel, pos, i.id]));
+    bewegt.push(i.name);
+  }
+  db.auditLog(req.user.id, 'SAFE_KLARNAMEN_CLEAN_TEAM', 'project', projectId,
+    `${bewegt.length} Datei(en) in den Clean-Team-Bereich`, req.ip);
+  res.json({ success: true, data: { verschoben: bewegt.length, namen: bewegt, ordner_id: ziel } });
+}));
+
 // Gefundene Dateien als vertraulich kennzeichnen (Clean Team). Das ist die
 // Stufe, die es heute gibt: Der Eintrag erscheint für Unberechtigte nur als
 // gesperrt. Ein eigener Bereich mit eigenem Schlüssel kommt in Sprint 2.

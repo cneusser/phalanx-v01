@@ -791,6 +791,24 @@ router.post('/contacts', ...isStaff, canWrite, wrap(async (req, res) => {
      ['active', 'do_not_contact', 'bounced'].includes(req.body.contact_status) ? req.body.contact_status : 'active',
      req.user.id]));
 
+  // ── Die Firma darf ein Name sein (v0.546) ────────────────────────────────
+  //
+  // Anlass: Ein Mandant stand in Phalanx OS, aber nicht hier, weil der Pool nur
+  // drei Schlagworte zieht. Im Funnel hiess es „Kein Treffer", und damit war
+  // der Weg zu Ende. Wer an dieser Stelle einen Kontakt anlegt, hat den
+  // Firmennamen im Kopf und keine Firmenkennung. Ohne diesen Zweig muesste er
+  // die Firma erst woanders suchen oder anlegen, und genau dort bricht man ab.
+  if (!req.body.company_id && req.body.company_name) {
+    const name = String(req.body.company_name).trim();
+    if (name) {
+      const da = await scoped(req, (t) => t.get(
+        'SELECT id FROM crm_companies WHERE lower(btrim(name)) = lower(btrim(?)) LIMIT 1', [name]));
+      req.body.company_id = da ? da.id : await scoped(req, (t) => t.insert(
+        'INSERT INTO crm_companies (tenant_id, name, created_by) VALUES (?, ?, ?) RETURNING id',
+        [req.tenantId || 1, name, req.user.id]));
+    }
+  }
+
   // Optional direkt einem Unternehmen zuordnen
   if (req.body.company_id) {
     await scoped(req, (t) => t.run(

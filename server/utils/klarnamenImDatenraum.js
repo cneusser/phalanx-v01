@@ -78,12 +78,24 @@ function bewerteDatei(datei, bekannt = [], sperre = []) {
   if (funde.length) {
     stufe = 'treffer';
     grund = `${funde.length} Fundstelle${funde.length === 1 ? '' : 'n'}`;
+  } else if (!geprueft) {
+    // ── Ungeprüft sticht Verdacht (v0.547) ──────────────────────────────
+    //
+    // Vorher stand hier der Verdacht zuerst. Ein eingescannter Arbeitsvertrag
+    // in einem Ordner „Personal" wurde dadurch als „Verdacht" gemeldet, und
+    // das liest sich wie ein Ergebnis: angesehen, auffällig benannt, sonst
+    // nichts gefunden. Angesehen wurde er aber nie, denn er hat keinen Text.
+    //
+    // Die beiden Aussagen sind verschieden wertvoll. „Der Name deutet auf
+    // Personaldaten" ist eine Vermutung. „Diese Datei wurde inhaltlich nicht
+    // geprüft" ist eine Lücke, und Lücken gehören nach vorne. Der Verdacht
+    // geht nicht verloren, er steht im Grund daneben.
+    stufe = 'ungeprueft';
+    grund = 'kein Text gewonnen, etwa ein Scan oder eine Tabelle'
+      + (woerter.length ? `; Name oder Ordner deutet auf Personaldaten (${woerter.join(', ')})` : '');
   } else if (woerter.length) {
     stufe = 'verdacht';
     grund = `Name oder Ordner deutet auf Personaldaten (${woerter.join(', ')})`;
-  } else if (!geprueft) {
-    stufe = 'ungeprueft';
-    grund = 'kein Text gewonnen, etwa ein Scan oder eine Tabelle';
   }
   return {
     id: datei.id,

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api, getToken } from '../api/client';
-import { Folder, File, Image as ImageIcon, Upload, FolderPlus, Trash2, Download, Share2, ChevronLeft, RotateCcw, HardDrive, X, Eye, BarChart3, Edit2, ChevronUp, ChevronDown, Bell, Search, Eraser, Lock, Unlock, Package, KeyRound, FolderInput } from 'lucide-react';
+import { Folder, File, Image as ImageIcon, Upload, FolderPlus, Trash2, Download, Share2, ChevronLeft, RotateCcw, HardDrive, X, Eye, BarChart3, Edit2, ChevronUp, ChevronDown, Bell, Search, Eraser, Lock, Unlock, Package, KeyRound, FolderInput, ShieldCheck } from 'lucide-react';
 import GrantsDialog from '../components/GrantsDialog';
 import { ladeAlles } from '../utils/hochladen';
 
@@ -193,6 +193,45 @@ export default function ProjectSafe() {
       load(parent);
     } catch (e) { setMsg('Fehler: ' + e.message); }
   }
+  // ── Personendaten im Datenraum (v0.547) ───────────────────────────────────
+  //
+  // Die Prüfung gibt es seit v0.479, aber es führte kein Weg zu ihr. Eine
+  // Prüfung, die niemand aufrufen kann, ist keine.
+  //
+  // Drei Stufen, und die dritte ist die wichtige: „kein Text gewonnen" heisst
+  // nicht sauber, sondern ungeprüft. Ein eingescanntes Blatt ohne Textebene
+  // sieht sonst aus wie eine unauffällige Datei, und das ist bei einer
+  // Personendatenprüfung die gefährlichste Antwort.
+  const [pdPruefung, setPdPruefung] = useState(null);
+  const [pdBusy, setPdBusy] = useState(false);
+  const [pdWahl, setPdWahl] = useState([]);
+  const [pdNurFunde, setPdNurFunde] = useState(true);
+
+  async function personendatenPruefen() {
+    setPdBusy(true); setMsg('');
+    try { setPdPruefung(await api.get(`/safe/${pid}/klarnamen-pruefung`)); setPdWahl([]); }
+    catch (e) { setMsg('Fehler: ' + e.message); }
+    setPdBusy(false);
+  }
+
+  async function pdHandeln(weg) {
+    if (!pdWahl.length) return;
+    const was = weg === 'clean-team'
+      ? `${pdWahl.length} Datei(en) in den Bereich Clean Team verschieben und als vertraulich kennzeichnen?`
+      : `${pdWahl.length} Datei(en) als vertraulich kennzeichnen? Sie bleiben, wo sie sind, und werden nur gesperrt.`;
+    if (!window.confirm(was + '\n\nGelöscht wird nichts.')) return;
+    setPdBusy(true);
+    try {
+      const d = await api.post(`/safe/${pid}/klarnamen-pruefung/${weg === 'clean-team' ? 'clean-team' : 'vertraulich'}`,
+        { ids: pdWahl });
+      setMsg(weg === 'clean-team'
+        ? `${d.verschoben} Datei(en) in den Clean-Team-Bereich verschoben.`
+        : `${d.gesetzt} Datei(en) als vertraulich gekennzeichnet.`);
+      setPdWahl([]); await personendatenPruefen(); load(parent);
+    } catch (e) { setMsg('Fehler: ' + e.message); }
+    setPdBusy(false);
+  }
+
   // ── Doppelte Ordner zusammenführen (v0.545) ───────────────────────────────
   //
   // Erst rechnen, dann fragen, dann schreiben. Die Liste der Aktionen steht in
@@ -672,6 +711,7 @@ export default function ProjectSafe() {
           <button onClick={() => { setStdOffen(true); setStdPlan(null); stdVorschau(); }} title="Diesen Datenraum auf die einheitliche Struktur umbauen: sieben Bereiche, zwei Ebenen" style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Einheitliche Struktur</button>
           <button onClick={() => { setPlanOffen(true); setPlanVorschau(null); }} title="Zwei Gliederungen zu einer zusammenführen und die Tiefe begrenzen" style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Struktur aufräumen</button>
           <button onClick={dublettenZusammenfuehren} title="Ordner, die auf derselben Ebene denselben Namen tragen, in den älteren zusammenführen. Es wird nichts gelöscht." style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Doppelte Ordner</button>
+          <button onClick={personendatenPruefen} disabled={pdBusy} title="Alle Dateien auf Namen, Adressen und Nummern durchsuchen. Es wird nichts geändert." style={btn('var(--f-papier)', C.navy, true)}><ShieldCheck size={15} /> {pdBusy ? 'Wird geprüft…' : 'Personendaten'}</button>
           <button onClick={() => showReport ? setShowReport(false) : loadReport()} style={btn('var(--f-papier)', showReport ? C.accent : C.muted, true)}><BarChart3 size={15} /> Zugriffe</button>
           <button onClick={() => showTrash ? setShowTrash(false) : loadTrash()} style={btn('var(--f-papier)', showTrash ? 'var(--f-rot)' : C.muted, true)}><Trash2 size={15} /> Papierkorb</button>
           <input ref={fileInput} type="file" multiple hidden onChange={e => doUpload(Array.from(e.target.files), false)} />
@@ -1107,6 +1147,96 @@ export default function ProjectSafe() {
         <GrantsDialog projectId={pid} item={grantItem} C={C}
           onClose={() => setGrantItem(null)}
           onChanged={() => load(parent)} />
+      )}
+
+      {/* ── Personendaten im Datenraum (v0.547) ─────────────────────────────
+          Gruppiert nach Bereich, weil ein Bereich weitergereicht wird und
+          nicht eine einzelne Datei. „Ungeprüft" steht bewusst gleichberechtigt
+          neben den Funden: Eine Datei ohne Textebene ist nicht sauber. */}
+      {pdPruefung && (
+        <div onClick={() => setPdPruefung(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(13,27,54,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 330, padding: '1rem' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--f-papier)', borderRadius: 12, padding: '1.4rem 1.5rem', width: 'min(900px, 100%)', maxHeight: '86vh', overflow: 'auto' }}>
+            <div style={{ fontWeight: 700, color: C.navy, marginBottom: '0.3rem' }}>Personendaten im Datenraum</div>
+            <p style={{ fontSize: '0.78rem', color: C.muted, lineHeight: 1.6, margin: '0 0 0.9rem' }}>
+              Durchsucht wurde der Text, den die Plattform aus den Dateien gewonnen hat, dazu jeder Dateiname.
+              Geändert wurde nichts. „Kein Text" heisst nicht sauber, sondern ungeprüft, etwa bei einem Scan.
+            </p>
+
+            <div style={{ display: 'flex', gap: '1.4rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+              {[['Dateien', pdPruefung.stand.dateien], ['mit Fund', pdPruefung.stand.treffer],
+                ['Verdacht', pdPruefung.stand.verdacht], ['ungeprüft', pdPruefung.stand.ungeprueft],
+                ['schon vertraulich', pdPruefung.stand.bereits_vertraulich]].map(([l, n]) => (
+                <div key={l}>
+                  <div style={{ fontSize: '1.3rem', fontWeight: 700, color: C.navy }}>{n}</div>
+                  <div style={{ fontSize: '0.72rem', color: C.muted }}>{l}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: '0.7rem' }}>
+              <label style={{ fontSize: '0.78rem', color: C.text, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <input type="checkbox" checked={pdNurFunde} onChange={(e) => setPdNurFunde(e.target.checked)} />
+                nur Fund, Verdacht und ungeprüft zeigen
+              </label>
+              <span style={{ flex: 1 }} />
+              <span style={{ fontSize: '0.78rem', color: C.muted }}>{pdWahl.length} ausgewählt</span>
+              <button onClick={() => pdHandeln('vertraulich')} disabled={!pdWahl.length || pdBusy}
+                style={{ border: `1px solid ${C.border}`, borderRadius: 7, padding: '0.35rem 0.8rem', background: 'var(--f-papier)', fontSize: '0.78rem', fontWeight: 700, color: C.navy, cursor: pdWahl.length ? 'pointer' : 'default' }}>
+                Als vertraulich kennzeichnen
+              </button>
+              <button onClick={() => pdHandeln('clean-team')} disabled={!pdWahl.length || pdBusy}
+                style={{ border: 'none', borderRadius: 7, padding: '0.35rem 0.8rem', background: pdWahl.length ? C.navy : 'var(--f-linie-stark)', fontSize: '0.78rem', fontWeight: 700, color: 'var(--f-papier)', cursor: pdWahl.length ? 'pointer' : 'default' }}>
+                Nach Clean Team verschieben
+              </button>
+            </div>
+
+            {Object.entries((pdPruefung.zeilen || [])
+              .filter((z) => !pdNurFunde || z.stufe !== 'unauffaellig')
+              .reduce((acc, z) => {
+                const bereich = (z.pfad || '').split('/')[0] || 'Wurzel';
+                (acc[bereich] = acc[bereich] || []).push(z);
+                return acc;
+              }, {})).map(([bereich, zeilen]) => (
+              <div key={bereich} style={{ marginBottom: '0.9rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.35rem 0.6rem', background: C.bg, borderRadius: 7 }}>
+                  <strong style={{ fontSize: '0.82rem', color: C.navy }}>{bereich}</strong>
+                  <button onClick={() => setPdWahl((w) => {
+                    const ids = zeilen.map((z) => z.id);
+                    const alleDrin = ids.every((i) => w.includes(i));
+                    return alleDrin ? w.filter((i) => !ids.includes(i)) : [...new Set([...w, ...ids])];
+                  })} style={{ background: 'none', border: 'none', color: C.navy, fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>
+                    {zeilen.length} Datei(en) wählen
+                  </button>
+                </div>
+                {zeilen.map((z) => (
+                  <div key={z.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '0.35rem 0.6rem', borderBottom: '1px solid var(--f-weich)' }}>
+                    <input type="checkbox" checked={pdWahl.includes(z.id)} style={{ marginTop: 3 }}
+                      onChange={() => setPdWahl((w) => (w.includes(z.id) ? w.filter((i) => i !== z.id) : [...w, z.id]))} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: '0.8rem', color: C.text }}>
+                        {z.name}
+                        {z.vertraulich && <span style={{ color: 'var(--f-gut)', fontSize: '0.72rem', fontWeight: 700 }}>  bereits vertraulich</span>}
+                      </div>
+                      <div style={{ fontSize: '0.72rem', color: C.muted }}>
+                        {z.pfad || 'auf der obersten Ebene'} · {z.grund}
+                        {z.begriffe && z.begriffe.length > 0 && <>: {z.begriffe.slice(0, 6).join(', ')}</>}
+                      </div>
+                    </div>
+                    <span style={{ fontSize: '0.7rem', fontWeight: 700, whiteSpace: 'nowrap',
+                      color: z.stufe === 'treffer' ? 'var(--f-rot)' : z.stufe === 'verdacht' ? 'var(--f-warn)' : z.stufe === 'ungeprueft' ? C.muted : 'var(--f-gut)' }}>
+                      {z.stufe === 'treffer' ? 'Fund' : z.stufe === 'verdacht' ? 'Verdacht' : z.stufe === 'ungeprueft' ? 'ungeprüft' : 'unauffällig'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ))}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
+              <button onClick={() => setPdPruefung(null)}
+                style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 1rem', background: 'var(--f-papier)', fontSize: '0.82rem', fontWeight: 700, color: C.muted, cursor: 'pointer' }}>Schliessen</button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* ── Der Plan vor dem Schreiben (v0.519) ─────────────────────────────
