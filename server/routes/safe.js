@@ -736,7 +736,55 @@ router.get('/:projectId/item/:id/download', authenticate, wrap(async (req, res) 
 // Sichere Vorschau: PDFs werden mit Wasserzeichen auf den Betrachter gestempelt
 // und nur zur Ansicht (inline) ausgeliefert. Andere Dateitypen unverändert inline.
 // Zählt als Ansicht in der Zugriffs-Dokumentation.
-router.get('/:projectId/item/:id/preview', authenticate, wrap(async (req, res) => {
+// ── Der kurze Schlüssel für die Vorschau (v0.550) ──────────────────────────
+//
+// Ein Browser, der eine Adresse selbst öffnet, schickt keine
+// Authorization-Kopfzeile mit. Deshalb bekam jeder, der auf „Ansehen" klickte,
+// „Nicht authentifiziert" zu sehen, und zwar seit jeher.
+//
+// Diese Route stellt dafür einen Schlüssel aus, der zwei Minuten gilt und nur
+// für dieses eine Objekt. Ausgestellt wird er auf dem gewöhnlichen Weg, also
+// mit Kopfzeile und nach allen Prüfungen.
+router.post('/:projectId/item/:id/vorschau-schluessel', authenticate, wrap(async (req, res) => {
+  if (!(await guardRead(req, res))) return;
+  const item = await scoped(req, (t) => t.get(
+    'SELECT id, is_folder FROM safe_items WHERE id = ? AND project_id = ? AND deleted_at IS NULL',
+    [req.params.id, req.params.projectId]));
+  if (!item || item.is_folder) return res.status(404).json({ success: false, error: 'Datei nicht gefunden' });
+  if (!darfObjekt(req, item.id, 'view')) {
+    return res.status(403).json({ success: false, error: 'Für dieses Dokument liegt keine Freigabe vor.' });
+  }
+  const { erzeuge, GUELTIG_SEKUNDEN } = require('../utils/kurzschluessel');
+  res.json({ success: true, data: {
+    schluessel: erzeuge({ userId: req.user.id, projectId: req.params.projectId, itemId: item.id }),
+    gueltig_sekunden: GUELTIG_SEKUNDEN,
+  } });
+}));
+
+/**
+ * Entweder die gewöhnliche Kopfzeile, oder der kurze Schlüssel aus der
+ * Adresse. Der Schlüssel nennt nur, wer der Träger ist; alles Weitere prüft
+ * die Route danach unverändert.
+ */
+async function authOderSchluessel(req, res, next) {
+  if (req.headers.authorization) return authenticate(req, res, next);
+  const { pruefe } = require('../utils/kurzschluessel');
+  const d = pruefe(req.query.s, { projectId: req.params.projectId, itemId: req.params.id });
+  if (!d) {
+    return res.status(401).json({ success: false, error: 'Nicht authentifiziert' });
+  }
+  // Dieselbe Bedingung wie bei der gewöhnlichen Anmeldung: Ein gesperrtes
+  // Konto kommt auch mit gültigem Schlüssel nicht hinein.
+  const nutzer = await db.get('SELECT * FROM users WHERE id = ?', [d.userId]).catch(() => null);
+  if (!nutzer || !nutzer.is_active) {
+    return res.status(401).json({ success: false, error: 'Nicht authentifiziert' });
+  }
+  req.user = nutzer;
+  req.tenantId = nutzer.tenant_id || 1;
+  return next();
+}
+
+router.get('/:projectId/item/:id/preview', authOderSchluessel, wrap(async (req, res) => {
   if (!(await guardRead(req, res))) return;
   const item = await scoped(req, (t) => t.get('SELECT * FROM safe_items WHERE id = ? AND project_id = ?', [req.params.id, req.params.projectId]));
   if (!item || item.is_folder || !item.storage_key) return res.status(404).json({ success: false, error: 'Datei nicht gefunden' });

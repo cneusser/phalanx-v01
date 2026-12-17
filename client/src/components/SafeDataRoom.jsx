@@ -55,6 +55,40 @@ async function hole(pfad, dateiname, setFehler, body = null, fehlertext = 'Downl
   } catch (e) { setFehler('Download fehlgeschlagen: ' + e.message); return false; }
 }
 
+// ── Die Vorschau öffnen (v0.550) ────────────────────────────────────────────
+//
+// Hier stand ein window.open auf die Adresse der Vorschau. Der Browser lädt
+// sie dann selbst, und dabei schickt er keine Authorization-Kopfzeile mit. Das
+// Sitzungstoken liegt aber genau dort, also bekam jeder, der auf „Ansehen"
+// klickte, „Nicht authentifiziert" zu sehen. Gemeldet hat es ein Interessent,
+// der dachte, es liege an seinem Zugang.
+//
+// Jetzt wird zuerst ein kurzer Schlüssel geholt, der zwei Minuten gilt und nur
+// für diese eine Datei.
+//
+// Das Fenster geht vor dem Warten auf, und zwar leer. Wer es nach einem await
+// öffnet, wird vom Browser als Pop-up abgewiesen, weil der Klick dann nicht
+// mehr als Ursache gilt. Erst danach bekommt das offene Fenster die Adresse.
+async function vorschauOeffnen(projectId, itemId, setFehler) {
+  const fenster = window.open('', '_blank');
+  try {
+    const res = await fetch(`/api/safe/${projectId}/item/${itemId}/vorschau-schluessel`,
+      { method: 'POST', headers: authHeaders() });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.data || !d.data.schluessel) {
+      if (fenster) fenster.close();
+      setFehler((d && d.error) || 'Die Vorschau liess sich nicht öffnen.');
+      return;
+    }
+    const ziel = `/api/safe/${projectId}/item/${itemId}/preview?s=${encodeURIComponent(d.data.schluessel)}`;
+    if (fenster) fenster.location = ziel;
+    else window.open(ziel, '_blank');   // Pop-up geblockt: der zweite Versuch darf fragen
+  } catch (e) {
+    if (fenster) fenster.close();
+    setFehler('Die Vorschau liess sich nicht öffnen: ' + e.message);
+  }
+}
+
 // Die Farben kommen seit v0.533 aus arbeitsflaeche.css, nicht mehr als
 // Eigenschaft von aussen. Das Farbobjekt der aufrufenden Seite wird hier
 // deshalb nicht mehr entgegengenommen.
@@ -405,7 +439,7 @@ export default function SafeDataRoom({ projectId, dokId }) {
                             )}
                             {!f.gesperrt && !ordner && (
                               <span style={{ display: 'inline-flex', gap: '0.3rem' }}>
-                                <Knopf onClick={() => window.open(`/api/safe/${projectId}/item/${f.id}/preview`, '_blank')} titel="Ansehen, mit persönlichem Wasserzeichen">
+                                <Knopf onClick={() => vorschauOeffnen(projectId, f.id, setFehler)} titel="Ansehen, mit persönlichem Wasserzeichen">
                                   <Eye size={12} /> Ansehen
                                 </Knopf>
                                 {f.darf_download && (
