@@ -1857,6 +1857,54 @@ router.get('/:projectId/klarnamen-pruefung', authenticate, wrap(async (req, res)
   res.json({ success: true, data: { ...r, bekannte_namen: bekannt.length, sperrliste: sperre } });
 }));
 
+// ── Das Verzeichnis des Datenraums (v0.551) ────────────────────────────────
+//
+// Der Mandant soll den Datenraum pruefen und freigeben. Dafuer durch 96 Ordner
+// zu klicken ist der falsche Weg: Er braucht ein Blatt, das er neben sich
+// legen kann. Dasselbe Blatt will spaeter jeder Interessent.
+//
+// Erzeugt wird es fuer den, der es anfordert. Das Mandatsteam bekommt alles,
+// Clean Team eingeschlossen und als solches gekennzeichnet. Ein Kaeufer
+// bekommt genau das, was er auch im Baum sieht: Ein Verzeichnis, das Namen
+// von Unterlagen nennt, die er nicht oeffnen darf, verriete genau das, was
+// der gesperrte Bereich schuetzt.
+router.get('/:projectId/verzeichnis', authenticate, wrap(async (req, res) => {
+  if (!(await guardRead(req, res))) return;
+  const projectId = Number(req.params.projectId);
+  const verzeichnis = require('../utils/datenraumVerzeichnis');
+
+  const alle = await scoped(req, (t) => t.all(
+    `SELECT id, parent_id, name, is_folder, size, confidential, position
+       FROM safe_items WHERE project_id = ? AND deleted_at IS NULL`, [projectId]));
+
+  // Fuer das Team keine Grenzen, fuer alle anderen die Bewertung des Baums.
+  let nurIds = null; let gesperrt = null;
+  if (req.safeBew) {
+    nurIds = new Set();
+    gesperrt = new Set();
+    for (const [id, b] of req.safeBew) {
+      if (b.sichtbar) nurIds.add(Number(id));
+      if (b.gesperrt) gesperrt.add(Number(id));
+    }
+  }
+
+  const projekt = await scoped(req, (t) => t.get('SELECT codename FROM projects WHERE id = ?', [projectId]));
+  const { zeilen, zahlen } = verzeichnis.baue(alle || [], { nurIds, gesperrt });
+
+  if (String(req.query.format || 'pdf') === 'json') {
+    return res.json({ success: true, data: { zeilen, zahlen, codename: projekt && projekt.codename } });
+  }
+
+  const pdf = await verzeichnis.alsPdf({
+    zeilen, zahlen,
+    codename: (projekt && projekt.codename) || `Mandat ${projectId}`,
+    fuer: `${req.user.first_name || ''} ${req.user.last_name || ''}`.trim() || req.user.email,
+  });
+  db.activityLog(req.user.id, 'SAFE_VERZEICHNIS', 'project', projectId, req.ip);
+  dateitypen.kopfzeilen(res, `Verzeichnis ${(projekt && projekt.codename) || projectId}.pdf`, 'application/pdf', false);
+  res.send(pdf);
+}));
+
 // ── Stimmt die Nummerierung noch? (v0.549) ─────────────────────────────────
 //
 // Die Nummer ist die Sprache, in der ueber Unterlagen gesprochen wird: In der

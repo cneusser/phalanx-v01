@@ -275,6 +275,13 @@ export default function SafeDataRoom({ projectId, dokId }) {
               <Package size={13} /> {busy === 'alles' ? uebersetze('dr.archiv_packt', 'Archiv wird gepackt…') : 'Alles herunterladen'}
             </Knopf>
           )}
+          {/* v0.551: Das Verzeichnis gibt es auch ohne Downloadrecht. Es nennt,
+              was vorhanden ist, und enthält keine Unterlage. Wer nur ansehen
+              darf, soll trotzdem wissen, was ihn erwartet. */}
+          <Knopf onClick={() => hole(`/api/safe/${projectId}/verzeichnis`, 'Verzeichnis Datenraum.pdf', setFehler, null, fehlertext)}
+            titel="Inhaltsverzeichnis des Datenraums als PDF">
+            <FileText size={13} /> Verzeichnis
+          </Knopf>
         </div>
       </div>
 

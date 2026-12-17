@@ -142,8 +142,23 @@ const { hochfahren, zaehler } = require('./lauf');
     ok('der Datenraum benutzt den Filter', /fileFilter: dateitypen\.multerFilter/.test(quelle));
     ok('und speichert den geprüften Typ, nicht den behaupteten',
       /const mime = file\.geprueftMime/.test(quelle) && !/file\.mimetype, checksum/.test(quelle));
-    ok('Download und Vorschau gehen über dieselbe Funktion',
-      (quelle.match(/dateitypen\.kopfzeilen\(res/g) || []).length === 2);
+    // v0.551: Hier stand eine feste Zahl, und die zählte die Auslieferungswege
+    // mit. Mit dem Verzeichnis kam ein dritter dazu, und der Test schlug an,
+    // obwohl er genau das bekam, was er verlangt. Geprüft wird jetzt die
+    // Absicht: Jede Auslieferung geht durch dieselbe Funktion, und niemand
+    // setzt die Kopfzeile von Hand daneben.
+    ok('jede Auslieferung einer einzelnen Datei geht über dieselbe Funktion',
+      (quelle.match(/dateitypen\.kopfzeilen\(res/g) || []).length >= 2);
+    // Die Archive setzen ihre Kopfzeile selbst, und zwar zu Recht: Sie sind ein
+    // Strom und keine fertige Datei, und ihr Typ steht ohnehin fest. Geprüft
+    // wird deshalb, dass daneben nichts anderes auf diesem Weg hinausgeht.
+    const zeilen = quelle.split('\n');
+    const fremde = zeilen
+      .map((z, i) => ({ z, i }))
+      .filter(({ z }) => /res\.setHeader\(\s*'Content-Disposition'/.test(z))
+      .filter(({ i }) => !/application\/zip/.test(zeilen.slice(Math.max(0, i - 3), i).join('\n')));
+    ok('und nur die Archive setzen die Kopfzeile selbst',
+      fremde.length === 0, JSON.stringify(fremde.map((f) => f.i + 1)));
 
     const dok = require('fs').readFileSync(`${__dirname}/../../routes/documents.js`, 'utf8');
     ok('die Unterlagen benutzen dieselbe Liste', /fileFilter: dateitypen\.multerFilter/.test(dok));

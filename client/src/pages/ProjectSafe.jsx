@@ -193,6 +193,29 @@ export default function ProjectSafe() {
       load(parent);
     } catch (e) { setMsg('Fehler: ' + e.message); }
   }
+  // ── Das Verzeichnis als PDF (v0.551) ──────────────────────────────────────
+  //
+  // Der Weg über fetch und nicht über die blosse Adresse: Die Kopfzeile mit
+  // dem Token muss mit, sonst steht man wieder vor „Nicht authentifiziert"
+  // wie bei der Vorschau in v0.550.
+  async function verzeichnisHolen() {
+    setMsg('');
+    try {
+      const res = await fetch(`/api/safe/${pid}/verzeichnis`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('phalanx_token')}` },
+      });
+      if (!res.ok) {
+        let m = 'Das Verzeichnis liess sich nicht erzeugen.';
+        try { const d = await res.json(); if (d.error) m = d.error; } catch { /* Binärantwort */ }
+        setMsg(m); return;
+      }
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement('a');
+      a.href = url; a.download = `Verzeichnis ${project ? project.codename : pid}.pdf`; a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) { setMsg('Fehler: ' + e.message); }
+  }
+
   // ── Stimmt die Nummerierung noch? (v0.549) ────────────────────────────────
   //
   // „7.2" als Ordner, „7.1.3" als Inhalt: Eines von beiden ist falsch, und von
@@ -732,6 +755,7 @@ export default function ProjectSafe() {
           <button onClick={dublettenZusammenfuehren} title="Ordner, die auf derselben Ebene denselben Namen tragen, in den älteren zusammenführen. Es wird nichts gelöscht." style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> Doppelte Ordner</button>
           <button onClick={personendatenPruefen} disabled={pdBusy} title="Alle Dateien auf Namen, Adressen und Nummern durchsuchen. Es wird nichts geändert." style={btn('var(--f-papier)', C.navy, true)}><ShieldCheck size={15} /> {pdBusy ? 'Wird geprüft…' : 'Personendaten'}</button>
           <button onClick={nummernPruefen} disabled={nummernBusy} title="Stimmt die Nummerierung der Ordner noch mit dem Baum überein? Es wird nichts geändert." style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> {nummernBusy ? 'Wird geprüft…' : 'Nummerierung'}</button>
+          <button onClick={verzeichnisHolen} title="Inhaltsverzeichnis des Datenraums als PDF, zum Mitgeben an Mandant und Interessenten" style={btn('var(--f-papier)', C.navy, true)}><FileText size={15} /> Verzeichnis</button>
           <button onClick={() => showReport ? setShowReport(false) : loadReport()} style={btn('var(--f-papier)', showReport ? C.accent : C.muted, true)}><BarChart3 size={15} /> Zugriffe</button>
           <button onClick={() => showTrash ? setShowTrash(false) : loadTrash()} style={btn('var(--f-papier)', showTrash ? 'var(--f-rot)' : C.muted, true)}><Trash2 size={15} /> Papierkorb</button>
           <input ref={fileInput} type="file" multiple hidden onChange={e => doUpload(Array.from(e.target.files), false)} />
