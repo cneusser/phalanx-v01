@@ -561,6 +561,26 @@ router.get('/contacts', ...isStaff, wrap(async (req, res) => {
   }
   if (decision_makers === '1') where.push('k.is_decision_maker = 1');
   if (BUYER_TYPES.includes(buyer_type)) { where.push('k.buyer_type = ?'); params.push(buyer_type); }
+
+  // ── Der Buchstabe gehört in die Abfrage (v0.559) ─────────────────────────
+  //
+  // Gemeldet: „Ich möchte etliche Namen mit N haben, aber es kommt keiner.
+  // Auch bei anderen Buchstaben."
+  //
+  // Der Grund stand hier unten: LIMIT 500, sortiert nach Nachnamen. Von 3192
+  // Kontakten kamen also die ersten 500 an, und das reicht etwa bis D. Der
+  // Buchstabenfilter im Browser suchte danach in einer Liste, in der es N gar
+  // nicht geben konnte, und meldete wahrheitsgemäss null Treffer.
+  //
+  // Ein Filter, der über einem abgeschnittenen Bestand arbeitet, ist kein
+  // Filter, sondern eine Falle: Er antwortet ohne zu zögern und liegt falsch.
+  // Deshalb fragt der Buchstabe jetzt die Datenbank.
+  const buchstabe = String(req.query.letter || '').trim().toUpperCase().slice(0, 1);
+  if (buchstabe) {
+    const feld = "lower(btrim(coalesce(nullif(k.last_name, ''), k.first_name, '')))";
+    if (buchstabe === '#') where.push(`(${feld} = '' OR left(${feld}, 1) !~ '[a-z]')`);
+    else { where.push(`left(${feld}, 1) = ?`); params.push(buchstabe.toLowerCase()); }
+  }
   if (company_id) { where.push('EXISTS (SELECT 1 FROM crm_company_contacts cc WHERE cc.contact_id = k.id AND cc.company_id = ? AND cc.ended_on IS NULL)'); params.push(company_id); }
 
   const rows = await scoped(req, (t) => t.all(`
@@ -574,7 +594,19 @@ router.get('/contacts', ...isStaff, wrap(async (req, res) => {
     FROM crm_contacts k
     WHERE ${where.join(' AND ')}
     ORDER BY k.last_name, k.first_name LIMIT 500`, params));
-  res.json({ success: true, data: rows.map(r => ({ ...r, tags: safeJson(r.tags_json, []) })) });
+
+  // v0.559: Wie viele es wirklich sind. Ein stilles Abschneiden bei 500 ist
+  // genau der Fehler von oben in einer anderen Gestalt: Die Liste sieht
+  // vollständig aus, und niemand sieht, dass sie es nicht ist.
+  const gesamt = await scoped(req, (t) => t.get(
+    `SELECT COUNT(*)::int AS n FROM crm_contacts k WHERE ${where.join(' AND ')}`, params))
+    .catch(() => ({ n: rows.length }));
+
+  res.json({
+    success: true,
+    data: rows.map(r => ({ ...r, tags: safeJson(r.tags_json, []) })),
+    meta: { gesamt: (gesamt && gesamt.n) || rows.length, geliefert: rows.length, grenze: 500 },
+  });
 }));
 
 // ── Freie Nachricht an einen Kontakt (ohne Vorlage, ohne Mandat) ───────────

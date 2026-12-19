@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../api/client';
-import { Star, AlertTriangle, Mail, ShieldCheck, ShieldOff, Send, CheckSquare, Square, BellRing, Megaphone, FileText, Inbox, Trash2 } from 'lucide-react';
+import { Star, AlertTriangle, Mail, ShieldCheck, ShieldOff, Send, CheckSquare, Square, BellRing, Megaphone, FileText, Inbox, Trash2, FolderOpen } from 'lucide-react';
 import ContactDrawer from './ContactDrawer';
 import TemplateSendModal from './TemplateSendModal';
 import AnspracheModal from './AnspracheModal';
@@ -602,6 +602,21 @@ export default function DealFunnelBoard({ show }) {
         </div>
 
         <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+          {/* ── Der Datenraum ist einen Klick entfernt (v0.559) ──────────────
+              Der Funnel und der Datenraum sind dieselbe Arbeit an derselben
+              Transaktion: Wer sieht, dass jemand auf Stufe 4 steht, will als
+              Nächstes wissen, was dort liegt. Bisher führte der Weg über das
+              Mandat und zwei weitere Klicks. Der Knopf steht deshalb oben bei
+              den anderen Handlungen, nicht unten bei den Kleinigkeiten. */}
+          {active && (
+            <a href={`/mandat/${active}/safe`} title="Datenraum dieses Mandats öffnen" style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6, background: C.navy, color: 'var(--f-papier)',
+              border: 'none', borderRadius: 8, padding: '0.5rem 0.9rem',
+              fontSize: '0.82rem', fontWeight: 700, textDecoration: 'none',
+            }}>
+              <FolderOpen size={14} /> Datenraum
+            </a>
+          )}
           <button onClick={() => setLeadIngest(true)} title="Kaufanfrage aus einem Marktplatz (DUB.de u. a.) einfügen" style={{
             display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--f-papier)', color: C.navy,
             border: `1.5px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.9rem',

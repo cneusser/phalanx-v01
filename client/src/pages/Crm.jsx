@@ -197,6 +197,9 @@ export default function Crm() {
     .filter(specialMatch)
     .filter(textMatch);
   const SPECIAL_LABEL = { decision: 'Entscheider', opt_in: 'Einwilligung', blocked: 'Nicht kontaktieren' };
+  // v0.559: Der Buchstabe filtert jetzt schon in der Abfrage. Hier bleibt er
+  // nur als Netz, falls eine ältere Antwort noch im Speicher liegt; doppelt
+  // gefiltert schadet nicht, zu früh gefiltert hat geschadet.
   const contactsByLetter = byLetter(contactsFiltered, k => k.last_name || k.first_name || k.companies);
   const pageContacts = paginate(contactsByLetter);
   const totalPages = pageCount(contactsByLetter);
@@ -238,17 +241,24 @@ export default function Crm() {
 
   const load = useCallback(async () => {
     try {
+      // v0.559: Der Buchstabe geht an den Server. Vorher filterte der Browser
+      // in einer Liste, die bei 500 abgeschnitten war, und meldete bei „N"
+      // wahrheitsgemäss null Treffer, weil in den ersten 500 Nachnamen kein N
+      // vorkam. Ein Filter über einem abgeschnittenen Bestand ist eine Falle.
+      const brief = letter ? `letter=${encodeURIComponent(letter)}` : '';
+      const suche = q ? `q=${encodeURIComponent(q)}` : '';
+      const kFrage = [suche, brief].filter(Boolean).join('&');
       const [s, c, k, ko] = await Promise.all([
         api.get('/crm/stats'),
         api.get(`/crm/companies${q ? `?q=${encodeURIComponent(q)}` : ''}`),
-        api.get(`/crm/contacts${q ? `?q=${encodeURIComponent(q)}` : ''}`),
+        api.get(`/crm/contacts${kFrage ? `?${kFrage}` : ''}`),
         // v0.499: Konten, zu denen es noch keinen Kontakt gibt. Sonst sucht
         // man jemanden, der sich selbst registriert hat, und findet nichts.
         api.get(`/crm/konten-ohne-kontakt${q ? `?q=${encodeURIComponent(q)}` : ''}`).catch(() => []),
       ]);
       setStats(s); setCompanies(c); setContacts(k); setKontenOhneKontakt(ko || []);
     } catch (e) { setMsg('Fehler: ' + e.message); }
-  }, [q]);
+  }, [q, letter]);
   useEffect(() => { load(); }, [load]);
 
   async function uebernehmen(u) {

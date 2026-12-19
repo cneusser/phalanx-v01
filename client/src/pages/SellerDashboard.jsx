@@ -373,7 +373,17 @@ export default function SellerDashboard() {
                   </div>
                 )}
                 {p.status === 'active' && (
-                  <button onClick={() => openPreview(p.id)} disabled={previewBusy} style={smallBtn}>Prozessstand</button>
+                  <>
+                    {/* ── Der Datenraum gehört dem Mandanten (v0.559) ───────
+                        Er soll ihn prüfen und freigeben, und dafür muss er ihn
+                        zuerst finden. Bisher führte der Weg über das Mandat
+                        und zwei weitere Klicks; hier steht er neben dem
+                        Prozessstand, wo man ohnehin hinsieht. */}
+                    <a href={`/mandat/${p.id}/safe`} style={{ ...smallBtn, textDecoration: 'none', display: 'inline-block' }}>
+                      Datenraum
+                    </a>
+                    <button onClick={() => openPreview(p.id)} disabled={previewBusy} style={smallBtn}>Prozessstand</button>
+                  </>
                 )}
                 {p.status !== 'closed' && (
                   <button onClick={() => setWizardEditId(p.id)} style={smallBtn}>Bearbeiten</button>
