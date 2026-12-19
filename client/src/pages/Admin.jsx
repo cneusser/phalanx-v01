@@ -2900,7 +2900,12 @@ export default function Admin() {
                   </td>
                   <td className="zahl">{u.nda_count}</td>
                   <td className="leise">{new Date(u.created_at).toLocaleDateString('de-DE')}</td>
-                  <td>
+                  {/* v0.556: Die Aktionen standen in einer schmalen Spalte und
+                      stapelten sich deshalb zu sechst untereinander. Das allein
+                      machte jede Zeile über hundert Pixel hoch. Jetzt stehen
+                      sie nebeneinander; wird die Tabelle dadurch breiter als
+                      das Fenster, lässt sie sich schieben. */}
+                  <td style={{ minWidth: 430 }}>
                     <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                       <button onClick={() => openUserDetail(u.id)} className="knopf klein">Details</button>
                       <a href={`mailto:${u.email}`} title="E-Mail schreiben" className="knopf klein" style={{ textDecoration: 'none' }}>Mail</a>
