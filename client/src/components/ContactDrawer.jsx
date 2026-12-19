@@ -12,6 +12,7 @@ import { X, Mail, Send, ShieldCheck, ShieldOff, Star, Save, ExternalLink, FileTe
 import TemplateSendModal from './TemplateSendModal';
 import ZugriffPruefen from './ZugriffPruefen';
 import NdaHochlegen from './NdaHochlegen';
+import Korrespondenz from './Korrespondenz';
 import { useAuth } from '../context/AuthContext';
 
 const C = { navy: 'var(--f-tinte)', accent: 'var(--f-primaer)', bg: 'var(--f-weich)', card: 'var(--f-papier)', border: 'var(--f-linie)', text: 'var(--f-tinte)', muted: 'var(--f-leise)' };
