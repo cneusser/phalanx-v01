@@ -66,8 +66,9 @@ const PORT = 5631;
   const offen = await ordner('3 Finanzen');
   const frei = await datei('BWA.pdf', offen);
   const clean = await ordner('7 Clean Team', null, true);
-  const geheim = await datei('Gehaltsliste.pdf', clean);
-  const tabelle = await datei('Gehaltsliste.xlsx', clean,
+  const unterordner = await ordner('7.3 Verguetung', clean);
+  const geheim = await datei('Gehaltsliste.pdf', unterordner);
+  const tabelle = await datei('Gehaltsliste.xlsx', unterordner,
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
   console.log('\n══ Ohne Freigabe bleibt das Clean Team zu ══');
@@ -78,6 +79,21 @@ const PORT = 5631;
     ok('keine Vorschau', v.status === 403, String(v.status));
     const o = await ruf(`/api/safe/${pid}/item/${frei}/download`, { token: tKunde });
     ok('der offene Bereich bleibt erreichbar', o.status === 200, String(o.status));
+  }
+
+  console.log('\n══ Ein gesperrter Ordner antwortet nicht, auch nicht mit Brotkrumen ══');
+  {
+    const r = await ruf(`/api/safe/${pid}?parent_id=${clean}`, { token: tKunde });
+    ok('der Aufruf des vertraulichen Ordners wird abgewiesen', r.status === 403, String(r.status));
+    ok('und nennt dabei keinen Ordnernamen',
+      !/Clean Team/.test(r.text || ''), (r.text || '').slice(0, 90));
+    const unter = await ruf(`/api/safe/${pid}?parent_id=${unterordner}`, { token: tKunde });
+    ok('auch der Unterordner, dessen Kennung man durchprobieren kann', unter.status === 403, String(unter.status));
+    ok('und auch er verraet seinen Namen nicht',
+      !/Verguetung/.test(unter.text || ''), (unter.text || '').slice(0, 90));
+    const suche = await ruf(`/api/safe/${pid}/search?q=Gehaltsliste`, { token: tKunde });
+    ok('die Volltextsuche findet nichts aus dem Clean Team',
+      !/Gehaltsliste/.test(suche.text || ''), (suche.text || '').slice(0, 90));
   }
 
   console.log('\n══ Eine Freigabe zum Laden wird auf Ansicht zurueckgesetzt ══');

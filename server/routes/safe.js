@@ -186,6 +186,22 @@ router.get('/:projectId', authenticate, wrap(async (req, res) => {
   const project = await scoped(req, (t) => t.get('SELECT id, codename, mandate_type, industry, status FROM projects WHERE id = ?', [req.params.projectId]));
   if (!project) return res.status(404).json({ success: false, error: 'Mandat nicht gefunden' });
   const pid = req.query.parent_id ? Number(req.query.parent_id) : null;
+  // ── Ein gesperrter Ordner antwortet nicht (v0.563) ───────────────────────
+  //
+  // Gemessen, nicht vermutet: Wer die Kennung eines Ordners im Clean Team
+  // einsetzte, bekam zwar keine Dateien, aber eine Antwort mit Brotkrumen,
+  // und darin standen die Namen der Ordner auf dem Weg: „7 Clean Team /
+  // 7.3 Verguetung". Kennungen sind fortlaufende Zahlen, also leicht
+  // durchzuprobieren. Der Name eines Ordners ist schon eine Aussage.
+  if (pid != null && req.safeBew) {
+    const b = req.safeBew.get(Number(pid));
+    if (!b || b.gesperrt) {
+      return res.status(403).json({
+        success: false,
+        error: 'Für diesen Bereich liegt keine Freigabe vor. Bitte wenden Sie sich an Ihren Ansprechpartner.',
+      });
+    }
+  }
   const items = await scoped(req, (t) => t.all(
     `SELECT * FROM safe_items WHERE project_id = ? AND deleted_at IS NULL AND ${pid == null ? 'parent_id IS NULL' : 'parent_id = ?'}
      ORDER BY position ASC, name ASC`,
