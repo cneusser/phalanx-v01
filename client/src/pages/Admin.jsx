@@ -1525,7 +1525,10 @@ export default function Admin() {
 
   return (
     <div className="flaeche" style={{ minHeight: '100vh', padding: '1.5rem' }}>
-    <div style={{ maxWidth: 1340, margin: '0 auto', display: 'flex', gap: '1.75rem', alignItems: 'flex-start' }}>
+    {/* v0.556: flexWrap, damit sich die Leiste auf schmalen Geräten über den
+        Inhalt legen kann statt ihm 178 Pixel zu lassen. Die Breite steuert
+        das Regelwerk, nicht diese Zeile. */}
+    <div style={{ maxWidth: 1340, margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: '1.75rem', alignItems: 'flex-start' }}>
       <Leiste />
       <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem', gap: '1rem' }}>
