@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   BarChart3, Users, FileText, CheckCircle, Plus, Eye, X, Building2,
   Edit2, Activity, Send, Download, Upload, Trash2, Lock, Globe, Shield,
-  ClipboardList, ChevronLeft, ChevronRight, Mail,
+  ClipboardList, ChevronLeft, ChevronRight, Mail, MessageSquare,
 } from 'lucide-react';
 import GroupedSelect from '../components/GroupedSelect';
 import { NACE_INDUSTRIES, BUNDESLAENDER, DEAL_TYPES_MA, DEAL_TYPES_FUNDRAISING, FUNDRAISING_STAGES, REVENUE_CLASSES } from '../constants/projectOptions';
@@ -2910,19 +2910,31 @@ export default function Admin() {
                       machte jede Zeile über hundert Pixel hoch. Jetzt stehen
                       sie nebeneinander; wird die Tabelle dadurch breiter als
                       das Fenster, lässt sie sich schieben. */}
-                  <td style={{ minWidth: 430 }}>
-                    <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                  {/* ── Drei Zeichen statt dreier Wörter (v0.558) ───────────
+                      Sechs beschriftete Knöpfe je Zeile waren rund 560 Pixel
+                      breit, und damit lief die Tabelle über den Rand. Mail,
+                      Chat und Birdview sind die drei, die man selten braucht
+                      und sofort erkennt; sie stehen als Zeichen da, mit
+                      Beschriftung beim Darüberfahren. Was eine Entscheidung
+                      ist, behält sein Wort: Details, Freigeben, Deaktivieren,
+                      Löschen. Ein Zeichen für „löschen" wäre genau die Sorte
+                      Sparsamkeit, die man einmal zu oft trifft. */}
+                  <td>
+                    <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center' }}>
                       <button onClick={() => openUserDetail(u.id)} className="knopf klein">Details</button>
-                      <a href={`mailto:${u.email}`} title="E-Mail schreiben" className="knopf klein" style={{ textDecoration: 'none' }}>Mail</a>
+                      <a href={`mailto:${u.email}`} title="E-Mail schreiben" aria-label="E-Mail schreiben"
+                        className="knopf klein" style={{ textDecoration: 'none', padding: '6px 8px' }}><Mail size={13} /></a>
                       <button
                         onClick={() => navigate('/nachrichten', { state: { openPartner: u.id } })}
-                        title="Chat auf der Plattform öffnen" className="knopf klein">Chat</button>
+                        title="Chat auf der Plattform öffnen" aria-label="Chat auf der Plattform öffnen"
+                        className="knopf klein" style={{ padding: '6px 8px' }}><MessageSquare size={13} /></button>
                       {/* Birdview: Plattform mit den Augen dieses Nutzers sehen (schreibgeschützt) */}
                       {u.is_active === 1 && u.role !== 'super_admin' && (
                         <button
                           onClick={() => birdview(u)}
-                          title="Ansicht als dieser Nutzer (schreibgeschützt, wird protokolliert)"
-                          className="knopf klein">Birdview</button>
+                          title="Birdview: Ansicht als dieser Nutzer (schreibgeschützt, wird protokolliert)"
+                          aria-label="Birdview, Ansicht als dieser Nutzer"
+                          className="knopf klein" style={{ padding: '6px 8px' }}><Eye size={13} /></button>
                       )}
                       {!u.is_approved && (
                         <button onClick={() => approveUser(u.id)} className="knopf erste klein">Freigeben</button>
