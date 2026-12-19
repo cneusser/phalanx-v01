@@ -141,12 +141,22 @@ export default function GrantsDialog({ projectId, item, C, onClose, onChanged })
               </select>
             </div>
             <div>{auswahl()}</div>
+            {/* v0.562: Im Clean Team gibt es die Wahl nicht. Vertrauliches
+                wird angesehen, mit Wasserzeichen und im Protokoll, und es
+                verlässt die Plattform nicht. Der Server setzt dieselbe Regel
+                noch einmal durch, falls diese Zeile einmal verloren geht. */}
             <div>
               <label style={{ display: 'block', fontSize: '0.76rem', color: C.muted, marginBottom: 3 }}>Umfang</label>
-              <select value={stufe} onChange={(e) => setStufe(e.target.value)} style={{ width: '100%', padding: '0.45rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.83rem' }}>
-                <option value="read">Nur ansehen (Vorschau mit Wasserzeichen)</option>
-                <option value="download">Ansehen und herunterladen</option>
-              </select>
+              {item.confidential ? (
+                <div style={{ padding: '0.45rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.83rem', background: 'var(--f-weich)' }}>
+                  Nur ansehen, mit Wasserzeichen. Clean-Team-Unterlagen lassen sich nicht zum Herunterladen freigeben.
+                </div>
+              ) : (
+                <select value={stufe} onChange={(e) => setStufe(e.target.value)} style={{ width: '100%', padding: '0.45rem', border: `1px solid ${C.border}`, borderRadius: 6, fontSize: '0.83rem' }}>
+                  <option value="read">Nur ansehen (Vorschau mit Wasserzeichen)</option>
+                  <option value="download">Ansehen und herunterladen</option>
+                </select>
+              )}
             </div>
             <button onClick={hinzufuegen} disabled={busy}
               style={{ background: busy ? 'var(--f-leiser)' : C.navy, color: 'var(--f-papier)', border: 'none', borderRadius: 8, padding: '0.55rem 1rem', fontSize: '0.85rem', fontWeight: 700, cursor: busy ? 'default' : 'pointer' }}>

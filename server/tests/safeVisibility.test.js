@@ -46,13 +46,18 @@ const KAEUFER = { userId: 42, buyerType: 'financial', groupIds: [9] };
   ok('offene Bereiche bleiben ladbar', b.get(2).download === true);
 }
 
-// ── Einzelfreigabe mit Download, vererbt in den Teilbaum ────────────────────
+// ── Einzelfreigabe im vertraulichen Zweig: ansehen ja, laden nein (v0.562) ──
+// Bis v0.561 machte eine Freigabe der Stufe „laden" den vertraulichen Zweig
+// ladbar. Damit hing der Schutz der Gehaltsliste daran, dass im Freigabe-
+// fenster niemand das falsche von zwei Wahlfeldern erwischt. Jetzt gilt die
+// Regel am Objekt, nicht an der Freigabe.
 {
   const b = bewerteBaum({ items: ITEMS, grants: [{ item_id: 3, subject_type: 'user', subject_ref: 42, level: 'download' }], ...KAEUFER });
-  ok('Download-Freigabe wirkt auf direkte Datei', b.get(4).download === true);
-  ok('Download-Freigabe wirkt in die Tiefe', b.get(6).download === true);
+  ok('der vertrauliche Zweig oeffnet sich zum Ansehen', b.get(4).gesperrt === false && b.get(6).gesperrt === false);
+  ok('bleibt aber beim direkten Kind unladbar', b.get(4).download === false);
+  ok('und auch in der Tiefe unladbar', b.get(6).download === false);
   const dateien = ladbareDateienUnter(ITEMS, b, 3).map((i) => i.id);
-  ok('Sammel-Download unter dem Ordner liefert 4 und 6', JSON.stringify(dateien.sort()) === JSON.stringify([4, 6]));
+  ok('Sammel-Download unter dem vertraulichen Ordner bleibt leer', JSON.stringify(dateien) === JSON.stringify([]));
 }
 
 // ── Freigabe nur auf eine einzelne Datei im vertraulichen Zweig ─────────────
@@ -60,11 +65,11 @@ const KAEUFER = { userId: 42, buyerType: 'financial', groupIds: [9] };
 {
   const b = bewerteBaum({ items: ITEMS, grants: [{ item_id: 4, subject_type: 'user', subject_ref: 42, level: 'download' }], ...KAEUFER });
   ok('Ordner oeffnet sich fuer die freigegebene Datei', b.get(3).gesperrt === false);
-  ok('die freigegebene Datei ist sichtbar und ladbar', b.has(4) && b.get(4).download === true);
+  ok('die freigegebene Datei ist sichtbar, aber nicht ladbar', b.has(4) && b.get(4).download === false);
   ok('der Ordner selbst bleibt als vertraulich vermerkt', b.get(3).vertraulich === true);
   ok('nicht freigegebene Geschwister bleiben verborgen', !b.has(5) && !b.has(6));
   const dateien = ladbareDateienUnter(ITEMS, b, 3).map((i) => i.id);
-  ok('Sammel-Download liefert nur die freigegebene Datei', JSON.stringify(dateien) === JSON.stringify([4]));
+  ok('Sammel-Download liefert auch hier nichts', JSON.stringify(dateien) === JSON.stringify([]));
 }
 
 // ── Freigabe tief im Zweig: Zwischenordner wird durchlaessig ───────────────
@@ -119,11 +124,11 @@ const KAEUFER = { userId: 42, buyerType: 'financial', groupIds: [9] };
   ok('und nichts aus dem gesperrten Zweig',
     !ausWurzel.includes(4) && !ausWurzel.includes(6), JSON.stringify(ausWurzel));
 
-  // Mit Freigabe auf den vertraulichen Ordner muss die Wurzel ihn mitnehmen.
+  // Mit Freigabe auf den vertraulichen Ordner wird er sichtbar, nicht ladbar.
   const frei = bewerteBaum({ items: ITEMS, grants: [{ item_id: 3, subject_type: 'user', subject_ref: 42, level: 'download' }], ...KAEUFER });
   const mitFrei = ladbareDateienUnter(ITEMS, frei, null).map((i) => i.id).sort();
-  ok('mit Freigabe kommen 2, 4, 6 und 7',
-    JSON.stringify(mitFrei) === JSON.stringify([2, 4, 6, 7]), JSON.stringify(mitFrei));
+  ok('auch mit Freigabe bleibt es bei 2 und 7, Vertrauliches geht nicht mit',
+    JSON.stringify(mitFrei) === JSON.stringify([2, 7]), JSON.stringify(mitFrei));
 
   // Undefiniert ist nicht dasselbe wie die Wurzel: Ein fehlender Wert darf
   // nicht versehentlich den ganzen Bestand ausliefern.

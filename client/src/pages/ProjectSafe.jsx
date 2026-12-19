@@ -75,6 +75,8 @@ export default function ProjectSafe() {
   const [denied, setDenied] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [report, setReport] = useState(null);
+  const [zeigeFreigaben, setZeigeFreigaben] = useState(false);
+  const [freigaben, setFreigaben] = useState([]);
   const [structOpen, setStructOpen] = useState(false);
   const [structVal, setStructVal] = useState('');
   const [safeQ, setSafeQ] = useState('');
@@ -164,8 +166,27 @@ export default function ProjectSafe() {
     await uploadCollected([], paths);
   }
 
+  // ── Alle Freigaben an einer Stelle (v0.562) ───────────────────────────────
+  // Jede Freigabe stand bisher nur im Fenster ihres Objekts. Wer wissen
+  // wollte, wer gerade ins Clean Team sehen darf, musste jeden Ordner
+  // einzeln oeffnen. Eine Zusage, die man nicht nachsehen kann, ist keine.
+  async function ladeFreigaben() {
+    try {
+      setFreigaben(await api.get(`/safe/${pid}/freigaben`));
+      setZeigeFreigaben(true); setShowReport(false); setShowTrash(false);
+    } catch (e) { setMsg('Fehler: ' + e.message); }
+  }
+
+  async function freigabeEntziehen(f) {
+    if (!window.confirm(`Freigabe entziehen?\n\n${f.empfaenger}\n${f.pfad}\n\nDer Zugang endet sofort.`)) return;
+    try {
+      await api.del(`/safe/${pid}/freigaben/${f.id}`);
+      await ladeFreigaben();
+    } catch (e) { setMsg('Fehler: ' + e.message); }
+  }
+
   async function loadReport() {
-    try { setReport(await api.get(`/safe/${pid}/access-report`)); setShowReport(true); setShowTrash(false); }
+    try { setReport(await api.get(`/safe/${pid}/access-report`)); setShowReport(true); setShowTrash(false); setZeigeFreigaben(false); }
     catch (e) { setMsg('Fehler: ' + e.message); }
   }
   const [renameId, setRenameId] = useState(null);
@@ -756,6 +777,7 @@ export default function ProjectSafe() {
           <button onClick={personendatenPruefen} disabled={pdBusy} title="Alle Dateien auf Namen, Adressen und Nummern durchsuchen. Es wird nichts geändert." style={btn('var(--f-papier)', C.navy, true)}><ShieldCheck size={15} /> {pdBusy ? 'Wird geprüft…' : 'Personendaten'}</button>
           <button onClick={nummernPruefen} disabled={nummernBusy} title="Stimmt die Nummerierung der Ordner noch mit dem Baum überein? Es wird nichts geändert." style={btn('var(--f-papier)', C.navy, true)}><Folder size={15} /> {nummernBusy ? 'Wird geprüft…' : 'Nummerierung'}</button>
           <button onClick={verzeichnisHolen} title="Inhaltsverzeichnis des Datenraums als PDF, zum Mitgeben an Mandant und Interessenten" style={btn('var(--f-papier)', C.navy, true)}><FileText size={15} /> Verzeichnis</button>
+          <button onClick={() => zeigeFreigaben ? setZeigeFreigaben(false) : ladeFreigaben()} title="Wer darf was sehen, seit wann, und wie oft war er da. Hier wird auch entzogen." style={btn('var(--f-papier)', zeigeFreigaben ? C.accent : C.navy, true)}><KeyRound size={15} /> Freigaben</button>
           <button onClick={() => showReport ? setShowReport(false) : loadReport()} style={btn('var(--f-papier)', showReport ? C.accent : C.muted, true)}><BarChart3 size={15} /> Zugriffe</button>
           <button onClick={() => showTrash ? setShowTrash(false) : loadTrash()} style={btn('var(--f-papier)', showTrash ? 'var(--f-rot)' : C.muted, true)}><Trash2 size={15} /> Papierkorb</button>
           <input ref={fileInput} type="file" multiple hidden onChange={e => doUpload(Array.from(e.target.files), false)} />
@@ -833,6 +855,55 @@ export default function ProjectSafe() {
                 {h.snippet && <div style={{ fontSize: '0.74rem', color: C.text, marginLeft: 21, marginTop: 2, lineHeight: 1.4 }}>{renderSafeSnippet(h.snippet)}</div>}
               </div>
             ))}
+          </div>
+        ) : zeigeFreigaben ? (
+          <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: '1.25rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <button onClick={() => setZeigeFreigaben(false)} style={{ ...miniBtn }}><ChevronLeft size={13} /> Zurück zum Safe</button>
+                <strong style={{ color: C.navy }}>Freigaben</strong>
+              </div>
+              <span style={{ fontSize: '0.75rem', color: C.muted }}>Wer darf was sehen, seit wann, und war er schon da.</span>
+            </div>
+            {freigaben.length === 0 ? (
+              <div style={{ color: C.muted, padding: '1.5rem', textAlign: 'center' }}>
+                Keine Einzelfreigaben erteilt. Vertrauliche Bereiche bleiben damit für alle Interessenten gesperrt.
+              </div>
+            ) : (
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
+                <thead><tr style={{ background: C.bg }}>
+                  {['Empfänger', 'Worauf', 'Umfang', 'Erteilt', 'Angesehen', ''].map((h, i) => <th key={i} style={thS}>{h.toUpperCase()}</th>)}
+                </tr></thead>
+                <tbody>
+                  {freigaben.map((f) => (
+                    <tr key={f.id} style={{ borderBottom: `1px solid ${C.border}` }}>
+                      <td style={tdS}>
+                        {f.empfaenger}
+                        {f.person_mail && <div style={{ fontSize: '0.7rem', color: C.muted }}>{f.person_mail}</div>}
+                      </td>
+                      <td style={tdS}>
+                        {f.pfad}
+                        {f.confidential ? <span className="kennzeichen warnt" style={{ marginLeft: 6 }}>Clean Team</span> : null}
+                      </td>
+                      <td style={tdS}>{f.level === 'download' ? 'ansehen und laden' : 'nur ansehen'}</td>
+                      <td style={tdS}>
+                        {fmtDate(f.created_at)}
+                        {f.erteilt_von && <div style={{ fontSize: '0.7rem', color: C.muted }}>von {f.erteilt_von}</div>}
+                      </td>
+                      <td style={tdS}>
+                        {f.gesehen ? `${f.gesehen} mal` : 'noch nicht'}
+                        {f.zuletzt && <div style={{ fontSize: '0.7rem', color: C.muted }}>{fmtDate(f.zuletzt)}</div>}
+                      </td>
+                      <td style={{ ...tdS, textAlign: 'right' }}>
+                        <button onClick={() => freigabeEntziehen(f)} style={miniBtn} title="Zugang sofort beenden">
+                          <Lock size={13} /> Entziehen
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         ) : showReport ? (
           <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: '1.25rem' }}>

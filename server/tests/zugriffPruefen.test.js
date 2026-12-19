@@ -88,14 +88,16 @@ ok('Ohne Freigabe bleibt nur die eine offene Datei', zOhne.dateien_sichtbar === 
 ok('Ohne Freigabe ist diese eine ladbar', zOhne.dateien_ladbar === 1);
 ok('Ohne Freigabe sind beide vertraulichen Ordner gesperrt', zOhne.eintraege_gesperrt === 2);
 
-// Gruppenfreigabe auf dem vertraulichen Ordner: der ganze Zweig öffnet sich
+// Gruppenfreigabe auf dem vertraulichen Ordner: der Zweig öffnet sich zum
+// Ansehen. Geladen wird dort seit v0.562 nichts mehr, auch nicht mit der
+// Stufe „download": Vertrauliches wird angesehen, nicht mitgenommen.
 const bewGruppe = sichtbarkeit.bewerteBaum({
   items, grants: [{ item_id: 3, subject_type: 'group', subject_ref: 4, level: 'download' }],
   userId: 11, buyerType: null, groupIds: [4],
 });
 const zGruppe = zusammenfassen(items, bewGruppe);
 ok('Gruppenfreigabe öffnet den Clean-Team-Zweig vollständig', zGruppe.dateien_sichtbar === 3);
-ok('Und erlaubt dort auch den Download', zGruppe.dateien_ladbar === 3);
+ok('Ladbar bleibt dort nichts, nur die eine offene Datei ausserhalb', zGruppe.dateien_ladbar === 1);
 ok('Der andere vertrauliche Ordner bleibt davon unberührt', zGruppe.eintraege_gesperrt === 1);
 
 // ── 3. Die Route sagt beim fehlenden Konto, was zu tun ist ─────────────────

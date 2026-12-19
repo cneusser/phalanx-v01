@@ -91,13 +91,14 @@ function bewerteBaum({ items = [], grants = [], userId, buyerType = null, groupI
     let download = true;
 
     if (vertraulich) {
-      if (stufe === 0) {
-        download = false;
-        // Ohne jede Freigabe im Teilbaum: als gesperrter Eintrag zeigen, Inhalt zu.
-        if (!freigabeImTeilbaum.get(id)) gesperrt = true;
-      } else if (stufe === STUFE.read) {
-        download = false;
-      }
+      // v0.562: Was vertraulich ist, wird nicht geladen. Punkt. Auch eine
+      // Freigabe der Stufe „laden" hebt das nicht auf, denn dann haengt der
+      // Schutz der Gehaltsliste daran, dass niemand im Freigabefenster das
+      // falsche von zwei Wahlfeldern anklickt. Vertrauliches wird angesehen,
+      // mit Wasserzeichen und im Protokoll, und sonst nichts.
+      download = false;
+      // Ohne jede Freigabe im Teilbaum: als gesperrter Eintrag zeigen, Inhalt zu.
+      if (stufe === 0 && !freigabeImTeilbaum.get(id)) gesperrt = true;
     }
     ergebnis.set(id, { sichtbar: true, gesperrt, download, vertraulich });
 
@@ -167,4 +168,33 @@ function ladbareDateienUnter(items, bewertung, ordnerId) {
   return raus;
 }
 
-module.exports = { bewerteBaum, sichtbareItems, ladbareDateienUnter, giltFuer, STUFE };
+/**
+ * Ist dieses Objekt vertraulich, aus sich heraus oder weil es unter einem
+ * vertraulichen Ordner liegt?
+ *
+ * Steht hier und nicht in der Route, weil die Frage an mehreren Ausgängen
+ * gestellt wird: Download, Vorschau, Archiv, Freigabe. Jede eigene Fassung
+ * wäre eine Stelle, an der die Vererbung beim nächsten Umbau vergessen wird.
+ */
+function istVertraulich(items, itemId) {
+  const proId = new Map(items.map((i) => [Number(i.id), i]));
+  let k = proId.get(Number(itemId));
+  let schutz = 0;
+  while (k && schutz++ < 50) {
+    if (Number(k.confidential || 0) === 1) return true;
+    k = k.parent_id == null ? null : proId.get(Number(k.parent_id));
+  }
+  return false;
+}
+
+/** Alle Kennungen, die vertraulich sind, einschliesslich Vererbung. */
+function vertraulicheIds(items) {
+  const raus = new Set();
+  for (const i of items) if (istVertraulich(items, i.id)) raus.add(Number(i.id));
+  return raus;
+}
+
+module.exports = {
+  bewerteBaum, sichtbareItems, ladbareDateienUnter, giltFuer, STUFE,
+  istVertraulich, vertraulicheIds,
+};

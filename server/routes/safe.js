@@ -92,6 +92,29 @@ function darfObjekt(req, itemId, aktion = 'view') {
   return aktion === 'download' ? b.download === true : true;
 }
 
+// ── Der besondere Schutz des Clean Teams (v0.562) ──────────────────────────
+//
+// Vertrauliches wird angesehen, nicht mitgenommen. Was ein Käufer im Clean
+// Team sieht, bekommt er mit Wasserzeichen auf seinen Namen und mit einem
+// Eintrag im Protokoll. Die Datei selbst verlässt die Plattform nicht.
+//
+// Das steht an vier Ausgängen, nicht an einem: Download, Vorschau, Archiv und
+// die Freigabe. Ein Schutz, der nur im Freigabefenster sitzt, hängt daran,
+// dass niemand das falsche von zwei Wahlfeldern anklickt.
+//
+// Für das Haus gilt es nicht: Wer das Mandat führt, muss die Unterlagen
+// bearbeiten können. Jeder Zugriff steht im Protokoll.
+async function istVertraulichesObjekt(req, projectId, itemId) {
+  const alle = await scoped(req, (t) => t.all(
+    'SELECT id, parent_id, confidential FROM safe_items WHERE project_id = ? AND deleted_at IS NULL',
+    [projectId]));
+  return sichtbarkeit.istVertraulich(alle, itemId);
+}
+
+function istKaeufer(req) {
+  return !!req.safeBew;
+}
+
 // Revisionssichere Zugriffs-Dokumentation (Ansicht/Download) je Datei.
 async function logSafeAccess(req, projectId, itemId, action) {
   await scoped(req, (t) => t.run(
@@ -720,6 +743,21 @@ router.get('/:projectId/item/:id/download', authenticate, wrap(async (req, res) 
   const item = await scoped(req, (t) => t.get('SELECT * FROM safe_items WHERE id = ? AND project_id = ?', [req.params.id, req.params.projectId]));
   if (!item || item.is_folder || !item.storage_key) return res.status(404).json({ success: false, error: 'Datei nicht gefunden' });
   const inline = !!req.query.inline;
+  // v0.562: Diese Route gibt die Datei unverändert heraus, auch mit `inline`.
+  // Für Vertrauliches ist das der falsche Weg: Dort geht es nur über die
+  // Vorschau, und die stempelt den Betrachter ins Papier.
+  //
+  // Die Prüfung steht vor der Freigabeprüfung, damit die Antwort den Grund
+  // nennt. „Keine Freigabe" wäre hier irreführend: Es gibt eine, sie reicht
+  // nur nicht zum Laden, und das soll der Käufer lesen können.
+  if (istKaeufer(req) && await istVertraulichesObjekt(req, req.params.projectId, item.id)) {
+    db.auditLog(req.user.id, 'SAFE_DOWNLOAD_ABGEWIESEN', 'safe_item', item.id,
+      `${item.name}: vertraulich, nur Ansicht`, req.ip);
+    return res.status(403).json({
+      success: false,
+      error: 'Dieses Dokument gehört zum Clean Team. Es lässt sich ansehen, aber nicht herunterladen.',
+    });
+  }
   if (!darfObjekt(req, item.id, inline ? 'view' : 'download')) {
     return res.status(403).json({ success: false, error: 'Für dieses Dokument liegt keine Freigabe vor.' });
   }
@@ -791,13 +829,34 @@ router.get('/:projectId/item/:id/preview', authOderSchluessel, wrap(async (req, 
   if (!darfObjekt(req, item.id, 'view')) {
     return res.status(403).json({ success: false, error: 'Für dieses Dokument liegt keine Freigabe vor.' });
   }
-  let buf = await getStorage().get(item.storage_key);
+  // v0.562: Bei Vertraulichem entscheidet sich hier, ob überhaupt etwas
+  // herausgeht. Zwei Dinge sind anders als beim übrigen Bestand.
+  const vertraulich = istKaeufer(req) && await istVertraulichesObjekt(req, req.params.projectId, item.id);
   const isPdf = (item.mime || '').includes('pdf') || /\.pdf$/i.test(item.name || '');
+  if (vertraulich && !isPdf) {
+    // Ein Wasserzeichen gibt es nur für PDF. Eine Tabelle ginge unverändert
+    // heraus, und „inline" heisst beim Tabellenblatt ohnehin: gespeichert.
+    return res.status(403).json({
+      success: false,
+      error: 'Dieses Dokument des Clean Teams lässt sich nur als PDF ansehen. Bitte wenden Sie sich an die Beratung.',
+    });
+  }
+  let buf = await getStorage().get(item.storage_key);
   if (isPdf) {
     try {
       const { addWatermark } = require('../utils/watermark');
       buf = await addWatermark(buf, { name: `${req.user.first_name} ${req.user.last_name}`, email: req.user.email });
-    } catch (e) { console.warn('Safe-Vorschau Wasserzeichen fehlgeschlagen:', e.message); }
+    } catch (e) {
+      console.warn('Safe-Vorschau Wasserzeichen fehlgeschlagen:', e.message);
+      // Bisher ging das Dokument dann ohne Stempel heraus. Bei Vertraulichem
+      // ist das die falsche Richtung: Lieber keine Ansicht als eine ohne Spur.
+      if (vertraulich) {
+        return res.status(503).json({
+          success: false,
+          error: 'Die geschützte Ansicht liess sich gerade nicht erzeugen. Bitte später erneut versuchen.',
+        });
+      }
+    }
   }
   db.activityLog(req.user.id, 'SAFE_VIEW', 'safe_item', item.id, req.ip);
   await logSafeAccess(req, Number(req.params.projectId), item.id, 'view');
@@ -1266,13 +1325,18 @@ async function archivAusgeben(req, res, { wurzelId = null, nurIds = null, titel 
   // v0.552: Jetzt erst die Trennung. Sie greift nach der Rechteprüfung, nicht
   // statt ihrer: Was ein Käufer ohnehin nicht bekommt, wird hier nicht wieder
   // hereingeholt.
-  if (vertraulich === 'ohne') dateien = dateien.filter((f) => !vertraulicheIds.has(Number(f.id)));
-  else if (vertraulich === 'nur') dateien = dateien.filter((f) => vertraulicheIds.has(Number(f.id)));
+  //
+  // v0.562: Für Käufer gibt es die Wahl gar nicht. Was sie schicken, ändert
+  // nichts: Vertrauliches bleibt draussen. Die Bewertung sieht das genauso,
+  // aber ein Schutz, der an einer Stelle hängt, ist keiner.
+  const wunsch = istKaeufer(req) ? 'ohne' : vertraulich;
+  if (wunsch === 'ohne') dateien = dateien.filter((f) => !vertraulicheIds.has(Number(f.id)));
+  else if (wunsch === 'nur') dateien = dateien.filter((f) => vertraulicheIds.has(Number(f.id)));
 
   if (!dateien.length) {
     return res.status(404).json({
       success: false,
-      error: vertraulich === 'nur'
+      error: wunsch === 'nur'
         ? 'Keine vertraulichen Dateien in diesem Bereich.'
         : 'Keine freigegebenen Dateien zum Herunterladen.',
     });
@@ -1317,9 +1381,9 @@ async function archivAusgeben(req, res, { wurzelId = null, nurIds = null, titel 
   // v0.552: Welcher der drei Zustände galt, gehört ins Protokoll. Ein Archiv
   // mit Gehaltslisten darf sich später nicht von einem ohne unterscheiden
   // lassen, nur weil beide „SAFE_DOWNLOAD_ZIP" heissen.
-  db.auditLog(req.user.id, vertraulich === 'nur' ? 'SAFE_DOWNLOAD_ZIP_VERTRAULICH' : 'SAFE_DOWNLOAD_ZIP',
+  db.auditLog(req.user.id, wunsch === 'nur' ? 'SAFE_DOWNLOAD_ZIP_VERTRAULICH' : 'SAFE_DOWNLOAD_ZIP',
     'safe_item', wurzelId || 0,
-    `${dateien.length} Datei(en) aus "${titel}", Vertrauliches: ${vertraulich}`, req.ip);
+    `${dateien.length} Datei(en) aus "${titel}", Vertrauliches: ${wunsch}`, req.ip);
   await archiv.finalize();
   return null;
 }
@@ -2100,10 +2164,19 @@ router.get('/:projectId/item/:id/grants', authenticate, wrap(async (req, res) =>
 router.post('/:projectId/item/:id/grants', authenticate, wrap(async (req, res) => {
   if (!(await guard(req, res))) return;
   const { subject_type } = req.body;
-  const level = ['read', 'download'].includes(req.body.level) ? req.body.level : 'read';
+  let level = ['read', 'download'].includes(req.body.level) ? req.body.level : 'read';
   if (!SUBJECT_TYPES.includes(subject_type)) return res.status(400).json({ success: false, error: 'Ungültiger Empfängertyp' });
-  const item = await scoped(req, (t) => t.get('SELECT id FROM safe_items WHERE id = ? AND project_id = ?', [req.params.id, req.params.projectId]));
+  const item = await scoped(req, (t) => t.get('SELECT id, name FROM safe_items WHERE id = ? AND project_id = ?', [req.params.id, req.params.projectId]));
   if (!item) return res.status(404).json({ success: false, error: 'Objekt nicht gefunden' });
+  // v0.562: Im Clean Team gibt es nur „ansehen". Die Stufe wird nicht
+  // abgelehnt, sondern zurückgesetzt, damit eine Freigabe nicht daran
+  // scheitert, dass jemand das falsche Wahlfeld erwischt hat. Was gesetzt
+  // wurde, steht in der Antwort und im Protokoll.
+  let herabgestuft = false;
+  if (level === 'download' && await istVertraulichesObjekt(req, req.params.projectId, item.id)) {
+    level = 'read';
+    herabgestuft = true;
+  }
   // Bei „alle Beteiligten" bewusst der Leerstring statt NULL: In Postgres greift
   // ein Unique-Index bei NULL nicht, die Freigabe würde sich sonst bei jedem
   // Speichern erneut anlegen statt aktualisiert zu werden.
@@ -2114,8 +2187,15 @@ router.post('/:projectId/item/:id/grants', authenticate, wrap(async (req, res) =
     VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (item_id, subject_type, subject_ref) DO UPDATE SET level = EXCLUDED.level`,
     [req.tenantId || 1, req.params.projectId, item.id, subject_type, ref, level, req.user.id]));
-  db.auditLog(req.user.id, 'SAFE_GRANT_SET', 'safe_item', item.id, `${subject_type}:${ref || 'alle'} (${level})`, req.ip);
-  res.status(201).json({ success: true, data: { message: 'Freigabe gesetzt' } });
+  db.auditLog(req.user.id, 'SAFE_GRANT_SET', 'safe_item', item.id,
+    `${subject_type}:${ref || 'alle'} (${level})${herabgestuft ? ', vertraulich: auf Ansicht begrenzt' : ''}`, req.ip);
+  res.status(201).json({ success: true, data: {
+    message: herabgestuft
+      ? 'Freigabe gesetzt, als Ansicht. Vertrauliche Unterlagen lassen sich nicht zum Herunterladen freigeben.'
+      : 'Freigabe gesetzt',
+    level,
+    herabgestuft,
+  } });
 }));
 
 router.delete('/:projectId/item/:id/grants/:grantId', authenticate, wrap(async (req, res) => {
@@ -2168,6 +2248,86 @@ router.delete('/:projectId/groups/:groupId/members/:userId', authenticate, wrap(
   if (!(await guard(req, res))) return;
   await scoped(req, (t) => t.run('DELETE FROM safe_group_members WHERE group_id = ? AND user_id = ?', [req.params.groupId, req.params.userId]));
   res.json({ success: true, data: { message: 'Mitglied entfernt' } });
+}));
+
+// ── Alle Freigaben eines Mandats an einer Stelle (v0.562) ──────────────────
+//
+// Bisher stand jede Freigabe nur in dem Fenster des Objekts, zu dem sie
+// gehört. Wer wissen wollte, wer gerade ins Clean Team sehen darf, musste
+// jeden Ordner einzeln öffnen. Eine Zusage an den Verkäufer, die man nicht
+// nachsehen kann, ist keine.
+//
+// Die Liste nennt zu jeder Freigabe das Objekt mit Pfad, den Empfänger, die
+// Stufe, wer sie erteilt hat und wann, und was seither geschehen ist: wie oft
+// angesehen und wann zuletzt. Entzogen wird aus derselben Liste heraus.
+router.get('/:projectId/freigaben', authenticate, wrap(async (req, res) => {
+  if (!(await canManage(req, req.params.projectId))) {
+    return res.status(403).json({ success: false, error: 'Nur Pflegende sehen die Freigaben.' });
+  }
+  const projectId = Number(req.params.projectId);
+  const zeilen = await scoped(req, (t) => t.all(`
+    SELECT g.id, g.item_id, g.subject_type, g.subject_ref, g.level, g.created_at,
+           i.name AS objekt, i.is_folder, i.parent_id, i.confidential,
+           e.first_name || ' ' || e.last_name AS erteilt_von,
+           u.first_name || ' ' || u.last_name AS person, u.email AS person_mail,
+           gr.name AS gruppe
+      FROM safe_grants g
+      JOIN safe_items i ON i.id = g.item_id AND i.deleted_at IS NULL
+      LEFT JOIN users e  ON e.id = g.created_by
+      LEFT JOIN users u  ON g.subject_type = 'user' AND u.id::text = g.subject_ref
+      LEFT JOIN safe_groups gr ON g.subject_type = 'group' AND gr.id::text = g.subject_ref
+     WHERE g.project_id = ?
+     ORDER BY i.confidential DESC, g.created_at DESC`, [projectId]));
+
+  // Pfad je Objekt, damit in der Liste steht, worauf sich die Freigabe bezieht.
+  const alle = await scoped(req, (t) => t.all(
+    'SELECT id, parent_id, name FROM safe_items WHERE project_id = ? AND deleted_at IS NULL', [projectId]));
+  const proId = new Map(alle.map((i) => [Number(i.id), i]));
+  const pfad = (id) => {
+    const teile = []; let k = proId.get(Number(id)); let schutz = 0;
+    while (k && schutz++ < 50) { teile.unshift(k.name); k = k.parent_id == null ? null : proId.get(Number(k.parent_id)); }
+    return teile.join(' / ');
+  };
+
+  // Was ist seit der Freigabe geschehen? Ohne diese Spalte sagt die Liste nur,
+  // wer dürfte, nicht, wer war.
+  const nutzung = await scoped(req, (t) => t.all(`
+    SELECT user_id, COUNT(*) FILTER (WHERE action = 'view')::int AS gesehen,
+           MAX(created_at) AS zuletzt
+      FROM safe_access_log WHERE project_id = ? GROUP BY user_id`, [projectId])).catch(() => []);
+  const jeNutzer = new Map((nutzung || []).map((n) => [Number(n.user_id), n]));
+
+  res.json({ success: true, data: (zeilen || []).map((z) => {
+    const n = z.subject_type === 'user' ? jeNutzer.get(Number(z.subject_ref)) : null;
+    return {
+      ...z,
+      pfad: pfad(z.item_id),
+      empfaenger: z.subject_type === 'user' ? (z.person || z.person_mail || `Konto ${z.subject_ref}`)
+        : z.subject_type === 'group' ? `Gruppe ${z.gruppe || z.subject_ref}`
+          : z.subject_type === 'buyer_group' ? `Kaeufertyp ${z.subject_ref}`
+            : 'Alle Beteiligten',
+      gesehen: n ? n.gesehen : 0,
+      zuletzt: n ? n.zuletzt : null,
+    };
+  }) });
+}));
+
+// Freigabe entziehen, aus der Gesamtliste heraus. Dass es das auch im Fenster
+// des Objekts gibt, hilft nur dem, der das Objekt schon gefunden hat.
+router.delete('/:projectId/freigaben/:id', authenticate, wrap(async (req, res) => {
+  if (!(await canManage(req, req.params.projectId))) {
+    return res.status(403).json({ success: false, error: 'Nur Pflegende ändern Freigaben.' });
+  }
+  const zeile = await scoped(req, (t) => t.get(
+    `SELECT g.id, g.subject_type, g.subject_ref, g.level, i.name AS objekt
+       FROM safe_grants g JOIN safe_items i ON i.id = g.item_id
+      WHERE g.id = ? AND g.project_id = ?`, [req.params.id, req.params.projectId]));
+  if (!zeile) return res.status(404).json({ success: false, error: 'Freigabe nicht gefunden' });
+  await scoped(req, (t) => t.run('DELETE FROM safe_grants WHERE id = ? AND project_id = ?',
+    [req.params.id, req.params.projectId]));
+  db.auditLog(req.user.id, 'SAFE_GRANT_REMOVED', 'safe_item', req.params.id,
+    `${zeile.objekt}: ${zeile.subject_type}:${zeile.subject_ref || 'alle'} (${zeile.level})`, req.ip);
+  res.json({ success: true, data: { message: 'Freigabe entzogen' } });
 }));
 
 module.exports = router;

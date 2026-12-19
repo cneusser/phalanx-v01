@@ -454,7 +454,7 @@ export default function SafeDataRoom({ projectId, dokId }) {
                                 <div className={ordner ? 'haupt' : undefined} style={{ overflowWrap: 'break-word' }}>
                                   {f.number && <span className="leise" style={{ marginRight: 6 }}>{f.number}</span>}
                                   {f.name}
-                                  {f.vertraulich && !f.gesperrt && <span className="kennzeichen warnt" style={{ marginLeft: 6 }}>vertraulich</span>}
+                                  {f.vertraulich && !f.gesperrt && <span className="kennzeichen warnt" style={{ marginLeft: 6 }}>Clean Team, nur Ansicht</span>}
                                 </div>
                                 {f.gesperrt && <div className="leise">{uebersetze('dr.vertraulich', 'Vertraulich, Freigabe erforderlich. Sprechen Sie uns an.')}</div>}
                               </div>
@@ -468,10 +468,17 @@ export default function SafeDataRoom({ projectId, dokId }) {
                             {!ordner && endung(f.name) && <span style={{ marginLeft: 6 }}>{endung(f.name)}</span>}
                           </td>
                           <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                            {!f.gesperrt && ordner && (
+                            {/* v0.562: Aus einem vertraulichen Ordner kommt kein
+                                Archiv. Der Knopf stünde da und lieferte eine
+                                Fehlermeldung, und das liest sich wie eine
+                                Panne statt wie eine Regel. */}
+                            {!f.gesperrt && ordner && !f.vertraulich && (
                               <Knopf onClick={() => ladeOrdner(f)} disabled={busy === 'o' + f.id} titel="Ordner mit allen Unterordnern laden">
                                 <Package size={12} /> {busy === 'o' + f.id ? 'Packt' : 'Laden'}
                               </Knopf>
+                            )}
+                            {!f.gesperrt && ordner && f.vertraulich && (
+                              <span className="leise">nur Ansicht</span>
                             )}
                             {!f.gesperrt && !ordner && (
                               <span style={{ display: 'inline-flex', gap: '0.3rem' }}>
