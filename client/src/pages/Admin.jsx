@@ -1062,6 +1062,37 @@ export default function Admin() {
       setPhalanx(st); setPhalanxReviews(rev || []);
     } catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
   }
+  // ── Werbeeinträge in der Nutzerliste (v0.554) ─────────────────────────────
+  //
+  // Von Hand sind das Dutzende Klicks, und beim dreissigsten klickt man den
+  // falschen. Deshalb erst der Bericht mit Begründung je Zeile, dann der
+  // Stapel, und entfernt wird nur, was keine Spuren hinterlassen hat.
+  const [werbekonten, setWerbekonten] = useState(null);
+  const [werbeBusy, setWerbeBusy] = useState(false);
+
+  const werbekontenLaden = useCallback(async () => {
+    try { setWerbekonten(await api.get('/admin/werbekonten')); }
+    catch { setWerbekonten(null); }
+  }, []);
+  useEffect(() => { werbekontenLaden(); }, [werbekontenLaden]);
+
+  async function werbekontenEntfernen() {
+    const ids = (werbekonten?.funde || []).filter((f) => f.entfernbar).map((f) => f.id);
+    if (!ids.length) { showMsg('Nichts zu entfernen: Alle Funde haben Spuren im Prozess.', 'error'); return; }
+    if (!window.confirm(
+      `${ids.length} Konto/Konten entfernen?\n\n`
+      + 'Betroffen sind nur Registrierungen ohne Vereinbarung, ohne Mandat und ohne Nachricht. '
+      + 'Der Vorgang wird protokolliert und lässt sich nicht rückgängig machen.')) return;
+    setWerbeBusy(true);
+    try {
+      const d = await api.post('/admin/werbekonten/entfernen', { ids });
+      showMsg(`${d.entfernt} Konto/Konten entfernt.`
+        + (d.behalten.length ? ` ${d.behalten.length} blieben stehen.` : ''));
+      await werbekontenLaden();
+    } catch (e) { showMsg('Fehler: ' + e.message, 'error'); }
+    setWerbeBusy(false);
+  }
+
   // v0.548: Eine Person im Pool suchen, mit und ohne Schlagwort.
   const [phalanxSuche, setPhalanxSuche] = useState('');
   const [phalanxFund, setPhalanxFund] = useState(null);
@@ -1555,6 +1586,54 @@ export default function Admin() {
               <div className="dazu">{unten}</div>
             </button>
           ))}
+        </div>
+      )}
+
+      {/* ── Was ansteht (v0.554) ────────────────────────────────────────────
+          Die Übersicht zeigte Zahlen über das, was war. Was zu tun ist, stand
+          verteilt in den Bereichen, und wer nicht hinsah, sah es nicht. Hier
+          steht es oben, und nur dann, wenn wirklich etwas ansteht: Eine Leiste,
+          die immer leuchtet, leuchtet bald für niemanden mehr. */}
+      {activeTab === 'overview' && werbekonten && werbekonten.funde.length > 0 && (
+        <div className="tafel" style={{ marginBottom: '1rem' }}>
+          <div className="tafel-kopf">
+            <h2>Werbeeinträge in der Nutzerliste</h2>
+            <span className="kennzeichen warnt">{werbekonten.funde.length} gefunden</span>
+          </div>
+          <div className="tafel-koerper">
+            <p className="leise" style={{ marginTop: 0 }}>
+              Registrierungen, deren Angaben nach Werbung aussehen. Entfernt wird nur, was keine Spuren
+              im Prozess hat, also keine Vereinbarung, kein Mandat, keine Nachricht. Alles andere bleibt
+              stehen und wird hier genannt.
+            </p>
+            <div className="werkzeuge">
+              <button onClick={werbekontenEntfernen} disabled={werbeBusy} className="knopf ernst">
+                {werbeBusy ? 'Wird entfernt…' : `${werbekonten.funde.filter((f) => f.entfernbar).length} entfernen`}
+              </button>
+              <button onClick={werbekontenLaden} disabled={werbeBusy} className="knopf">Neu prüfen</button>
+            </div>
+            <table className="liste">
+              <tbody>
+                {werbekonten.funde.slice(0, 40).map((f) => (
+                  <tr key={f.id}>
+                    <td>
+                      <span className="haupt">{f.name || 'ohne Namen'}</span>
+                      <div className="leise">{f.email}{f.company ? ` · ${f.company}` : ''}</div>
+                    </td>
+                    <td className="leise">{f.gruende.join('; ')}</td>
+                    <td style={{ textAlign: 'right' }}>
+                      {f.entfernbar
+                        ? <span className="leise">wird entfernt</span>
+                        : <span className="kennzeichen warnt">hat Spuren, bleibt</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {werbekonten.funde.length > 40 && (
+              <div className="leise">{werbekonten.funde.length - 40} weitere, sie werden mitentfernt.</div>
+            )}
+          </div>
         </div>
       )}
 

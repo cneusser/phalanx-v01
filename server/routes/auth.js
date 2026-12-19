@@ -42,6 +42,32 @@ router.post('/register', wrap(async (req, res) => {
   }
   if (!email || !password || !first_name || !last_name)
     return res.status(400).json({ success: false, error: 'Pflichtfelder fehlen (Vorname, Nachname, E-Mail, Passwort)' });
+
+  // ── Werbeeinträge kommen nicht in die Liste (v0.554) ─────────────────────
+  //
+  // Anlass: 228 Registrierungen in 30 Tagen, die wenigsten echt, darunter
+  // Namen, die aus einer Kurz-URL und einem Bonusversprechen bestanden.
+  //
+  // Geprüft wird nicht, ob jemand ein Roboter ist, sondern ob der Eintrag
+  // Werbung ist. Das ist die leichtere und verlässlichere Frage: Ein Mensch
+  // schreibt keine Adresse in sein Namensfeld.
+  //
+  // Die Antwort nennt bewusst nicht, woran es lag. Wer eine Liste
+  // abzuarbeiten versucht, soll daraus nicht lernen, welches Wort er
+  // weglassen muss. Für uns steht der Grund im Protokoll.
+  {
+    const { pruefe } = require('../utils/spamkonten');
+    const urteil = pruefe({ first_name, last_name, company, position });
+    if (urteil.werbung) {
+      console.warn(`[registrierung] als Werbung abgewiesen (IP ${req.ip || 'unbekannt'}): `
+        + `${urteil.gruende.join('; ')}`);
+      return res.status(400).json({
+        success: false, code: 'ANGABEN_UNPLAUSIBEL',
+        error: 'Diese Angaben können wir nicht übernehmen. Bitte tragen Sie Ihren Namen und, '
+          + 'falls vorhanden, Ihr Unternehmen ein. Bei Fragen erreichen Sie uns unter info@phalanx.de.',
+      });
+    }
+  }
   if (!mobile || String(mobile).trim().length < 6)
     return res.status(400).json({ success: false, error: 'Bitte geben Sie eine Mobilnummer an (Voraussetzung für die spätere 2-Faktor-Authentifizierung)' });
   // Anrede ist Pflicht, für alle Rollen

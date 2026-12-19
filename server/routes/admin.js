@@ -1810,6 +1810,85 @@ router.put('/ndas/:id/request-signature', ...isAdmin, darfMandatePflegen, amMand
 // ── Phalanx-OS-Anbindung (Datenpool) ──────────────────────────────────────
 const phalanxPool = require('../sync/phalanxpool');
 
+// ── Werbeeinträge in der Nutzerliste (v0.554) ──────────────────────────────
+//
+// Anlass: „zahlreiche neue Registrierungen, einige wenige echt, ganz viele
+// leider ein Scammer." Von Hand sind das Dutzende Klicks, und beim dreissigsten
+// klickt man den falschen.
+//
+// Gesucht wird nach denselben Mustern, die die Anmeldung seit v0.554 abweist.
+// Entfernt wird nur, was nie etwas getan hat: kein Mandat, keine Unterschrift,
+// keine Anfrage. Wer irgendwo im Prozess auftaucht, bleibt stehen und wird
+// gemeldet, auch wenn der Name nach Werbung aussieht.
+router.get('/werbekonten', ...isAdmin, wrap(async (req, res) => {
+  const { pruefe } = require('../utils/spamkonten');
+  const konten = await db.all(`
+    SELECT u.id, u.first_name, u.last_name, u.email, u.company, u.position, u.role,
+           u.is_active, u.created_at, u.signup_source,
+           (SELECT COUNT(*)::int FROM nda_requests n WHERE n.user_id = u.id) AS ndas,
+           (SELECT COUNT(*)::int FROM project_members m WHERE m.user_id = u.id) AS mandate,
+           (SELECT COUNT(*)::int FROM crm_contacts k WHERE k.user_id = u.id) AS kontakte,
+           (SELECT COUNT(*)::int FROM messages m WHERE m.sender_id = u.id) AS nachrichten
+      FROM users u
+     WHERE u.role NOT IN ('super_admin', 'tenant_owner', 'advisor', 'assistant', 'analyst')
+     ORDER BY u.created_at DESC NULLS LAST
+     LIMIT 1000`).catch(() => []);
+
+  const funde = [];
+  for (const k of konten || []) {
+    const urteil = pruefe(k);
+    if (!urteil.werbung) continue;
+    const spuren = Number(k.ndas || 0) + Number(k.mandate || 0) + Number(k.kontakte || 0) + Number(k.nachrichten || 0);
+    funde.push({
+      id: k.id,
+      name: `${k.first_name || ''} ${k.last_name || ''}`.trim(),
+      email: k.email,
+      company: k.company || null,
+      angelegt: k.created_at,
+      herkunft: k.signup_source || null,
+      gruende: urteil.gruende,
+      spuren,
+      entfernbar: spuren === 0,
+    });
+  }
+  res.json({ success: true, data: { funde, geprueft: (konten || []).length } });
+}));
+
+// Entfernen, und zwar nur, was der Bericht als entfernbar ausgewiesen hat.
+// Die Prüfung läuft hier noch einmal: Eine Liste von Kennungen aus dem Browser
+// ist kein Freibrief.
+router.post('/werbekonten/entfernen', ...isAdmin, wrap(async (req, res) => {
+  const { pruefe } = require('../utils/spamkonten');
+  const ids = Array.isArray(req.body.ids) ? req.body.ids.map(Number).filter(Boolean).slice(0, 500) : [];
+  if (!ids.length) return res.status(400).json({ success: false, error: 'Bitte mindestens ein Konto auswählen.' });
+
+  const entfernt = []; const behalten = [];
+  for (const id of ids) {
+    // eslint-disable-next-line no-await-in-loop
+    const k = await db.get(`
+      SELECT u.*,
+             (SELECT COUNT(*)::int FROM nda_requests n WHERE n.user_id = u.id) AS ndas,
+             (SELECT COUNT(*)::int FROM project_members m WHERE m.user_id = u.id) AS mandate,
+             (SELECT COUNT(*)::int FROM crm_contacts c WHERE c.user_id = u.id) AS kontakte,
+             (SELECT COUNT(*)::int FROM messages m WHERE m.sender_id = u.id) AS nachrichten
+        FROM users u WHERE u.id = ?`, [id]).catch(() => null);
+    if (!k) { behalten.push({ id, grund: 'nicht gefunden' }); continue; }
+    if (['super_admin', 'tenant_owner', 'advisor', 'assistant', 'analyst'].includes(k.role)) {
+      behalten.push({ id, grund: 'Konto des Hauses' }); continue;
+    }
+    if (!pruefe(k).werbung) { behalten.push({ id, grund: 'sieht nicht nach Werbung aus' }); continue; }
+    const spuren = Number(k.ndas || 0) + Number(k.mandate || 0) + Number(k.kontakte || 0) + Number(k.nachrichten || 0);
+    if (spuren > 0) { behalten.push({ id, grund: 'hat Spuren im Prozess' }); continue; }
+
+    // eslint-disable-next-line no-await-in-loop
+    await db.run('DELETE FROM users WHERE id = ?', [id]);
+    entfernt.push({ id, email: k.email });
+    db.auditLog(req.user.id, 'WERBEKONTO_ENTFERNT', 'user', id,
+      `${k.email}: ${pruefe(k).gruende.join('; ')}`, req.ip);
+  }
+  res.json({ success: true, data: { entfernt: entfernt.length, behalten, namen: entfernt.map((e) => e.email) } });
+}));
+
 router.get('/phalanx/status', ...isAdmin, wrap(async (req, res) => {
   res.json({ success: true, data: await phalanxPool.status() });
 }));
