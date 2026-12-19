@@ -188,6 +188,10 @@ function sammeln(wurzel) {
       const p = path.join(abs, eintrag.name);
       if (eintrag.isDirectory()) {
         if (eintrag.name.startsWith('0 ')) continue;                       // Klärfälle, Doubletten
+        // Ordner mit Unterstrich am Anfang sind Werkstatt, nicht Datenraum:
+        // _Rausgenommen enthält die Originale vor der Schwärzung. Die dürfen
+        // niemals hochgeladen werden, auch nicht versehentlich.
+        if (eintrag.name.startsWith('_')) continue;
         if (!CLEAN_TEAM && /clean team/i.test(eintrag.name)) continue;      // separat freigeben
         lauf(p);
         continue;
