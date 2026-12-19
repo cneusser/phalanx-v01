@@ -153,9 +153,23 @@
    umbricht, wuchs die Zeile auf 190 Pixel und drückte die Tabelle über den
    Rand. Namen bekommen deshalb eine Obergrenze und dürfen notfalls mitten im
    Wort umbrechen. */
-.flaeche table.liste td { overflow-wrap: anywhere; }
+
+/* ── Umbrechen ja, zerlegen nein (v0.557) ─────────────────────────────────
+   Dafür stand hier `anywhere`, und das war einen Schritt zu weit. `anywhere`
+   erlaubt dem Browser nicht nur den Umbruch im Wort, es lässt ihn auch die
+   Spalte so schmal rechnen, wie ein einzelner Buchstabe breit ist. Deshalb
+   stand in den NDA-Anfragen „FARADAY" als FARADA/Y in zwei Zeilen, obwohl
+   die Spalte daneben Platz hatte.
+
+   `break-word` bricht im Wort genauso, wenn es sein muss, zählt für die
+   Breite aber das längste Wort. Eine Spalte wird damit nie schmaler, als ihr
+   längstes Wort es verlangt, und bricht trotzdem, wenn eine Adresse länger
+   ist als der Platz. Ein Mandatsname bleibt ganz, eine Postanschrift bricht:
+   genau in dieser Reihenfolge. */
+.flaeche table.liste td { overflow-wrap: break-word; }
 .flaeche table.liste td .haupt,
 .flaeche table.liste td .leise { display: block; max-width: 44ch; }
+
 
 /* ── Schmale Geräte: lesbar statt winzig (v0.556) ──────────────────────────
    Unter 760 Pixeln wird die Tafel randlos, damit die Tabelle die ganze Breite
