@@ -2177,7 +2177,37 @@ router.put('/parties/:id', ...isStaff, canWrite, wrap(async (req, res) => {
   }
   if (req.body.party_status !== undefined) {
     if (!PARTY_STATUS.includes(req.body.party_status)) return res.status(400).json({ success: false, error: 'Ungültiger Status' });
+
+    // ── Ein Ausstieg ohne Grund ist eine verlorene Information (v0.553) ────
+    //
+    // Die Frage „warum hat der eigentlich abgesagt?" kommt im Gespräch mit dem
+    // Verkäufer, und sie kommt Monate später. Wer dann nichts hat, wirkt, als
+    // habe er den Prozess nicht im Griff. Deshalb ist der Grund Pflicht, und
+    // zwar in dem Moment, in dem man ihn noch weiss.
+    //
+    // Fünf Zeichen sind keine Qualitätsprüfung, sondern eine Schwelle gegen
+    // das blosse Wegklicken. „Preis" ist knapp, aber eine Antwort; ein
+    // leerer Eintrag ist keine.
+    if (req.body.party_status === 'dropped' && party.party_status !== 'dropped') {
+      const grund = String(req.body.absage_grund || '').trim();
+      if (grund.length < 5) {
+        return res.status(400).json({
+          success: false, code: 'GRUND_FEHLT',
+          error: 'Bitte halten Sie fest, warum dieser Interessent ausgestiegen ist. '
+            + 'Die Frage kommt später im Gespräch mit dem Verkäufer.',
+        });
+      }
+      sets.push('absage_grund = ?'); params.push(grund);
+      sets.push('absage_am = ?'); params.push(new Date());
+    }
     sets.push('party_status = ?'); params.push(req.body.party_status);
+  }
+  // Der Grund lässt sich nachtragen, auch ohne den Status zu ändern: Beim
+  // Altbestand steht keiner, und „unbekannt" soll nicht unbekannt bleiben.
+  if (req.body.absage_grund !== undefined && req.body.party_status === undefined) {
+    const grund = String(req.body.absage_grund || '').trim();
+    sets.push('absage_grund = ?'); params.push(grund || null);
+    if (grund && !party.absage_am) { sets.push('absage_am = ?'); params.push(new Date()); }
   }
   let becameSeller = false;
   if (req.body.party_role !== undefined && PARTY_ROLES.includes(req.body.party_role)) {

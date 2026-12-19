@@ -311,8 +311,24 @@ export default function DealFunnelBoard({ show }) {
     try { await api.put(`/crm/parties/${partyId}`, { funnel_stage: stage }); await loadBoard(); }
     catch (e) { show('Fehler: ' + e.message); }
   }
+  // ── Ein Ausstieg bekommt einen Grund (v0.553) ─────────────────────────────
+  //
+  // Die Frage „warum hat der eigentlich abgesagt?" kommt im Gespräch mit dem
+  // Verkäufer, und sie kommt Monate später. Gefragt wird deshalb jetzt, wo man
+  // es noch weiss, und nicht später, wo man raten müsste.
   async function setStatus(partyId, status) {
-    try { await api.put(`/crm/parties/${partyId}`, { party_status: status }); await loadBoard(); }
+    let absage_grund;
+    if (status === 'dropped') {
+      const p = (board?.parties || []).find((x) => x.id === partyId);
+      const name = p ? `${p.first_name || ''} ${p.last_name || ''}`.trim() : 'dieser Interessent';
+      absage_grund = window.prompt(
+        `Warum ist ${name} ausgestiegen?\n\n`
+        + 'Ein Stichwort genügt: Preis, Branche passt nicht, Zeitpunkt, keine Rückmeldung, '
+        + 'eigene Übernahme, Finanzierung.');
+      if (absage_grund === null) return;                 // abgebrochen
+      if (absage_grund.trim().length < 5) { show('Bitte einen Grund angeben, mindestens fünf Zeichen.'); return; }
+    }
+    try { await api.put(`/crm/parties/${partyId}`, { party_status: status, absage_grund }); await loadBoard(); }
     catch (e) { show('Fehler: ' + e.message); }
   }
 
@@ -343,6 +359,22 @@ export default function DealFunnelBoard({ show }) {
   }
 
   const allParties = (board?.parties || []).filter(p => hideDropped ? p.party_status !== 'dropped' : true);
+
+  // v0.553: Die Ausgestiegenen stehen unten quer, nicht in den Spalten. Ein
+  // Ausstieg ist keine Stufe, sondern ein Ende, und als zehnte Spalte würde
+  // er den Blick auf den laufenden Prozess verstellen.
+  const ausgestiegene = (board?.parties || [])
+    .filter((p) => p.party_status === 'dropped' && (p.party_role || 'buyer') === 'buyer')
+    .sort((a, b) => new Date(b.absage_am || 0) - new Date(a.absage_am || 0));
+
+  async function grundNachtragen(p) {
+    const name = `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'diesem Interessenten';
+    const grund = window.prompt(`Warum ist ${name} damals ausgestiegen?`);
+    if (grund === null) return;
+    if (grund.trim().length < 5) { show('Bitte einen Grund angeben, mindestens fünf Zeichen.'); return; }
+    try { await api.put(`/crm/parties/${p.id}`, { absage_grund: grund.trim() }); await loadBoard(); }
+    catch (e) { show('Fehler: ' + e.message); }
+  }
   const deal = deals.find(d => d.id === active);
 
   // v0.280: Nur Käufer gehören in den Kauf-Funnel. Verkäufer/Mandant und weitere
@@ -960,6 +992,63 @@ export default function DealFunnelBoard({ show }) {
               );
             })}
           </div>
+
+          {/* ── Wer ausgestiegen ist, bleibt sichtbar (v0.553) ──────────────
+              Nicht als zehnte Spalte, denn ein Ausstieg ist keine Stufe,
+              sondern ein Ende. Deshalb quer unter dem Brett, flacher und
+              ruhiger, mit dem Grund im Klartext. Die Frage „warum hat der
+              eigentlich abgesagt?" kommt im Gespräch mit dem Verkäufer, und
+              sie kommt Monate später. */}
+          {ausgestiegene.length > 0 && (
+            <div style={{ marginTop: '1.1rem', border: `1px solid ${C.border}`, borderRadius: 10, background: 'var(--f-papier)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.5rem 0.8rem', borderBottom: `1px solid ${C.border}` }}>
+                <strong style={{ fontSize: '0.8rem', color: C.navy }}>
+                  Ausgestiegen <span style={{ color: C.muted, fontWeight: 400 }}>({ausgestiegene.length})</span>
+                </strong>
+                <span style={{ fontSize: '0.7rem', color: C.muted }}>
+                  Mit Grund und Datum. Zurückholen geht jederzeit.
+                </span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '0.5rem', padding: '0.6rem 0.8rem' }}>
+                {ausgestiegene.map((p) => (
+                  <div key={p.id} style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '0.5rem 0.6rem', background: C.bg }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
+                      <button onClick={() => setOpenContact(p.contact_id)}
+                        style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 700, color: C.navy }}>
+                        {[p.first_name, p.last_name].filter(Boolean).join(' ') || p.email || 'ohne Namen'}
+                      </button>
+                      <span style={{ fontSize: '0.62rem', color: C.muted, whiteSpace: 'nowrap' }}>
+                        {stages.find((s) => s.key === p.funnel_stage)?.label || `Stufe ${p.funnel_stage}`}
+                      </span>
+                    </div>
+                    {p.company_name && <div style={{ fontSize: '0.66rem', color: C.muted }}>{p.company_name}</div>}
+                    <div style={{ fontSize: '0.7rem', color: C.text, marginTop: 4, lineHeight: 1.45 }}>
+                      {p.absage_grund
+                        ? p.absage_grund
+                        : <span style={{ color: 'var(--f-warn)' }}>Grund nicht festgehalten</span>}
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, gap: 6 }}>
+                      <span style={{ fontSize: '0.62rem', color: C.muted }}>
+                        {p.absage_am ? new Date(p.absage_am).toLocaleDateString('de-DE') : ''}
+                      </span>
+                      <span style={{ display: 'flex', gap: 6 }}>
+                        {!p.absage_grund && (
+                          <button onClick={() => grundNachtragen(p)}
+                            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: '0.66rem', fontWeight: 700, color: 'var(--f-warn)' }}>
+                            Grund nachtragen
+                          </button>
+                        )}
+                        <button onClick={() => setStatus(p.id, 'active')}
+                          style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: '0.66rem', fontWeight: 700, color: C.navy }}>
+                          Zurückholen
+                        </button>
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       )}
 
