@@ -21,15 +21,38 @@ function isEnabled() {
 }
 
 // Gibt true zurück, wenn der Token gültig ist ODER die Prüfung deaktiviert ist.
-async function verifyTurnstile(token, ip) {
+/**
+ * @param {string} token
+ * @param {string} ip
+ * @param {{zweck?: 'login'|'registrierung'}} optionen
+ */
+async function verifyTurnstile(token, ip, { zweck = 'login' } = {}) {
   if (!isEnabled()) return true;                 // nicht konfiguriert → nicht blockieren
-  // Das Widget konnte beim Nutzer nicht abschließen. Einen legitimen Nutzer
-  // deshalb auszusperren wäre schlimmer als der Bot-Test wert ist: Login braucht
-  // gültige Zugangsdaten, Registrierung braucht E-Mail-Bestätigung und Freigabe,
-  // und beide Endpunkte sind zusätzlich raten-limitiert. Wir lassen durch und
-  // protokollieren den Fall, damit Missbrauch auffällt.
+
+  // ── Der Ersatzweg war die offene Tür (v0.555) ───────────────────────────
+  //
+  // Hier stand: Konnte das Widget beim Nutzer nicht laden, schickt der Browser
+  // ein Ersatzkennwort, und wir lassen durch. Gedacht war das für Menschen mit
+  // blockierendem Browser. Benutzt hat es ein Roboter, der dasselbe
+  // Ersatzkennwort einfach mitschickt. Ergebnis: 228 Registrierungen in
+  // dreissig Tagen, die wenigsten echt, obwohl der Schlüssel gesetzt war.
+  //
+  // Der Ausweg trennt nach Zweck, weil der Schaden verschieden gross ist:
+  //
+  //   Anmeldung      Hier bleibt der Ersatzweg offen. Wer sich anmeldet,
+  //                  braucht ohnehin gültige Zugangsdaten, und einen echten
+  //                  Nutzer auszusperren wäre der grössere Schaden.
+  //
+  //   Registrierung  Hier ist er zu. Ein Roboter kostet nichts und kommt
+  //                  tausendfach; ein Mensch, dessen Browser das Widget
+  //                  blockiert, bekommt eine Meldung mit unserer Adresse und
+  //                  schreibt uns. Das ist eine Mail, kein verlorenes Mandat.
   if (token === UNAVAILABLE) {
-    console.warn(`[turnstile] Widget nicht verfügbar, Anfrage ohne Bot-Test durchgelassen (IP ${ip || 'unbekannt'})`);
+    if (zweck === 'registrierung') {
+      console.warn(`[turnstile] Registrierung ohne Bot-Test abgewiesen (IP ${ip || 'unbekannt'})`);
+      return false;
+    }
+    console.warn(`[turnstile] Widget nicht verfügbar, Anmeldung ohne Bot-Test durchgelassen (IP ${ip || 'unbekannt'})`);
     return true;
   }
   // v0.497: Kein Token heisst fast immer „der Test war noch nicht fertig",
@@ -53,9 +76,16 @@ async function verifyTurnstile(token, ip) {
       return false;
     }
     return true;
-  } catch {
-    // Netzwerkfehler bei Cloudflare sollen legitime Nutzer nicht aussperren.
-    return true;
+  } catch (e) {
+    // ── Auch die Störung trennt nach Zweck (v0.555) ───────────────────────
+    //
+    // Hier stand ein blankes `return true`. Ist Cloudflare nicht erreichbar,
+    // liess diese Zeile jede Anfrage durch, und ein Roboter kann eine Störung
+    // nicht herbeiführen, aber er kann sie abwarten. Bei der Anmeldung bleibt
+    // es dabei, bei der Registrierung nicht: Ein paar Stunden ohne neue
+    // Registrierungen sind zu verkraften, tausend Werbeeinträge nicht.
+    console.warn(`[turnstile] Prüfung gestört (IP ${ip || 'unbekannt'}): ${e.message}`);
+    return zweck !== 'registrierung';
   }
 }
 

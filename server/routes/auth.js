@@ -32,12 +32,15 @@ router.post('/register', wrap(async (req, res) => {
   // Herkunft der Registrierung normalisieren (z. B. linkedin, direct); nur kurze, harmlose Werte.
   const signupSource = String(signup_source || 'direct').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || 'direct';
   // Bot-Test (Cloudflare Turnstile), sofern konfiguriert
-  if (!(await require('../utils/turnstile').verifyTurnstile(turnstile_token, req.ip))) {
+  // v0.555: Bei der Registrierung ist der Ersatzweg zu. Die Meldung nennt
+  // deshalb den Ausweg, den ein Mensch wirklich gehen kann.
+  if (!(await require('../utils/turnstile').verifyTurnstile(turnstile_token, req.ip, { zweck: 'registrierung' }))) {
     return res.status(400).json({
       success: false, code: 'SICHERHEITSPRUEFUNG',
       error: 'Die Sicherheitsprüfung ist noch nicht abgeschlossen. Bitte warten Sie einen Moment, '
         + 'bestätigen Sie das Kästchen, falls eines angezeigt wird, und versuchen Sie es erneut. '
-        + 'Bleibt es dabei, laden Sie die Seite neu oder schreiben Sie uns an info@phalanx.de.',
+        + 'Hilft das nicht, liegt es meist an einem Werbeblocker oder einem strengen Firmennetz: '
+        + 'Dann schreiben Sie uns bitte kurz an info@phalanx.de, wir legen Ihren Zugang von Hand an.',
     });
   }
   if (!email || !password || !first_name || !last_name)
