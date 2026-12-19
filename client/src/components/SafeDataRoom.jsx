@@ -199,9 +199,29 @@ export default function SafeDataRoom({ projectId, dokId }) {
     setBusy('');
   }
 
+  // ── Vertrauliches ist nicht Teil von „alles" (v0.552) ───────────────────
+  //
+  // Fuer einen Interessenten aendert das nichts: Seine Bewertung hat
+  // Vertrauliches ohnehin nie freigegeben. Fuer das eigene Haus schon, und
+  // genau dort lag die Luecke: Ein Klick, und die Gehaltslisten lagen im
+  // Download-Ordner eines Rechners, von dem die Plattform nichts mehr weiss.
   async function ladeAlles() {
     setBusy('alles');
-    await hole(`/api/safe/${projectId}/zip`, 'Datenraum.zip', setFehler, {}, fehlertext);
+    await hole(`/api/safe/${projectId}/zip`, 'Datenraum.zip', setFehler, { vertraulich: 'ohne' }, fehlertext);
+    setBusy('');
+  }
+
+  // Wer den vertraulichen Teil braucht, holt ihn gesondert und bestaetigt das.
+  // Der Dateiname sagt, was darin liegt, und das Protokoll haelt es fest.
+  async function ladeVertrauliches() {
+    if (!window.confirm(
+      'Den vertraulichen Teil des Datenraums als eigenes Archiv laden?\n\n'
+      + 'Darin liegen Unterlagen, die für Interessenten gesperrt sind, etwa Gehaltslisten '
+      + 'und Verträge auf Personenebene.\n\n'
+      + 'Der Vorgang wird protokolliert. Bitte legen Sie die Datei nicht im Download-Ordner ab.')) return;
+    setBusy('vertraulich');
+    await hole(`/api/safe/${projectId}/zip`, 'Datenraum VERTRAULICH.zip', setFehler,
+      { vertraulich: 'nur' }, fehlertext);
     setBusy('');
   }
 
@@ -273,6 +293,15 @@ export default function SafeDataRoom({ projectId, dokId }) {
           ) : (
             <Knopf onClick={ladeAlles} disabled={busy === 'alles'} ton="stark" titel="Den gesamten freigegebenen Datenraum als Archiv laden">
               <Package size={13} /> {busy === 'alles' ? uebersetze('dr.archiv_packt', 'Archiv wird gepackt…') : 'Alles herunterladen'}
+            </Knopf>
+          )}
+          {/* v0.552: Der vertrauliche Teil nur auf ausdrückliche Wahl, und nur
+              für das Haus. Ein Interessent sieht diesen Knopf nicht, weil für
+              ihn nichts darin wäre. */}
+          {daten && daten.nur_lesend === false && (
+            <Knopf onClick={ladeVertrauliches} disabled={busy === 'vertraulich'}
+              titel="Nur die vertraulichen Unterlagen, als eigenes Archiv. Wird protokolliert.">
+              <Lock size={13} /> {busy === 'vertraulich' ? 'Wird gepackt…' : 'Vertrauliches gesondert'}
             </Knopf>
           )}
           {/* v0.551: Das Verzeichnis gibt es auch ohne Downloadrecht. Es nennt,

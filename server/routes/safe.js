@@ -1190,11 +1190,43 @@ router.post('/:projectId/uebernehme-dokumente', authenticate, wrap(async (req, r
 // `wurzelId` = null bedeutet: ab der Wurzel, also der gesamte sichtbare Bestand.
 // `nurIds` (optional) schraenkt auf ausgewaehlte Objekte ein; ein ausgewaehlter
 // Ordner nimmt alles Freigegebene darunter mit.
-async function archivAusgeben(req, res, { wurzelId = null, nurIds = null, titel = 'Datenraum' }) {
+async function archivAusgeben(req, res, { wurzelId = null, nurIds = null, titel = 'Datenraum', vertraulich = 'ohne' }) {
   const projectId = Number(req.params.projectId);
   const alle = await scoped(req, (t) => t.all(
     'SELECT id, parent_id, name, is_folder, storage_key, mime, confidential FROM safe_items WHERE project_id = ? AND deleted_at IS NULL',
     [projectId]));
+
+  // ── Vertrauliches ist auch für das eigene Haus nicht der Standard (v0.552)
+  //
+  // Anlass, sinngemäss: „wenn ich alle Dokumente runterlade, kann das
+  // Clean-Team-Verzeichnis ungesichert heruntergeladen werden."
+  //
+  // Nach aussen war die Grenze dicht, der Prüfstand misst das in drei Wegen.
+  // Nach innen nicht: Wer zum Team gehört, zog mit einem Klick alles auf
+  // seinen Rechner, Gehaltslisten eingeschlossen. Ab da weiss die Plattform
+  // nichts mehr davon, und der Ordner „Downloads" ist kein Datenraum.
+  //
+  // Drei Zustände, und der mittlere ist der neue Standard:
+  //
+  //   'ohne'  vertrauliche Zweige bleiben draussen (Standard)
+  //   'nur'   ausschliesslich die vertraulichen Zweige, eigenes Paket
+  //   'alles' wie früher, nur noch auf ausdrückliche Wahl
+  //
+  // Für Käufer ändert sich nichts: Ihre Bewertung hat Vertrauliches ohnehin
+  // nie freigegeben, und sie kommt hier unverändert zum Zug.
+  const vertraulicheIds = new Set();
+  {
+    const proId = new Map(alle.map((i) => [Number(i.id), i]));
+    const istVertraulich = (i) => {
+      let k = i; let schutz = 0;
+      while (k && schutz++ < 50) {
+        if (Number(k.confidential || 0) === 1) return true;
+        k = k.parent_id == null ? null : proId.get(Number(k.parent_id));
+      }
+      return false;
+    };
+    for (const i of alle) if (istVertraulich(i)) vertraulicheIds.add(Number(i.id));
+  }
 
   // Welche Dateien duerfen mit? Fuer Pflegende alles, fuer Kaeufer entscheidet
   // die Sichtbarkeitsbewertung.
@@ -1231,7 +1263,20 @@ async function archivAusgeben(req, res, { wurzelId = null, nurIds = null, titel 
     dateien = ladbar(wurzelId);
   }
 
-  if (!dateien.length) return res.status(404).json({ success: false, error: 'Keine freigegebenen Dateien zum Herunterladen.' });
+  // v0.552: Jetzt erst die Trennung. Sie greift nach der Rechteprüfung, nicht
+  // statt ihrer: Was ein Käufer ohnehin nicht bekommt, wird hier nicht wieder
+  // hereingeholt.
+  if (vertraulich === 'ohne') dateien = dateien.filter((f) => !vertraulicheIds.has(Number(f.id)));
+  else if (vertraulich === 'nur') dateien = dateien.filter((f) => vertraulicheIds.has(Number(f.id)));
+
+  if (!dateien.length) {
+    return res.status(404).json({
+      success: false,
+      error: vertraulich === 'nur'
+        ? 'Keine vertraulichen Dateien in diesem Bereich.'
+        : 'Keine freigegebenen Dateien zum Herunterladen.',
+    });
+  }
 
   // Pfad im Archiv: Ordnerstruktur ab der Wurzel des Archivs erhalten.
   const proId = new Map(alle.map((i) => [Number(i.id), i]));
@@ -1269,7 +1314,12 @@ async function archivAusgeben(req, res, { wurzelId = null, nurIds = null, titel 
     }
   }
   db.activityLog(req.user.id, 'SAFE_DOWNLOAD_ZIP', 'safe_item', wurzelId || 0, req.ip);
-  db.auditLog(req.user.id, 'SAFE_DOWNLOAD_ZIP', 'safe_item', wurzelId || 0, `${dateien.length} Datei(en) aus "${titel}"`, req.ip);
+  // v0.552: Welcher der drei Zustände galt, gehört ins Protokoll. Ein Archiv
+  // mit Gehaltslisten darf sich später nicht von einem ohne unterscheiden
+  // lassen, nur weil beide „SAFE_DOWNLOAD_ZIP" heissen.
+  db.auditLog(req.user.id, vertraulich === 'nur' ? 'SAFE_DOWNLOAD_ZIP_VERTRAULICH' : 'SAFE_DOWNLOAD_ZIP',
+    'safe_item', wurzelId || 0,
+    `${dateien.length} Datei(en) aus "${titel}", Vertrauliches: ${vertraulich}`, req.ip);
   await archiv.finalize();
   return null;
 }
@@ -1281,10 +1331,15 @@ router.post('/:projectId/zip', authenticate, wrap(async (req, res) => {
   if (!(await guardRead(req, res))) return;
   const ids = Array.isArray(req.body && req.body.ids) ? req.body.ids.map(Number).filter(Boolean) : null;
   const projekt = await scoped(req, (t) => t.get('SELECT codename FROM projects WHERE id = ?', [Number(req.params.projectId)])).catch(() => null);
-  const titel = ids && ids.length
+  // v0.552: ohne (Standard), nur, alles. Ein unbekannter Wert ist der
+  // strengste, nicht der bequemste.
+  const gewuenscht = String((req.body && req.body.vertraulich) || 'ohne');
+  const vertraulich = ['ohne', 'nur', 'alles'].includes(gewuenscht) ? gewuenscht : 'ohne';
+  const titel = (ids && ids.length
     ? `Auswahl ${projekt ? projekt.codename : 'Datenraum'}`
-    : `Datenraum ${projekt ? projekt.codename : ''}`.trim();
-  await archivAusgeben(req, res, { wurzelId: null, nurIds: ids, titel });
+    : `Datenraum ${projekt ? projekt.codename : ''}`.trim())
+    + (vertraulich === 'nur' ? ', VERTRAULICH' : '');
+  await archivAusgeben(req, res, { wurzelId: null, nurIds: ids, titel, vertraulich });
 }));
 
 router.get('/:projectId/folder/:id/zip', authenticate, wrap(async (req, res) => {
@@ -1309,6 +1364,26 @@ router.get('/:projectId/folder/:id/zip', authenticate, wrap(async (req, res) => 
   } else {
     const ids = new Set(await descendantIds(req, projectId, ordner.id));
     dateien = alle.filter((i) => Number(i.is_folder) === 0 && i.storage_key && ids.has(Number(i.id)));
+  }
+
+  // ── Auch hier gilt die Trennung (v0.552) ──────────────────────────────
+  //
+  // Wer den vertraulichen Bereich selbst als Archiv zieht, meint ihn auch:
+  // Dann ist der Ordner die Wahl, und das Archiv traegt das im Namen. Liegt
+  // dagegen irgendwo tiefer ein vertraulicher Zweig in einem sonst offenen
+  // Ordner, bleibt er draussen, solange niemand ausdruecklich danach fragt.
+  const proIdV = new Map(alle.map((i) => [Number(i.id), i]));
+  const istVertraulich = (i) => {
+    let k = i; let schutz = 0;
+    while (k && schutz++ < 50) {
+      if (Number(k.confidential || 0) === 1) return true;
+      k = k.parent_id == null ? null : proIdV.get(Number(k.parent_id));
+    }
+    return false;
+  };
+  const ordnerVertraulich = istVertraulich(ordner);
+  if (!ordnerVertraulich && String(req.query.vertraulich || 'ohne') !== 'alles') {
+    dateien = dateien.filter((f) => !istVertraulich(f));
   }
   if (!dateien.length) return res.status(404).json({ success: false, error: 'Keine freigegebenen Dateien in diesem Ordner.' });
 
