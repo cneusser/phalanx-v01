@@ -1528,7 +1528,12 @@ export default function Admin() {
     {/* v0.556: flexWrap, damit sich die Leiste auf schmalen Geräten über den
         Inhalt legen kann statt ihm 178 Pixel zu lassen. Die Breite steuert
         das Regelwerk, nicht diese Zeile. */}
-    <div style={{ maxWidth: 1340, margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: '1.75rem', alignItems: 'flex-start' }}>
+    {/* v0.557: 1340 Pixel sind für eine Verwaltungsansicht mit sieben Spalten
+        und einer Knopfreihe zu wenig. Auf einem grossen Bildschirm blieb
+        rechts Weissraum, während die Tabelle innen schob. Jetzt nutzt die
+        Ansicht den Platz, der da ist, bis zu einer Grenze: Eine Zeile, die
+        über zwei Meter Bildschirm läuft, liest niemand mehr. */}
+    <div style={{ maxWidth: 1680, margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: '1.75rem', alignItems: 'flex-start' }}>
       <Leiste />
       <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem', gap: '1rem' }}>

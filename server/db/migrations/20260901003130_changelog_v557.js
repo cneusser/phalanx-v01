@@ -1,12 +1,12 @@
-/** Changelog v0.557 (Spaltenbreiten). */
+/** Changelog v0.557 (man muss sehen, dass es weitergeht). */
 const ENTRY = {
   version: 'v0.557', released_on: '2026-12-19',
-  title: 'FARADAY steht wieder in einer Zeile',
+  title: 'Ein halber Knopf am Rand sieht aus wie ein Fehler',
   items: [
-    'Gemeldet an den NDA-Anfragen: Der Codename FARADAY stand als FARADA / Y in zwei Zeilen, obwohl die Spalte daneben Platz hatte',
-    'Die Ursache war die Regel aus v0.556. Sie erlaubte den Umbruch an jeder Stelle, und damit darf der Browser eine Spalte so schmal rechnen, wie ein einzelner Buchstabe breit ist. Das war einen Schritt zu weit',
-    'Jetzt bricht ein Wort nur, wenn es allein nicht in die Spalte passt. Fuer die Breite zaehlt das laengste Wort, also wird keine Spalte mehr schmaler als ihr Inhalt es verlangt',
-    'Ein Mandatsname bleibt damit ganz, eine lange Postanschrift bricht weiterhin. Genau in dieser Reihenfolge',
+    'Seit v0.556 wird nichts mehr abgeschnitten, die Tabelle laesst sich schieben. Gemeldet wurde trotzdem wieder „wird hinten abgeschnitten", und zu Recht: macOS blendet Rollbalken aus, solange niemand scrollt. Zu sehen war ein halber Knopf am Rand und nichts, was auf den Weg dorthin hinweist',
+    'Ein Hinweis, den man erst findet, wenn man ihn nicht mehr braucht, ist keiner. Der Rollbalken bleibt deshalb stehen, schmal und ruhig',
+    'Dazu ein Schatten am Rand, solange dort noch etwas liegt. Er verschwindet von selbst, sobald man am Ende angekommen ist, und ist damit der ehrlichere Hinweis als jeder Text',
+    'Der Verwaltungsbereich nutzt jetzt bis zu 1680 Pixel statt 1340. Auf einem grossen Bildschirm blieb rechts Weissraum, waehrend die Tabelle innen schob. Mehr als das wird es nicht: Eine Zeile, die ueber zwei Meter Bildschirm laeuft, liest niemand',
   ],
 };
 exports.up = async function (knex) {

@@ -127,6 +127,37 @@
    sie braucht, findet sie; wer nicht, sieht sie nie. */
 .flaeche .tafel-koerper { padding: 16px; overflow-x: auto; }
 
+/* ── Man muss sehen, dass es weitergeht (v0.557) ───────────────────────────
+   Seit v0.556 wird nichts mehr abgeschnitten, die Tabelle laesst sich
+   schieben. Gemeldet wurde trotzdem wieder „wird hinten abgeschnitten", und
+   zu Recht: macOS blendet Rollbalken aus, solange niemand scrollt. Zu sehen
+   war also ein halber Knopf am Rand, und nichts, was auf den Weg dorthin
+   hinweist.
+
+   Ein Hinweis, den man erst findet, wenn man ihn nicht mehr braucht, ist
+   keiner. Deshalb bleibt der Balken hier stehen, schmal und ruhig, und am
+   rechten Rand steht ein Schatten, solange dort noch etwas liegt. Der
+   Schatten ist der eigentliche Hinweis: Er verschwindet von selbst, sobald
+   man am Ende angekommen ist. */
+.flaeche .tafel-koerper {
+  scrollbar-width: thin;
+  scrollbar-color: var(--f-linie-stark) transparent;
+  background:
+    linear-gradient(to right, var(--f-papier) 30%, rgba(255, 255, 255, 0)) left center,
+    linear-gradient(to left, var(--f-papier) 30%, rgba(255, 255, 255, 0)) right center,
+    linear-gradient(to right, rgba(15, 23, 42, 0.13), rgba(255, 255, 255, 0)) left center,
+    linear-gradient(to left, rgba(15, 23, 42, 0.13), rgba(255, 255, 255, 0)) right center;
+  background-repeat: no-repeat;
+  background-size: 32px 100%, 32px 100%, 12px 100%, 12px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+.flaeche .tafel-koerper::-webkit-scrollbar { height: 10px; }
+.flaeche .tafel-koerper::-webkit-scrollbar-track { background: var(--f-weich); border-radius: 5px; }
+.flaeche .tafel-koerper::-webkit-scrollbar-thumb {
+  background: var(--f-linie-stark); border-radius: 5px;
+}
+.flaeche .tafel-koerper::-webkit-scrollbar-thumb:hover { background: var(--f-leise); }
+
 /* ── Tabelle: die eine Form ─────────────────────────────────────────────── */
 .flaeche table.liste { width: 100%; border-collapse: collapse; font-size: 13px; }
 .flaeche table.liste th {
