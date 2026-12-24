@@ -20,3 +20,7 @@ uploads/
 # veraltet sofort und bläht jeden Diff auf.
 client/dist/
 *.timestamp-*.mjs
+
+# Vom Pruefstand erzeugte Vertragsexemplare. Sie entstehen bei jedem Lauf neu
+# und gehoeren nicht in die Fassungsverwaltung.
+server/data/ndas/nda_pruef_*.pdf
