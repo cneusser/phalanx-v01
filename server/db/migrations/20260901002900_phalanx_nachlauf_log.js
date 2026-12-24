@@ -33,8 +33,19 @@ exports.up = async function (knex) {
       CREATE POLICY tenant_isolation_phalanx_nachlauf_log ON phalanx_nachlauf_log
       USING (tenant_id = current_setting('app.tenant_id', true)::int)
       WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::int)`);
-    await knex.raw('GRANT SELECT, INSERT, UPDATE, DELETE ON phalanx_nachlauf_log TO postgres_app').catch(() => {});
-    await knex.raw('GRANT USAGE, SELECT ON SEQUENCE phalanx_nachlauf_log_id_seq TO postgres_app').catch(() => {});
+    // v0.564: Die Rechte nur vergeben, wenn es die Rolle schon gibt. Auf einer
+    // frisch angelegten Datenbank entsteht sie erst nach den Migrationen, und
+    // ein fehlgeschlagenes GRANT bricht in Postgres die ganze Transaktion ab.
+    // Das `catch` hier half nicht: Der Fehler war da schon passiert, und jede
+    // weitere Anweisung lief auf „current transaction is aborted". Gemessen am
+    // 24.12.2026 beim Aufbau einer leeren Datenbank, der Start brach ab.
+    await knex.raw(`
+      DO $$ BEGIN
+        IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'postgres_app') THEN
+          GRANT SELECT, INSERT, UPDATE, DELETE ON phalanx_nachlauf_log TO postgres_app;
+          GRANT USAGE, SELECT ON SEQUENCE phalanx_nachlauf_log_id_seq TO postgres_app;
+        END IF;
+      END $$;`);
   }
 };
 

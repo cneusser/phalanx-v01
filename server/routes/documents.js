@@ -36,8 +36,13 @@ function docCategory(doc) {
 // ── Zentrale Zugriffs-Prüfung für einen Dokument-Download ───────────────────
 // Zustandsautomat (Stage-Gate) + granulare Datenraum-Rechte (Sprint 4)
 async function checkDownloadAccess(user, doc, projectId) {
-  const isAdminUser = ['super_admin', 'advisor'].includes(user.role);
-  if (isAdminUser) return { ok: true };
+  // v0.564: Vorher genuegte die Rolle „advisor", ohne Zuordnung zum Mandat.
+  // Ein Berater las damit die Unterlagen jedes Mandats, Datenraumstufe
+  // eingeschlossen. Jetzt entscheidet dieselbe Stelle wie auf dem
+  // schreibenden Weg: Wer die Plattform traegt, oder wer diesem Mandat
+  // zugeordnet ist.
+  const { istAmMandat } = require('../middleware/gates');
+  if (await istAmMandat(user, projectId)) return { ok: true };
   const category = docCategory(doc);
   const stage = await getStage(user.id, projectId);
   if (!stageAllows(stage, category)) {
@@ -655,7 +660,12 @@ router.post('/:projectId/:docId/grants', ...isAdmin, amMandat, wrap(async (req, 
 }));
 
 router.delete('/:projectId/:docId/grants/:grantId', ...isAdmin, amMandat, wrap(async (req, res) => {
-  await db.run('DELETE FROM document_grants WHERE id = ? AND document_id = ?', [req.params.grantId, req.params.docId]);
+  // v0.564: Das Dokument muss zu dem Mandat gehoeren, das in der Adresse
+  // steht. Die Wache davor prueft das Mandat, nicht das Dokument.
+  await db.run(
+    `DELETE FROM document_grants WHERE id = ? AND document_id = ?
+       AND document_id IN (SELECT id FROM documents WHERE project_id = ?)`,
+    [req.params.grantId, req.params.docId, req.params.projectId]);
   db.auditLog(req.user.id, 'DOC_GRANT_REMOVED', 'document', req.params.docId, `grant ${req.params.grantId}`, req.ip);
   res.json({ success: true, data: { message: 'Freigabe entfernt' } });
 }));

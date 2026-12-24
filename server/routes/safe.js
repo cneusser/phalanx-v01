@@ -2216,7 +2216,11 @@ router.post('/:projectId/item/:id/grants', authenticate, wrap(async (req, res) =
 
 router.delete('/:projectId/item/:id/grants/:grantId', authenticate, wrap(async (req, res) => {
   if (!(await guard(req, res))) return;
-  await scoped(req, (t) => t.run('DELETE FROM safe_grants WHERE id = ? AND item_id = ?', [req.params.grantId, req.params.id]));
+  // v0.564: auch hier das Mandat mitpruefen, sonst laesst sich eine Freigabe
+  // eines fremden Mandats entziehen, wenn man deren Kennung kennt.
+  await scoped(req, (t) => t.run(
+    'DELETE FROM safe_grants WHERE id = ? AND item_id = ? AND project_id = ?',
+    [req.params.grantId, req.params.id, req.params.projectId]));
   db.auditLog(req.user.id, 'SAFE_GRANT_REMOVED', 'safe_item', req.params.id, `Freigabe #${req.params.grantId}`, req.ip);
   res.json({ success: true, data: { message: 'Freigabe entfernt' } });
 }));
@@ -2250,8 +2254,20 @@ router.delete('/:projectId/groups/:groupId', authenticate, wrap(async (req, res)
   res.json({ success: true, data: { message: 'Gruppe entfernt' } });
 }));
 
+// v0.564: Die Gruppe muss zu diesem Mandat gehoeren. Geprueft wurde bisher
+// nur das Mandat aus der Adresse, nicht die Gruppe. Wer Mandat A pflegt,
+// konnte damit Mitglieder in eine Datenraumgruppe von Mandat B eintragen, und
+// die Freigabeaufloesung fragt nur nach der Gruppenkennung.
+async function gruppeImMandat(req) {
+  const g = await scoped(req, (t) => t.get(
+    'SELECT id FROM safe_groups WHERE id = ? AND project_id = ?',
+    [req.params.groupId, req.params.projectId]));
+  return !!g;
+}
+
 router.post('/:projectId/groups/:groupId/members', authenticate, wrap(async (req, res) => {
   if (!(await guard(req, res))) return;
+  if (!(await gruppeImMandat(req))) return res.status(404).json({ success: false, error: 'Gruppe nicht gefunden' });
   const userId = Number(req.body.user_id);
   if (!userId) return res.status(400).json({ success: false, error: 'user_id fehlt' });
   await scoped(req, (t) => t.run(
@@ -2262,6 +2278,7 @@ router.post('/:projectId/groups/:groupId/members', authenticate, wrap(async (req
 
 router.delete('/:projectId/groups/:groupId/members/:userId', authenticate, wrap(async (req, res) => {
   if (!(await guard(req, res))) return;
+  if (!(await gruppeImMandat(req))) return res.status(404).json({ success: false, error: 'Gruppe nicht gefunden' });
   await scoped(req, (t) => t.run('DELETE FROM safe_group_members WHERE group_id = ? AND user_id = ?', [req.params.groupId, req.params.userId]));
   res.json({ success: true, data: { message: 'Mitglied entfernt' } });
 }));

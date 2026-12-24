@@ -7,7 +7,25 @@
 const db = require('../db/database');
 const { stageAllows } = require('../utils/dealStateMachine');
 
-const ADMIN_ROLES = ['super_admin', 'advisor', 'tenant_owner'];
+// ── Wer ohne Mandatszuordnung durch jedes Gate kommt (v0.564) ──────────────
+//
+// Hier stand `advisor` mit in der Liste. Damit passierte jeder Berater jedes
+// Gate jedes Mandats, auch ohne Zuordnung. Auf dem schreibenden Weg ist das
+// seit v0.495 gebunden (utils/projectAccess.js), auf dem lesenden war es das
+// nie. Ein Haus mit zwei Beratern hat so keine technische Trennung mehr
+// zwischen den Mandanten, nur noch eine organisatorische.
+//
+// Ohne Zuordnung durch alles kommen jetzt nur noch die Rollen, die die
+// Plattform tragen und nicht ein einzelnes Mandat.
+const ADMIN_ROLES = ['super_admin', 'tenant_owner'];
+
+/** Traegt die Plattform, oder ist diesem Mandat zugeordnet? */
+async function istAmMandat(user, projectId) {
+  if (!user) return false;
+  if (ADMIN_ROLES.includes(user.role)) return true;
+  const { canView } = require('../utils/projectAccess');
+  return canView((sql, p) => db.get(sql, p), user, projectId).catch(() => false);
+}
 
 // Aktuelle Interest-Stage eines Nutzers für ein Projekt (oder null)
 async function getStage(userId, projectId) {
@@ -37,7 +55,7 @@ async function grantDefaultPermissions(userId, projectId) {
  * need: 'read' (Datenraum sehen), 'download' (Dateien laden), 'qa' (Fragen stellen)
  */
 async function hasPermission(user, projectId, need) {
-  if (ADMIN_ROLES.includes(user.role)) return true;
+  if (await istAmMandat(user, projectId)) return true;
   if (need === 'qa') {
     const row = await db.get(`SELECT id FROM permissions WHERE project_id = ? AND user_id = ? AND resource = 'qa'`, [projectId, user.id]);
     return !!row;
@@ -88,7 +106,7 @@ function requireGate(resource, paramName = 'projectId') {
   return async (req, res, next) => {
     try {
       const projectId = req.params[paramName];
-      if (ADMIN_ROLES.includes(req.user.role)) {
+      if (await istAmMandat(req.user, projectId)) {
         req.interestStage = 'admin';
         db.activityLog(req.user.id, `ACCESS_${resource.toUpperCase()}_ADMIN`, resource, projectId, req.ip);
         return next();
@@ -112,4 +130,4 @@ function requireGate(resource, paramName = 'projectId') {
   };
 }
 
-module.exports = { requireGate, getStage, setStage, hasPermission, grantDefaultPermissions, ADMIN_ROLES };
+module.exports = { requireGate, getStage, setStage, hasPermission, grantDefaultPermissions, istAmMandat, ADMIN_ROLES };

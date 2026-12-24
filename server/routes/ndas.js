@@ -582,10 +582,12 @@ router.put('/:projectId/send', authenticate, wrap(async (req, res) => {
 
 // ─── Signed NDA PDF herunterladen ─────────────────────────────────────────────
 router.get('/:projectId/download', authenticate, wrap(async (req, res) => {
-  // Admins can pass ?user_id=X
-  const targetUserId = (req.query.user_id && ['super_admin', 'advisor'].includes(req.user.role))
-    ? parseInt(req.query.user_id)
-    : req.user.id;
+  // Fremde Vereinbarungen nur fuer das eigene Mandat (v0.564). Vorher genuegte
+  // die Rolle „advisor", damit war jede unterzeichnete Vereinbarung jedes
+  // Mandats ladbar.
+  const { istAmMandat } = require('../middleware/gates');
+  const darfFremde = req.query.user_id ? await istAmMandat(req.user, req.params.projectId) : false;
+  const targetUserId = darfFremde ? parseInt(req.query.user_id) : req.user.id;
 
   const nda = await db.get('SELECT * FROM nda_requests WHERE user_id = ? AND project_id = ?', [targetUserId, req.params.projectId]);
   if (!nda || !nda.online_consent_at) {

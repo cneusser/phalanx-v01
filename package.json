@@ -1,6 +1,6 @@
 {
   "name": "phalanx-platform",
-  "version": "0.563.0",
+  "version": "0.564.0",
   "description": "Phalanx M&A Platform",
   "engines": {
     "node": ">=18.0.0"
@@ -14,6 +14,7 @@
     "check:build": "cd client && npm run build",
     "check": "npm run check:texts && npm test",
     "check:full": "npm run check && npm run check:build",
-    "check:alles": "npm run check:full && npm run test:pruefstand"
+    "check:alles": "npm run check:full && npm run test:pruefstand",
+    "sicherheitscheck": "node server/scripts/sicherheitscheck.js"
   }
 }

@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 const { initialize } = require('./db/database');
@@ -19,6 +20,25 @@ require('./utils/jwtSecret').assertStrongOrExit();
 // und Audit-Logs enthalten nur die Proxy-IP.
 app.set('trust proxy', 1);
 
+// ── Komprimierte Auslieferung (v0.564) ──────────────────────────────────────
+//
+// Gemessen am 24.12.2026: Das Bundle ging mit 1,48 MB unkomprimiert über die
+// Leitung, auch wenn der Browser ausdrücklich brotli oder gzip anbot. Railway
+// komprimiert nicht für uns, und Express tut es von sich aus nicht. Mit gzip
+// bleiben davon rund 350 kB, also ein Viertel. Für jemanden im Zug oder im
+// Firmennetz ist das der Unterschied zwischen einer und vier Sekunden.
+//
+// Die Ausnahme ist Absicht: Was schon komprimiert ist, wird nicht noch einmal
+// durch den Komprimierer geschickt. Ein ZIP aus dem Datenraum wird dadurch
+// nicht kleiner, nur langsamer, und bei grossen Archiven kostet das Speicher.
+app.use(compression({
+  filter: (req, res) => {
+    const typ = String(res.getHeader('Content-Type') || '');
+    if (/zip|pdf|png|jpe?g|webp|gzip|octet-stream/i.test(typ)) return false;
+    return compression.filter(req, res);
+  },
+}));
+
 // Sicherheits-Header inkl. Content-Security-Policy und HSTS. Die CSP ist bewusst
 // so gewählt, dass die SPA (externes Bundle, Inline-Styles über style-Attribute)
 // und der Cloudflare-Roboter-Test funktionieren. Notausgang bei Problemen: CSP_DISABLED=1.
@@ -31,7 +51,13 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
       fontSrc: ["'self'", 'data:'],
-      connectSrc: ["'self'", 'https:'],
+      // v0.564: Vorher stand hier 'https:', also jede beliebige Adresse. Eine
+      // Richtlinie, die alles erlaubt, verhindert nichts: Genau darüber würde
+      // ein eingeschleustes Skript die Daten hinaustragen. Jetzt nur noch der
+      // eigene Ursprung und die Dienste, die wir wirklich ansprechen.
+      connectSrc: ["'self'", 'https://challenges.cloudflare.com',
+        ...(process.env.R2_PUBLIC_URL ? [process.env.R2_PUBLIC_URL] : []),
+        ...(process.env.TERMIN_ORIGIN ? [process.env.TERMIN_ORIGIN] : [])],
       // Phalanx OS liefert die eingebettete Terminauswahl. Ueber
       // TERMIN_ORIGIN austauschbar, ohne Code anzufassen.
       frameSrc: ["'self'", 'https://challenges.cloudflare.com',
@@ -41,9 +67,21 @@ app.use(helmet({
       frameAncestors: ["'self'"],
     },
   } : false,
-  hsts: { maxAge: 15552000, includeSubDomains: true },
+  // v0.564: ein Jahr statt einem halben, und zur Aufnahme in die
+  // Vorablisten der Browser angemeldet. Damit kommt ein erster Aufruf
+  // über http gar nicht erst zustande.
+  hsts: { maxAge: 31536000, includeSubDomains: true, preload: true },
   crossOriginEmbedderPolicy: false,
 }));
+
+// ── Was der Browser diesem Ursprung erlauben darf (v0.564) ─────────────────
+// Kamera, Mikrofon, Standort und Bezahlschnittstelle braucht die Plattform
+// nicht. Was man nicht braucht, schaltet man ab, bevor es jemand benutzt.
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), interest-cohort=()');
+  next();
+});
 
 // Same-Origin in Produktion: der Client-Build wird vom selben Server ausgeliefert,
 // CORS ist dort nur für einen ausdrücklich gesetzten FRONTEND_URL nötig. Ohne

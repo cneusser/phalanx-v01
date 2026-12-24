@@ -8,9 +8,32 @@
 // Felder unter `details` sind erst nach NDA-Freigabe sichtbar.
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ── Das Startpasswort steht nicht mehr im Quelltext (v0.564) ───────────────
+//
+// Bis hierher stand hier ein festes Passwort als Rückfallwert. Wer das Repo
+// lesen konnte, kannte damit die Zugangsdaten jeder neu aufgesetzten Umgebung,
+// und eine Teststufe ohne gesetztes ADMIN_PASSWORD lief genau so an.
+//
+// In Produktion bricht der Start jetzt ab, wenn ADMIN_PASSWORD fehlt. Das ist
+// unbequem und gewollt: Ein Dienst, der mit einem bekannten Passwort
+// hochfährt, ist schlimmer als einer, der gar nicht hochfährt. Ausserhalb der
+// Produktion wird bei jedem Start ein Zufallswert erzeugt und einmal auf die
+// Konsole geschrieben, damit die Entwicklung nicht stehenbleibt.
+function startpasswort() {
+  if (process.env.ADMIN_PASSWORD) return process.env.ADMIN_PASSWORD;
+  if (process.env.NODE_ENV === 'production') {
+    console.error('\n❌ ADMIN_PASSWORD fehlt. In Produktion gibt es dafür keinen Rückfallwert.');
+    console.error('   Setzen Sie die Variable (mindestens 16 Zeichen) und starten Sie neu.\n');
+    process.exit(1);
+  }
+  const zufall = require('crypto').randomBytes(12).toString('base64url');
+  console.log(`🔑 Kein ADMIN_PASSWORD gesetzt, für diesen Lauf erzeugt: ${zufall}`);
+  return zufall;
+}
+
 const ADMIN = {
   email:      process.env.ADMIN_EMAIL || 'neusser@phalanx.de',
-  password:   process.env.ADMIN_PASSWORD || 'Phalanx@2026!',
+  password:   startpasswort(),
   role:       'super_admin',
   first_name: 'Christian',
   last_name:  'Neusser',
